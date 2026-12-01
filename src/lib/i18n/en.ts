@@ -39,6 +39,7 @@ export const EN = {
   "nav.theme": "Theme",
   "nav.lang": "Language",
   "nav.help": "About",
+  "nav.install": "Install the console as an app",
   "nav.skipVideo": "Skip to video",
   "theme.auto": "System",
   "theme.light": "Light",

@@ -1,7 +1,7 @@
-import { IconButton, Popover, ThemeToggle } from "@hezhijie0327/zjdesign";
+import { IconButton, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
 import { cn, LIST_ROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Activity, Info, Languages } from "lucide-react";
+import { Activity, Info, Languages, MonitorDown } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { type Lang, useI18n } from "@/lib/i18n";
 import {
@@ -55,6 +55,7 @@ function LedRow({ leds }: { leds: LedState }) {
 export function Navigation() {
   const { t, lang, setLang } = useI18n();
   const setAboutOpen = useSetAtom(aboutOpenAtom);
+  const { installable, promptInstall } = usePwaInstall();
   const [langOpen, setLangOpen] = useState(false);
   const langAnchorRef = useRef<HTMLButtonElement>(null);
   const demo = useAtomValue(demoModeAtom);
@@ -88,6 +89,16 @@ export function Navigation() {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
+          {installable ? (
+            <IconButton
+              label={t("nav.install")}
+              onClick={() => {
+                void promptInstall();
+              }}
+            >
+              <MonitorDown aria-hidden="true" className="size-4" />
+            </IconButton>
+          ) : null}
           {recording && (
             <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
               <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />

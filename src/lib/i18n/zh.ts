@@ -37,6 +37,7 @@ export const ZH: Record<TKey, string> = {
   "nav.theme": "主题",
   "nav.lang": "语言",
   "nav.help": "关于",
+  "nav.install": "将控制台安装为应用",
   "nav.skipVideo": "跳到视频",
   "theme.auto": "跟随系统",
   "theme.light": "亮色",
