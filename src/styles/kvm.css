@@ -2,54 +2,6 @@
    reach. Family tokens, paper language, the range skin (.zj-range) and the
    shared ui ship from @hezhijie0327/zjdesign. */
 
-/* ── Family signature pieces (kept in two-way sync with zjblog's global.css) ── */
-
-/* Torn-edge paper strip button: paper backing on ::before, drop-shadow follows
-   the outline. Paper color injected via --strip. */
-.paper-strip {
-  position: relative;
-  isolation: isolate;
-  filter: drop-shadow(1px 2px 0 color-mix(in oklab, var(--ink) 10%, transparent));
-}
-
-.paper-strip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--strip, var(--surface));
-  clip-path: polygon(
-    0 7%,
-    8% 1%,
-    19% 5%,
-    32% 0,
-    46% 4%,
-    62% 1%,
-    77% 5%,
-    91% 0,
-    100% 5%,
-    98% 31%,
-    100% 55%,
-    98% 77%,
-    100% 95%,
-    87% 100%,
-    72% 96%,
-    57% 100%,
-    43% 95%,
-    29% 100%,
-    15% 96%,
-    1% 100%,
-    2% 74%,
-    0 50%,
-    2% 27%
-  );
-}
-
-.paper-strip:hover {
-  filter: drop-shadow(2px 4px 0 color-mix(in oklab, var(--ink) 14%, transparent));
-}
-
 /* ── KVM stage ── */
 
 /* The video stage: full-bleed dark paper behind the capture stream. The stage
