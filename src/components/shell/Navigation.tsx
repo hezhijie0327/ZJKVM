@@ -1,4 +1,4 @@
-import { IconButton, LanguageToggle, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
+import { IconButton, LanguageToggle, NavBar, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
 import { cn, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Activity, Info, MonitorDown } from "lucide-react";
@@ -71,126 +71,129 @@ export function Navigation() {
   const closeInfo = useCallback(() => setInfoOpen(false), []);
 
   return (
-    <header className="app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
-      <nav className="container mx-auto flex h-14 items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-baseline">
-          <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-            ZJKVM
-            <span aria-hidden="true" className="ms-[0.14em] inline-block size-[0.25em] rounded-full bg-accent-strong" />
-          </span>
-        </div>
+    <>
+      <NavBar
+        actions={
+          <>
+            {installable ? (
+              <IconButton
+                label={t("nav.install")}
+                onClick={() => {
+                  void promptInstall();
+                }}
+              >
+                <MonitorDown aria-hidden="true" className="size-4" />
+              </IconButton>
+            ) : null}
+            {recording && (
+              <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
+                <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
+                REC <span aria-hidden="true">{formatDuration(duration)}</span>
+              </span>
+            )}
 
-        <div className="flex shrink-0 items-center gap-0.5">
-          {installable ? (
-            <IconButton
-              label={t("nav.install")}
-              onClick={() => {
-                void promptInstall();
+            <ThemeToggle
+              labels={{
+                auto: `${t("nav.theme")} (${t("theme.auto")})`,
+                light: `${t("nav.theme")} (${t("theme.light")})`,
+                dark: `${t("nav.theme")} (${t("theme.dark")})`,
               }}
-            >
-              <MonitorDown aria-hidden="true" className="size-4" />
-            </IconButton>
-          ) : null}
-          {recording && (
-            <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
-              <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
-              REC <span aria-hidden="true">{formatDuration(duration)}</span>
-            </span>
-          )}
+              variant="tri"
+            />
 
-          <ThemeToggle
-            labels={{
-              auto: `${t("nav.theme")} (${t("theme.auto")})`,
-              light: `${t("nav.theme")} (${t("theme.light")})`,
-              dark: `${t("nav.theme")} (${t("theme.dark")})`,
-            }}
-            variant="tri"
-          />
+            <LanguageToggle
+              label={`${t("nav.lang")} (${lang === "zh" ? "简体中文" : "English"})`}
+              onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+            />
 
-          <LanguageToggle
-            label={`${t("nav.lang")} (${lang === "zh" ? "简体中文" : "English"})`}
-            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-          />
-
-          <div className="relative">
-            <IconButton
-              ref={infoAnchorRef}
-              label={t("status.info")}
-              active={infoOpen}
-              expanded={infoOpen}
-              onClick={() => setInfoOpen((open) => !open)}
-            >
-              <Activity aria-hidden="true" className="size-4" />
-            </IconButton>
-            <Popover
-              open={infoOpen}
-              onClose={closeInfo}
-              side="bottom"
-              align="end"
-              anchorRef={infoAnchorRef}
-              className="w-72"
-            >
-              <div className="p-3">
-                <p aria-hidden="true" className="pb-2 text-[10px] tracking-[0.2em] text-ink-3">
-                  STATUS
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {stream &&
-                    (stats.width > 0 ? (
-                      <>
-                        <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                          {stats.width}×{stats.height}
-                        </span>
-                        {stats.fps !== null && stats.fps > 0 && (
+            <div className="relative">
+              <IconButton
+                ref={infoAnchorRef}
+                label={t("status.info")}
+                active={infoOpen}
+                expanded={infoOpen}
+                onClick={() => setInfoOpen((open) => !open)}
+              >
+                <Activity aria-hidden="true" className="size-4" />
+              </IconButton>
+              <Popover
+                open={infoOpen}
+                onClose={closeInfo}
+                side="bottom"
+                align="end"
+                anchorRef={infoAnchorRef}
+                className="w-72"
+              >
+                <div className="p-3">
+                  <p aria-hidden="true" className="pb-2 text-[10px] tracking-[0.2em] text-ink-3">
+                    STATUS
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {stream &&
+                      (stats.width > 0 ? (
+                        <>
                           <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                            {stats.fps} fps
+                            {stats.width}×{stats.height}
                           </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                        {t("stage.noHdmi")}
+                          {stats.fps !== null && stats.fps > 0 && (
+                            <span className={STATUS_CHIP} title={t("status.statsHint")}>
+                              {stats.fps} fps
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className={STATUS_CHIP} title={t("status.statsHint")}>
+                          {t("stage.noHdmi")}
+                        </span>
+                      ))}
+                    {demo && (
+                      <button
+                        type="button"
+                        className={cn(STATUS_CHIP, "border-accent text-accent")}
+                        title={t("status.demoStop")}
+                        onClick={() => stopDemoMode()}
+                      >
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-strong" />
+                        {t("status.demo")}
+                      </button>
+                    )}
+                    {usb !== null && (
+                      <span
+                        role="img"
+                        aria-label={`${t("status.hid")} ${usb ? t("common.on") : t("common.off")}`}
+                        className={cn(STATUS_CHIP, usb ? "border-ok/60 text-ok" : "border-warning/60 text-warning")}
+                        title={t("status.hidHint")}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-1.5 rounded-full", usb ? "bg-ok" : "bg-warning")}
+                        />
+                        {t("status.hid")}
                       </span>
-                    ))}
-                  {demo && (
-                    <button
-                      type="button"
-                      className={cn(STATUS_CHIP, "border-accent text-accent")}
-                      title={t("status.demoStop")}
-                      onClick={() => stopDemoMode()}
-                    >
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-strong" />
-                      {t("status.demo")}
-                    </button>
-                  )}
-                  {usb !== null && (
-                    <span
-                      role="img"
-                      aria-label={`${t("status.hid")} ${usb ? t("common.on") : t("common.off")}`}
-                      className={cn(STATUS_CHIP, usb ? "border-ok/60 text-ok" : "border-warning/60 text-warning")}
-                      title={t("status.hidHint")}
-                    >
-                      <span aria-hidden="true" className={cn("size-1.5 rounded-full", usb ? "bg-ok" : "bg-warning")} />
-                      {t("status.hid")}
-                    </span>
-                  )}
-                  <LedRow leds={leds} />
-                  {firmware && <span className={STATUS_CHIP}>{t("status.fw", { v: firmware })}</span>}
+                    )}
+                    <LedRow leds={leds} />
+                    {firmware && <span className={STATUS_CHIP}>{t("status.fw", { v: firmware })}</span>}
+                  </div>
                 </div>
-              </div>
-            </Popover>
-          </div>
+              </Popover>
+            </div>
 
-          <IconButton label={t("nav.help")} onClick={() => setAboutOpen(true)}>
-            <Info aria-hidden="true" className="size-4" />
-          </IconButton>
-        </div>
-      </nav>
+            <IconButton label={t("nav.help")} onClick={() => setAboutOpen(true)}>
+              <Info aria-hidden="true" className="size-4" />
+            </IconButton>
+          </>
+        }
+      >
+        <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+          ZJKVM
+          <span aria-hidden="true" className="ms-[0.14em] inline-block size-[0.25em] rounded-full bg-accent-strong" />
+        </span>
+      </NavBar>
       {/* Recording transitions announced once — the visible REC chip keeps its
           timer silent (aria-hidden) so screen readers get events, not ticks. */}
       <span className="sr-only" role="status">
         {recording ? t("rec.live") : ""}
       </span>
-    </header>
+    </>
   );
 }
