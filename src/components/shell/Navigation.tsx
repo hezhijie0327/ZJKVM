@@ -1,9 +1,9 @@
-import { IconButton, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
-import { cn, LIST_ROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { IconButton, LanguageToggle, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
+import { cn, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Activity, Info, Languages, MonitorDown } from "lucide-react";
+import { Activity, Info, MonitorDown } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { type Lang, useI18n } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import {
   aboutOpenAtom,
   demoModeAtom,
@@ -56,8 +56,6 @@ export function Navigation() {
   const { t, lang, setLang } = useI18n();
   const setAboutOpen = useSetAtom(aboutOpenAtom);
   const { installable, promptInstall } = usePwaInstall();
-  const [langOpen, setLangOpen] = useState(false);
-  const langAnchorRef = useRef<HTMLButtonElement>(null);
   const demo = useAtomValue(demoModeAtom);
   const leds = useAtomValue(ledsAtom);
   const usb = useAtomValue(usbConnectedAtom);
@@ -70,13 +68,7 @@ export function Navigation() {
   const infoAnchorRef = useRef<HTMLButtonElement>(null);
   // Stable popover closes: this bar re-renders at 1 Hz while stats/recording
   // tick, and the Popover re-subscribes its document listeners per identity.
-  const closeLang = useCallback(() => setLangOpen(false), []);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
-
-  const langOptions: { value: Lang; label: string }[] = [
-    { value: "zh", label: "简体中文" },
-    { value: "en", label: "English" },
-  ];
 
   return (
     <header className="app-bar sticky top-0 z-50 border-b border-line/80 bg-bg/80 backdrop-blur-md">
@@ -115,45 +107,10 @@ export function Navigation() {
             variant="tri"
           />
 
-          <div className="relative">
-            <IconButton
-              ref={langAnchorRef}
-              label={t("nav.lang")}
-              active={langOpen}
-              expanded={langOpen}
-              onClick={() => setLangOpen((open) => !open)}
-            >
-              <Languages aria-hidden="true" className="size-4" />
-            </IconButton>
-            <Popover
-              open={langOpen}
-              onClose={closeLang}
-              side="bottom"
-              align="end"
-              anchorRef={langAnchorRef}
-              className="w-44"
-            >
-              <div className="divide-y divide-line/70">
-                {langOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      setLang(option.value);
-                      setLangOpen(false);
-                    }}
-                    className={cn(
-                      LIST_ROW,
-                      "px-4 py-3 text-sm",
-                      lang === option.value ? "text-accent" : "text-ink hover:bg-surface-2",
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </Popover>
-          </div>
+          <LanguageToggle
+            label={`${t("nav.lang")} (${lang === "zh" ? "简体中文" : "English"})`}
+            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+          />
 
           <div className="relative">
             <IconButton
