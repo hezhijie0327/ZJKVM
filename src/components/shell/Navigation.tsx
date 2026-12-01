@@ -1,8 +1,7 @@
-import { IconButton, Popover } from "@hezhijie0327/zjdesign";
-import { nextThemeStyle, readThemeStyle, setThemeStyle, type ThemeStyle } from "@hezhijie0327/zjdesign/hooks";
+import { IconButton, Popover, ThemeToggle } from "@hezhijie0327/zjdesign";
 import { cn, LIST_ROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Activity, Info, Languages, Moon, Sun, SunMoon } from "lucide-react";
+import { Activity, Info, Languages } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { type Lang, useI18n } from "@/lib/i18n";
 import {
@@ -68,19 +67,10 @@ export function Navigation() {
   const duration = useAtomValue(recordingDurationAtom);
   const [infoOpen, setInfoOpen] = useState(false);
   const infoAnchorRef = useRef<HTMLButtonElement>(null);
-  // Theme style in state: the label/icon must reflect the mode right after a
-  // cycle (the DOM attribute alone does not re-render the React tree).
-  const [themeStyle, setThemeStyleState] = useState<ThemeStyle>(() => readThemeStyle());
   // Stable popover closes: this bar re-renders at 1 Hz while stats/recording
   // tick, and the Popover re-subscribes its document listeners per identity.
   const closeLang = useCallback(() => setLangOpen(false), []);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
-
-  const cycleTheme = () => {
-    const next = nextThemeStyle(themeStyle);
-    setThemeStyle(next);
-    setThemeStyleState(next);
-  };
 
   const langOptions: { value: Lang; label: string }[] = [
     { value: "zh", label: "简体中文" },
@@ -105,11 +95,14 @@ export function Navigation() {
             </span>
           )}
 
-          <IconButton label={`${t("nav.theme")} (${t(`theme.${themeStyle}`)})`} onClick={cycleTheme}>
-            <SunMoon aria-hidden="true" className="theme-icon theme-icon-auto size-4" />
-            <Sun aria-hidden="true" className="theme-icon theme-icon-light size-4" />
-            <Moon aria-hidden="true" className="theme-icon theme-icon-dark size-4" />
-          </IconButton>
+          <ThemeToggle
+            labels={{
+              auto: `${t("nav.theme")} (${t("theme.auto")})`,
+              light: `${t("nav.theme")} (${t("theme.light")})`,
+              dark: `${t("nav.theme")} (${t("theme.dark")})`,
+            }}
+            variant="tri"
+          />
 
           <div className="relative">
             <IconButton
