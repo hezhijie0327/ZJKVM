@@ -40,6 +40,7 @@ export const ZH: Record<TKey, string> = {
   "nav.skipVideo": "跳到视频",
   "theme.auto": "跟随系统",
   "theme.light": "亮色",
+  "theme.black": "纯黑（OLED）",
   "theme.dark": "暗色",
   "about.demoButton": "试用演示模式",
   "about.demoStop": "停止演示",

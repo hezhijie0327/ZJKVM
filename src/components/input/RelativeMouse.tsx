@@ -3,12 +3,12 @@
  *  work stays usable). Fixed vs the original: the "click to lock" hint lives
  *  in a proper state, not a render-time side effect. */
 
+import { toast as pushToast } from "@hezhijie0327/zjdesign";
 import { useEffect, useRef } from "react";
 import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
 import { mouseJiggler } from "@/lib/mouse-jiggler";
-import { pushToast } from "@/state/toast";
 
 export function RelativeMouse() {
   const { t } = useI18n();

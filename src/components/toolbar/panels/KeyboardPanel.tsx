@@ -1,15 +1,10 @@
+import { Button, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, EYEBROW, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { ROW_LABEL } from "@/components/ui/Kbd";
-import { Modal } from "@/components/ui/Modal";
-import { Segmented } from "@/components/ui/Segmented";
-import { Switch } from "@/components/ui/Switch";
-import { cn } from "@/lib/cn";
 import { getActiveLink } from "@/lib/device/device";
 import { typeText } from "@/lib/hid";
 import { useI18n } from "@/lib/i18n";
-import { DIVIDE_LIST, EYEBROW, META, PANEL_ROW } from "@/lib/styles";
 import {
   activePanelAtom,
   demoModeAtom,
@@ -17,7 +12,6 @@ import {
   serialStateAtom,
   virtualKeyboardOpenAtom,
 } from "@/state/atoms";
-import { pushToast } from "@/state/toast";
 
 const SPEEDS = [
   { value: "slow", label: "paste.slow", ms: 90 },

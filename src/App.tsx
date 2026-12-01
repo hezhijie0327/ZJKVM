@@ -1,3 +1,5 @@
+import { Toaster } from "@hezhijie0327/zjdesign";
+import { watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect } from "react";
 import { MouseInput } from "@/components/input/AbsoluteMouse";
@@ -7,13 +9,11 @@ import { AboutModal } from "@/components/shell/AboutModal";
 import { Navigation } from "@/components/shell/Navigation";
 import { Statusbar } from "@/components/shell/Statusbar";
 import { Stage } from "@/components/stage/Stage";
-import { Toasts } from "@/components/ui/Toasts";
 import { siteConfig } from "@/config/site";
 import { isSecureContext, supportsMediaDevices, supportsSerial } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { mouseJiggler } from "@/lib/mouse-jiggler";
 import * as storage from "@/lib/storage";
-import { watchSystemTheme } from "@/lib/theme";
 import {
   aboutOpenAtom,
   customResolutionsAtom,
@@ -119,7 +119,7 @@ export default function App() {
       {virtualKeyboardOpen && <VirtualKeyboard onClose={() => setVirtualKeyboardOpen(false)} />}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
-      <Toasts />
+      <Toaster />
     </div>
   );
 }

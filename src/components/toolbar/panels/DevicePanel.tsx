@@ -1,17 +1,11 @@
+import { Button, Dropdown, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, EYEBROW, META, PANEL_COL, PANEL_ROW, PANEL_STATE_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Dropdown } from "@/components/ui/Dropdown";
-import { ROW_LABEL } from "@/components/ui/Kbd";
-import { Segmented } from "@/components/ui/Segmented";
-import { Slider } from "@/components/ui/Slider";
-import { Switch } from "@/components/ui/Switch";
-import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
 import { isCaptureLike } from "@/lib/media/camera";
 import * as storage from "@/lib/storage";
-import { DIVIDE_LIST, EYEBROW, META, PANEL_COL, PANEL_ROW, PANEL_STATE_CHIP } from "@/lib/styles";
 import {
   cameraGrantedAtom,
   customResolutionsAtom,

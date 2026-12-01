@@ -1,12 +1,8 @@
+import { ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom } from "jotai";
-import { ROW_LABEL } from "@/components/ui/Kbd";
-import { Segmented } from "@/components/ui/Segmented";
-import { Slider } from "@/components/ui/Slider";
-import { Switch } from "@/components/ui/Switch";
-import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
 import { mouseJiggler } from "@/lib/mouse-jiggler";
-import { DIVIDE_LIST, META, PANEL_ROW } from "@/lib/styles";
 import {
   jigglerAtom,
   type MouseStyle,

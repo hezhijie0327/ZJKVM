@@ -2,6 +2,7 @@
  *  polling, disconnect handling. Plain functions over the default jotai store
  *  so both UI components and effects can drive them. */
 
+import { toast as pushToast } from "@hezhijie0327/zjdesign";
 import { getDefaultStore } from "jotai";
 import { supportsSerial } from "@/lib/browser";
 import { DemoDevice } from "@/lib/device/demo-device";
@@ -33,7 +34,6 @@ import {
   videoStreamAtom,
 } from "@/state/atoms";
 import { t } from "@/state/t";
-import { pushToast } from "@/state/toast";
 
 let demo: ReturnType<typeof createDemoStream> | null = null;
 let demoDevice: DemoDevice | null = null;

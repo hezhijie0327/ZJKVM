@@ -1,11 +1,11 @@
+import { toast as pushToast } from "@hezhijie0327/zjdesign";
+import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useVideoStats } from "@/components/stage/useVideoStats";
 import { Toolbar } from "@/components/toolbar/Toolbar";
-import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
-import { MONO_CHIP } from "@/lib/styles";
 import {
   activePanelAtom,
   mouseStyleAtom,
@@ -17,7 +17,6 @@ import {
   volumeAtom,
 } from "@/state/atoms";
 import { connectVideo, videoRetrySuppressed } from "@/state/connection";
-import { pushToast } from "@/state/toast";
 
 /** The KVM stage: full-bleed ruled-paper surface, capture stream letterboxed
  *  in the middle, toolbar + REC floating above; video stats live in the

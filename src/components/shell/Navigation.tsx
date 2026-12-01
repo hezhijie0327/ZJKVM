@@ -1,12 +1,10 @@
+import { IconButton, Popover } from "@hezhijie0327/zjdesign";
+import { nextThemeStyle, readThemeStyle, setThemeStyle, type ThemeStyle } from "@hezhijie0327/zjdesign/hooks";
+import { cn, LIST_ROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Activity, Info, Languages, Moon, Sun, SunMoon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { IconButton } from "@/components/ui/IconButton";
-import { Popover } from "@/components/ui/Popover";
-import { cn } from "@/lib/cn";
 import { type Lang, useI18n } from "@/lib/i18n";
-import { LIST_ROW, STATUS_CHIP } from "@/lib/styles";
-import { nextThemeStyle, readThemeStyle, setThemeStyle, type ThemeStyle } from "@/lib/theme";
 import {
   aboutOpenAtom,
   demoModeAtom,

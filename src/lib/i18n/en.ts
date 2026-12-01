@@ -42,6 +42,7 @@ export const EN = {
   "nav.skipVideo": "Skip to video",
   "theme.auto": "System",
   "theme.light": "Light",
+  "theme.black": "Black (OLED)",
   "theme.dark": "Dark",
   "about.demoButton": "Try demo mode",
   "about.demoStop": "Stop demo mode",

@@ -1,7 +1,6 @@
-/* ZJKVM design-language extensions — KVM-only carry-over that utilities
-   cannot reach. Family rules (DESIGN.md) still apply: tokens only, no raw
-   colors; every piece here exists because a utility cannot express it.
-   Everything else is Tailwind utilities in TSX (see lib/styles.ts). */
+/* ZJKVM design-language extensions — KVM-only skin that utilities cannot
+   reach. Family tokens, paper language, the range skin (.zj-range) and the
+   shared ui ship from @hezhijie0327/zjdesign. */
 
 /* ── Family signature pieces (kept in two-way sync with zjblog's global.css) ── */
 
@@ -70,47 +69,6 @@
 
 .kvm-cursor-none {
   cursor: none;
-}
-
-/* ── Range input (volume / wheel speed sliders), token-driven ── */
-
-input[type="range"].kvm-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 1.25rem;
-  background: transparent;
-}
-
-input[type="range"].kvm-range::-webkit-slider-runnable-track {
-  height: 0.25rem;
-  border-radius: 9999px;
-  background: var(--line);
-}
-
-input[type="range"].kvm-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  margin-top: -0.3125rem;
-  size: 0.875rem;
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 9999px;
-  background: var(--accent-strong);
-  border: 2px solid var(--accent-contrast);
-}
-
-input[type="range"].kvm-range::-moz-range-track {
-  height: 0.25rem;
-  border-radius: 9999px;
-  background: var(--line);
-}
-
-input[type="range"].kvm-range::-moz-range-thumb {
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 9999px;
-  background: var(--accent-strong);
-  border: 2px solid var(--accent-contrast);
 }
 
 /* ── Virtual keyboard keys ── */
@@ -192,26 +150,6 @@ input[type="range"].kvm-range::-moz-range-thumb {
 }
 
 /* ── Buttons & inputs wearing the family skin (all token-driven) ── */
-
-/* Dropdown trigger button (ui/Dropdown) */
-.kvm-select {
-  height: 2.25rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  padding-inline: 0.75rem;
-}
-
-.kvm-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.kvm-select:disabled {
-  opacity: 0.5;
-}
 
 /* Text / number input */
 .kvm-input {

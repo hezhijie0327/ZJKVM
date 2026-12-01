@@ -169,6 +169,9 @@ importers:
 
   .:
     dependencies:
+      '@hezhijie0327/zjdesign':
+        specifier: latest
+        version: 0.1.4-be4bf14(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -525,6 +528,14 @@ packages:
 
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
+
+  '@hezhijie0327/zjdesign@0.1.4-be4bf14':
+    resolution: {integrity: sha512-VzgyhHM7U0oSfC7d4hsxDBdINE8im1b+sNHxtZDW02WBjQaIG2D4R5evbP75NMz371pbtKJLGwT2T7gJ9bhHtw==}
+    peerDependencies:
+      lucide-react: ^1.60.0
+      react: ^19.0.0
+      react-dom: ^19.0.0
+      tailwindcss: ^4.0.0
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2134,6 +2145,15 @@ snapshots:
   '@formatjs/intl-localematcher@0.6.2':
     dependencies:
       tslib: 2.9.1
+
+  '@hezhijie0327/zjdesign@0.1.4-be4bf14(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+    dependencies:
+      clsx: 2.1.1
+      lucide-react: 1.72.0(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tailwind-merge: 3.7.0
+      tailwindcss: 4.3.5
 
   '@img/colour@1.1.0': {}
 

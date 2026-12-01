@@ -5,17 +5,16 @@
  *  modifier+key and releases everything; tapping the same modifier again
  *  presses-and-releases it alone. */
 
+import { cn, EYEBROW, TAPE } from "@hezhijie0327/zjdesign/styles";
 import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { getOperatingSystem } from "@/lib/browser";
-import { cn } from "@/lib/cn";
 import { requireLink } from "@/lib/device/device";
 import { KeyboardReport } from "@/lib/device/keyboard-report";
 import { isModifier } from "@/lib/device/keymap";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
-import { EYEBROW, TAPE } from "@/lib/styles";
 
 interface VKey {
   code: string;

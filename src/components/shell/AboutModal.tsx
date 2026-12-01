@@ -1,10 +1,9 @@
+import { Modal } from "@hezhijie0327/zjdesign";
+import { cn, EYEBROW, META, MONO_CHIP, PAPER_STRIP, STRIP_PRIMARY, TAPE } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue } from "jotai";
 import { MonitorPlay, X } from "lucide-react";
-import { Modal } from "@/components/ui/Modal";
 import { supportsSerial } from "@/lib/browser";
-import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
-import { EYEBROW, META, MONO_CHIP, PAPER_STRIP, STRIP_PRIMARY, TAPE } from "@/lib/styles";
 import { demoModeAtom, firmwareAtom, serialStateAtom } from "@/state/atoms";
 import { startDemo, stopDemoMode } from "@/state/connection";
 

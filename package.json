@@ -22,7 +22,8 @@
     "lucide-react": "^1.72.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "@hezhijie0327/zjdesign": "latest"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
