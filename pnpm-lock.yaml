@@ -170,8 +170,8 @@ importers:
   .:
     dependencies:
       '@hezhijie0327/zjdesign':
-        specifier: 0.1.4-e869fa4
-        version: 0.1.4-e869fa4(@types/react@19.3.0)(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
+        specifier: latest
+        version: 0.2.0-7a94b5e(@types/react@19.3.0)(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
       jotai:
         specifier: ^3.0.2
         version: 3.0.2(@types/react@19.3.0)(react@19.3.1)
@@ -541,8 +541,8 @@ packages:
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
 
-  '@hezhijie0327/zjdesign@0.1.4-e869fa4':
-    resolution: {integrity: sha512-U70i8whKfWDANwe/kuTbGxW9dNyBQl0Nj6Lsddw0+0mMaw3HkWNHsF8AtSNhZPPmMB9L8+BlA+WrxBQ0ueTOzQ==}
+  '@hezhijie0327/zjdesign@0.2.0-7a94b5e':
+    resolution: {integrity: sha512-TcHfQJFoyJubF6xtg1/7Q02IK8ZACTkyYwHxzgggNl/CNMmBsdFkc3uqNgBGpW1K3YV9LpevgPcxC8xjSZnjBQ==}
     peerDependencies:
       lucide-react: ^1.60.0
       mermaid: '>=10'
@@ -2980,7 +2980,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@hezhijie0327/zjdesign@0.1.4-e869fa4(@types/react@19.3.0)(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
+  '@hezhijie0327/zjdesign@0.2.0-7a94b5e(@types/react@19.3.0)(lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
     dependencies:
       '@marp-team/marp-core': 4.4.0
       '@mdit/plugin-mark': 2.2.0
