@@ -7,7 +7,7 @@
 
 **ZJKVM** —— 运行在浏览器里的 USB KVM 控制台,为 **NanoKVM-USB** 硬件量身打造。
 
-基于 **Vite + React 19 纯 SPA**,Tailwind CSS v4,jotai。所有数据只在本地浏览器与设备之间流转:视频由浏览器直接解码采集卡画面(getUserMedia),键鼠指令通过 Web Serial 写入 CH9329,不经任何服务器。设计语言遵循 [DESIGN.md](./DESIGN.md)(ZJ 设计系统:暖纸底 × 墨字 × 琥珀金,零 webfont),工程契约见 [AGENTS.md](./AGENTS.md)。
+基于 **Vite + React 19 纯 SPA**，Tailwind CSS v4，jotai，UI 组件、tokens 与主题/多语言底座消费自家族设计系统 `@hezhijie0327/zjdesign`。所有数据只在本地浏览器与设备之间流转：视频由浏览器直接解码采集卡画面（getUserMedia），键鼠指令通过 Web Serial 写入 CH9329，不经任何服务器。设计语言遵循 [DESIGN.md](./DESIGN.md)（暖纸底 × 墨字 × 琥珀金，零 webfont），工程契约见 [AGENTS.md](./AGENTS.md)。
 
 ## 特性
 
@@ -57,7 +57,7 @@ src/
 │   ├── toolbar/         # 工具栏与面板(设备统一管理 / 键盘 / 鼠标)
 │   ├── input/           # 物理键盘转发 / 绝对与相对鼠标
 │   ├── keyboard/        # 虚拟键盘(皮肤在 styles/kvm.css)
-│   ├── shell/           # 导航(含状态信息菜单)/ 页脚 / 关于
+│   ├── shell/           # 导航(含状态信息菜单)/ 关于弹窗(页脚与主题/语言/安装按钮直用 @hezhijie0327/zjdesign)
 │   └── ui/              # Button / Popover / Dropdown / Modal 等通用件
 ├── lib/
 │   ├── device/          # 字节级协议层:CH9329 帧序 + HID 键表(勿动,见 AGENTS.md)

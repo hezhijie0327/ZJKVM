@@ -133,14 +133,14 @@ Package manager is pnpm. `pnpm-workspace.yaml` whitelists esbuild's build script
 
 ### Design language (family contract)
 
-- `src/styles/tokens.css`, `base.css`, `behaviors.css` are **byte-exact copies of zjblog's** — keep in two-way sync. Theme = `.dark` class + `@property` cross-fade; never add raw colors or `text-gray-*`; tokens only.
-- Recurring class strings come from `@hezhijie0327/zjdesign/styles` fragments via `cn()` overrides — never hand-write them. App-specific fragments live in `src/lib/styles.ts`; anything family-wide must be upstreamed to ZJDesign first. Global entry: `styles/global.css` (has `@source "../"` — required for Tailwind v4 utility generation).
-- `DESIGN.md` documents the family extensions and the KVM-specific deviations (toolbar/statusbar-as-footer, paper-decor restraint). Read it + README.md (protocol section) before touching styles or `lib/device/`.
+- Family tokens, base defaults, paper language, and behaviors ship from `@hezhijie0327/zjdesign/tokens` (imported by `src/styles/global.css`, which keeps `@source "../"` for Tailwind v4). KVM-specific skin lives in `src/styles/kvm.css` only. Never add raw colors or `text-gray-*`; tokens only.
+- Recurring UI bricks (`NavBar`, `Footer`, `Modal`, `Popover`, `Dropdown`, `Segmented`, `Switch`, `Slider`, `Button`, `IconButton`, `InstallAppButton`, `ThemeToggle`, `LanguageToggle`, `Toaster`, `Tape`, `Wordmark`) and fragments (`@hezhijie0327/zjdesign/styles` + `cn()`) come from `@hezhijie0327/zjdesign` — never hand-write duplicates.
+- `DESIGN.md` documents the family extensions and the KVM-specific deviations. Read it + README.md (protocol section) before touching styles or `lib/device/`.
 
 ## Conventions
 
 - Biome: 2-space, 120 cols, double quotes, named exports only (`export default` only for `App.tsx`). Unused suppression comments are flagged — keep `biome-ignore` lines directly above the exact node.
-- i18n: all UI strings via `useI18n().t()`; wordbooks live in `lib/i18n/` — `en.ts` is the baseline and source of `TKey`, `zh.ts` mirrors it key-for-key, and `lib/i18n.tsx` holds the provider/logic (same split as zjblog). Adding a locale = new `lib/i18n/<tag>.ts` + register in `CATALOGS`. Module-scope code uses `state/t.ts`.
+- i18n: `lib/i18n.tsx` wraps `@hezhijie0327/zjdesign/i18n` (`LocaleProvider` + `createTranslator`) so shared component labels come from the package while `zjkvm-language` localStorage backup/restore stays compatible; domain wordbooks live in `lib/i18n/{en,zh}.ts`, and non-React modules read `state/t.ts`.
 - Settings persist under `zjkvm-*` localStorage keys via `lib/storage.ts`; atoms initialize from it, `App.tsx` owns the persist effects — all writes go through the storage module, never raw `localStorage` with a hand-built key.
 - Accessibility floor: a11y Lighthouse 100 — icon buttons need aria-label, switches are `role="switch"`, disclosure triggers carry `aria-expanded` (IconButton `expanded`), popovers/modals move focus in and return it on close, decorative tape/ghost text is `aria-hidden` + `pointer-events-none`, reduced-motion must keep working. AUDIT.md §4.0 is the assertion list.
 - Serial connects only inside a user gesture (`navigator.serial.requestPort()`); video is the same — nothing may call `getUserMedia` without a click. The saved device id prefills the device panel, it never autoplay-connects.

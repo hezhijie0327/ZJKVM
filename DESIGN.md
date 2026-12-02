@@ -7,12 +7,9 @@ unchanged (warm-paper / ink / amber-gold, content first, paper physics, zero
 webfont, fast, restraint); this document records only KVM-specific extensions and
 deviations, all registered.
 
-## 1. Tokens: inherited from the family verbatim, zero changes
+## 1. Tokens: inherited from `@hezhijie0327/zjdesign/tokens`, zero changes
 
-`src/styles/tokens.css` is **byte-identical** to zjblog (copy and use): 19
-`@property`-registered color tokens, two levels of warm shadows, three-track
-system fonts, 5 keyframes. KVM adds no new color tokens — all state semantics
-land on existing tokens:
+`src/styles/global.css` imports `@hezhijie0327/zjdesign/tokens` directly (19 `@property`-registered color tokens, two levels of warm shadows, three-track system fonts, 5 keyframes, paper language, behaviors). KVM adds no new color tokens — all state semantics land on existing tokens:
 
 | Semantics | token |
 | --- | --- |
@@ -43,8 +40,7 @@ Stage        flex-1 full-bleed, horizontal ruled-line paper texture ground, vide
   ├─ No-signal state   serif heading + wiring diagram (WiringDiagram) + paper-strip connect button
   ├─ Waiting chip   pending hint when the stream is attached but has no dimensions
   └─ No-HDMI state  escalates to the wiring guide after a 3s grace period
-Statusbar    bottom footer: centered copyright line (family verbatim, text-xs text-ink-3; shown at md+,
-             on mobile carried by the in-App md:hidden footer bar)
+Footer       single family Footer from @hezhijie0327/zjdesign/layout (centered copyright line; top hairline + surface-2 ground at md+, bare on mobile)
 ```
 
 **Feedback and actions separated (registered)**: device **readback** feedback is
