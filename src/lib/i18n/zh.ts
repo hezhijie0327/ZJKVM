@@ -34,15 +34,8 @@ export const ZH: Record<TKey, string> = {
   "device.resRange": "有效范围 160×120 – 7680×4320",
 
   // 导航与关于
-  "nav.theme": "主题",
-  "nav.lang": "语言",
   "nav.help": "关于",
-  "nav.install": "将控制台安装为应用",
   "nav.skipVideo": "跳到视频",
-  "theme.auto": "跟随系统",
-  "theme.light": "亮色",
-  "theme.black": "纯黑（OLED）",
-  "theme.dark": "暗色",
   "about.demoButton": "试用演示模式",
   "about.demoStop": "停止演示",
   "about.demoNote": "模拟采集卡与键鼠注入,无需真实硬件。",

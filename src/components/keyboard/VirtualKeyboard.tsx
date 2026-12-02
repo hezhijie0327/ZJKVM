@@ -6,7 +6,8 @@
  *  presses-and-releases it alone. */
 
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
-import { cn, EYEBROW, ICON_BTN, SHEET, TAPE } from "@hezhijie0327/zjdesign/styles";
+import { Tape } from "@hezhijie0327/zjdesign/paper";
+import { cn, EYEBROW, ICON_BTN, SHEET } from "@hezhijie0327/zjdesign/styles";
 import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getOperatingSystem } from "@/lib/browser";
@@ -596,7 +597,7 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
       role="group"
       aria-label={t("vk.title")}
     >
-      <span aria-hidden="true" className={cn(TAPE, "-top-2 left-10 w-24 -rotate-3 bg-accent-soft/80")} />
+      <Tape className="-top-2 left-10 w-24 -rotate-3 bg-accent-soft/80" />
 
       {/* Header doubles as the drag handle (desktop) */}
       <div

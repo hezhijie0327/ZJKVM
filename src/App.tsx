@@ -8,7 +8,6 @@ import { PhysicalKeyboard } from "@/components/input/PhysicalKeyboard";
 import { VirtualKeyboard } from "@/components/keyboard/VirtualKeyboard";
 import { AboutModal } from "@/components/shell/AboutModal";
 import { Navigation } from "@/components/shell/Navigation";
-import { Statusbar } from "@/components/shell/Statusbar";
 import { Stage } from "@/components/stage/Stage";
 import { siteConfig } from "@/config/site";
 import { isSecureContext, supportsMediaDevices, supportsSerial } from "@/lib/browser";
@@ -105,17 +104,11 @@ export default function App() {
 
       <Stage />
 
-      <Statusbar />
-
-      {/* Mobile: the family footer line (bare) — the desktop statusbar strip is
-          hidden on small screens, so the copyright keeps its centered home. */}
-      <div className="md:hidden">
-        <Footer bordered={false}>
-          <span aria-hidden="true">
-            © {new Date().getFullYear()} {siteConfig.copyright}
-          </span>
-        </Footer>
-      </div>
+      <Footer className="border-t-0 md:border-t md:bg-surface-2">
+        <span aria-hidden="true">
+          © {new Date().getFullYear()} {siteConfig.copyright}
+        </span>
+      </Footer>
 
       <PhysicalKeyboard />
       <MouseInput />

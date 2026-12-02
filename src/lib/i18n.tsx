@@ -1,11 +1,11 @@
 /** UI copy dictionaries (i18n): English (i18n/en.ts) is the baseline; other
- *  locales fall back to EN key by key. Adding a locale takes two steps:
- *    1. Create ./i18n/<tag>.ts exporting Record<TKey, string> (Partial is fine)
- *    2. Register it in CATALOGS below
- *  The React side is I18nProvider + useI18n; non-React modules speak through
- *  state/t.ts, whose translator the provider keeps current. */
+ *  locales fall back to EN key by key. Shared component labels live in
+ *  @hezhijie0327/zjdesign/i18n (LocaleProvider); this module supplies ZJKVM's
+ *  domain wordbooks and bridges the live translator into state/t.ts for
+ *  non-React modules (connection manager, recorder). */
 
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createTranslator, LocaleProvider, useZjLocale, type ZjLocale } from "@hezhijie0327/zjdesign/i18n";
+import { type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { EN, type TKey } from "@/lib/i18n/en";
 import { ZH } from "@/lib/i18n/zh";
 import * as storage from "@/lib/storage";
@@ -14,64 +14,46 @@ import { setTranslator } from "@/state/t";
 /** UI language. */
 export type Lang = "en" | "zh";
 
-/** Wordbooks registered by lang tag; missing keys fall back to EN key by key. */
-const CATALOGS: Record<Lang, Partial<Record<TKey, string>>> = {
-  en: EN,
-  zh: ZH,
-};
+const translateKvm = createTranslator<TKey>({ en: EN, "zh-CN": ZH }, EN);
 
-function detectLang(): Lang {
+function detectInitialLocale(): ZjLocale {
   const saved = storage.getLanguage();
-  if (saved === "en" || saved === "zh") return saved;
-  return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+  if (saved === "en") return "en";
+  if (saved === "zh") return "zh-CN";
+  return navigator.language.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
 }
 
-interface I18nContextValue {
-  lang: Lang;
-  setLang: (lang: Lang) => void;
-  t: (key: TKey, vars?: Record<string, string | number>) => string;
-}
-
-const I18nContext = createContext<I18nContextValue | null>(null);
-
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(detectLang);
-
-  useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-  }, [lang]);
-
-  const setLang = useCallback((next: Lang) => {
-    setLangState(next);
-    storage.setLanguage(next);
-  }, []);
-
-  const t = useCallback(
-    (key: TKey, vars?: Record<string, string | number>) => {
-      let text: string = CATALOGS[lang][key] ?? EN[key] ?? key;
-      if (vars) {
-        for (const [name, value] of Object.entries(vars)) {
-          text = text.replaceAll(`{${name}}`, String(value));
-        }
-      }
-      return text;
-    },
-    [lang],
-  );
-
+function TranslatorBridge({ children }: { children: ReactNode }) {
+  const { locale } = useZjLocale();
+  const t = useMemo(() => translateKvm(locale), [locale]);
   // Non-React modules (connection manager, recorder) share the same translator
   useEffect(() => {
     setTranslator(t);
   }, [t]);
-
-  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return children;
 }
 
-export function useI18n(): I18nContextValue {
-  const ctx = useContext(I18nContext);
-  if (!ctx) {
-    throw new Error("useI18n must be used within I18nProvider");
-  }
-  return ctx;
+export function I18nProvider({ children }: { children: ReactNode }) {
+  return (
+    <LocaleProvider
+      initialLocale={detectInitialLocale()}
+      onLocaleChange={(next) => storage.setLanguage(next === "zh-CN" ? "zh" : "en")}
+      storageKey={false}
+    >
+      <TranslatorBridge>{children}</TranslatorBridge>
+    </LocaleProvider>
+  );
+}
+
+export function useI18n() {
+  const { locale, setLocale } = useZjLocale();
+  const lang: Lang = locale === "zh-CN" ? "zh" : "en";
+  const setLang = useCallback(
+    (next: Lang) => {
+      setLocale(next === "zh" ? "zh-CN" : "en");
+    },
+    [setLocale],
+  );
+  const t = useMemo(() => translateKvm(locale), [locale]);
+  return useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
 }

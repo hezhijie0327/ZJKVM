@@ -1,8 +1,8 @@
-import { IconButton, LanguageToggle, NavBar, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
+import { IconButton, InstallAppButton, LanguageToggle, NavBar, Popover, ThemeToggle } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
-import { Activity, Info, MonitorDown } from "lucide-react";
+import { Activity, Info } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -56,7 +56,6 @@ function LedRow({ leds }: { leds: LedState }) {
 export function Navigation() {
   const { t, lang, setLang } = useI18n();
   const setAboutOpen = useSetAtom(aboutOpenAtom);
-  const { installable, promptInstall } = usePwaInstall();
   const demo = useAtomValue(demoModeAtom);
   const leds = useAtomValue(ledsAtom);
   const usb = useAtomValue(usbConnectedAtom);
@@ -76,16 +75,7 @@ export function Navigation() {
       <NavBar
         actions={
           <>
-            {installable ? (
-              <IconButton
-                label={t("nav.install")}
-                onClick={() => {
-                  void promptInstall();
-                }}
-              >
-                <MonitorDown aria-hidden="true" className="size-4" />
-              </IconButton>
-            ) : null}
+            <InstallAppButton />
             {recording && (
               <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
                 <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
@@ -93,19 +83,9 @@ export function Navigation() {
               </span>
             )}
 
-            <ThemeToggle
-              labels={{
-                auto: `${t("nav.theme")} (${t("theme.auto")})`,
-                light: `${t("nav.theme")} (${t("theme.light")})`,
-                dark: `${t("nav.theme")} (${t("theme.dark")})`,
-              }}
-              variant="tri"
-            />
+            <ThemeToggle variant="tri" />
 
-            <LanguageToggle
-              label={`${t("nav.lang")} (${lang === "zh" ? "简体中文" : "English"})`}
-              onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-            />
+            <LanguageToggle onClick={() => setLang(lang === "zh" ? "en" : "zh")} />
 
             <div className="relative">
               <IconButton

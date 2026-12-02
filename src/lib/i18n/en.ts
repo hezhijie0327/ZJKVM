@@ -36,15 +36,8 @@ export const EN = {
   "device.resRange": "Valid range 160×120 – 7680×4320",
 
   // 导航与关于
-  "nav.theme": "Theme",
-  "nav.lang": "Language",
   "nav.help": "About",
-  "nav.install": "Install the console as an app",
   "nav.skipVideo": "Skip to video",
-  "theme.auto": "System",
-  "theme.light": "Light",
-  "theme.black": "Black (OLED)",
-  "theme.dark": "Dark",
   "about.demoButton": "Try demo mode",
   "about.demoStop": "Stop demo mode",
   "about.demoNote": "Simulates the capture card and key/mouse injection — no hardware needed.",

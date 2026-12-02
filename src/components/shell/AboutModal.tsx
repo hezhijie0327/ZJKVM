@@ -1,14 +1,6 @@
-import { Modal } from "@hezhijie0327/zjdesign";
-import {
-  cn,
-  EYEBROW,
-  ICON_BTN,
-  META,
-  MONO_CHIP,
-  PAPER_STRIP,
-  STRIP_PRIMARY,
-  TAPE,
-} from "@hezhijie0327/zjdesign/styles";
+import { IconButton, Modal } from "@hezhijie0327/zjdesign";
+import { Tape } from "@hezhijie0327/zjdesign/paper";
+import { cn, EYEBROW, META, MONO_CHIP, PAPER_STRIP, STRIP_PRIMARY } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue } from "jotai";
 import { MonitorPlay, X } from "lucide-react";
 import { supportsSerial } from "@/lib/browser";
@@ -38,16 +30,10 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <Modal open={open} onClose={onClose} label={t("about.title")}>
       <div className="relative border-b border-line/70 px-6 pt-6 pb-5">
-        <span aria-hidden="true" className={cn(TAPE, "-top-2 left-8 w-20 -rotate-6 bg-accent-soft/80")} />
-        <button
-          type="button"
-          aria-label={t("common.close")}
-          title={t("common.close")}
-          onClick={onClose}
-          className={cn(ICON_BTN, "absolute top-3 right-3 size-8")}
-        >
+        <Tape className="-top-2 left-8 w-20 -rotate-6 bg-accent-soft/80" />
+        <IconButton className="absolute top-3 right-3 size-8" label={t("common.close")} onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
-        </button>
+        </IconButton>
         <p className={EYEBROW}>ZJKVM 1.0</p>
         <h2 className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-ink">{t("about.title")}</h2>
       </div>
