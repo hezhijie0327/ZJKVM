@@ -134,7 +134,7 @@ Package manager is pnpm. `pnpm-workspace.yaml` whitelists esbuild's build script
 ### Design language (family contract)
 
 - `src/styles/tokens.css`, `base.css`, `behaviors.css` are **byte-exact copies of zjblog's** — keep in two-way sync. Theme = `.dark` class + `@property` cross-fade; never add raw colors or `text-gray-*`; tokens only.
-- Recurring class strings belong in `src/lib/styles.ts` fragments (family section kept in sync with zjblog; ZJKVM additions must be registered there first). Global entry: `styles/global.css` (has `@source "../"` — required for Tailwind v4 utility generation).
+- Recurring class strings come from `@hezhijie0327/zjdesign/styles` fragments via `cn()` overrides — never hand-write them. App-specific fragments live in `src/lib/styles.ts`; anything family-wide must be upstreamed to ZJDesign first. Global entry: `styles/global.css` (has `@source "../"` — required for Tailwind v4 utility generation).
 - `DESIGN.md` documents the family extensions and the KVM-specific deviations (toolbar/statusbar-as-footer, paper-decor restraint). Read it + README.md (protocol section) before touching styles or `lib/device/`.
 
 ## Conventions
