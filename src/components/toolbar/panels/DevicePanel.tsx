@@ -1,5 +1,15 @@
 import { Button, Dropdown, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, META, PANEL_COL, PANEL_ROW, PANEL_STATE_CHIP } from "@hezhijie0327/zjdesign/styles";
+import {
+  cn,
+  DIVIDE_LIST,
+  EYEBROW,
+  ICON_BTN,
+  INPUT,
+  META,
+  PANEL_COL,
+  PANEL_ROW,
+  PANEL_STATE_CHIP,
+} from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -292,7 +302,7 @@ export function DevicePanel() {
               setCustomWidth(event.target.value);
               setCustomNote(null);
             }}
-            className="kvm-input w-24 text-center"
+            className={cn(INPUT, "kvm-input h-9 w-24 rounded-xl text-center text-[13px]")}
             min={160}
             max={7680}
           />
@@ -309,7 +319,7 @@ export function DevicePanel() {
               setCustomHeight(event.target.value);
               setCustomNote(null);
             }}
-            className="kvm-input w-24 text-center"
+            className={cn(INPUT, "kvm-input h-9 w-24 rounded-xl text-center text-[13px]")}
             min={120}
             max={4320}
           />
@@ -317,7 +327,7 @@ export function DevicePanel() {
             type="submit"
             aria-label={t("common.add")}
             title={t("common.add")}
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            className={cn(ICON_BTN, "size-9 shrink-0 border border-line bg-surface")}
           >
             <Plus aria-hidden="true" className="size-4" />
           </button>

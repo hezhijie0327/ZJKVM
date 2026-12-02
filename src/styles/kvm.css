@@ -85,46 +85,17 @@
   color: var(--accent);
 }
 
-/* ── Recording pulse ── */
-
-@keyframes kvm-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
+/* ── Recording pulse: the family pulse-soft keyframes (tokens.css) at the
+   recording dot's faster cadence ── */
 
 .kvm-rec-dot {
-  animation: kvm-pulse 1.2s ease-in-out infinite;
+  animation: pulse-soft 1.2s ease-in-out infinite;
 }
 
-/* ── Buttons & inputs wearing the family skin (all token-driven) ── */
+/* ── Input quirk the utilities cannot reach: native number spinners off —
+   the arrows read as chrome we don't own (the skin itself is the INPUT
+   fragment) ── */
 
-/* Text / number input */
-.kvm-input {
-  height: 2.25rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  padding-inline: 0.75rem;
-  min-width: 0;
-}
-
-.kvm-input::placeholder {
-  color: var(--ink-3);
-}
-
-.kvm-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Native number spinners off — the arrows read as chrome we don't own */
 .kvm-input::-webkit-outer-spin-button,
 .kvm-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -134,4 +105,5 @@
 .kvm-input {
   -moz-appearance: textfield;
   appearance: textfield;
+  min-width: 0;
 }

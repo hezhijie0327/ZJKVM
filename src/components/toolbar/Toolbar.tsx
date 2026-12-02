@@ -1,5 +1,6 @@
 import { IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
-import { CARD, cn, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
+import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
+import { CARD, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
 import {
   Camera,
@@ -17,7 +18,6 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { DevicePanel } from "@/components/toolbar/panels/DevicePanel";
 import { KeyboardPanel } from "@/components/toolbar/panels/KeyboardPanel";
 import { MousePanel } from "@/components/toolbar/panels/MousePanel";
-import { useIsMobile } from "@/hooks/useIsMobile";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob, StreamRecorder } from "@/lib/recorder";
@@ -334,7 +334,9 @@ export function Toolbar() {
           <div
             ref={toolbarRef}
             className={cn(
-              "pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line/80 bg-bg/85 p-1 shadow-pop backdrop-blur-md select-none [&::-webkit-scrollbar]:hidden [scrollbar-width:none]",
+              TOOLBAR,
+              SCROLLBAR_NONE,
+              "pointer-events-auto max-w-full select-none overflow-x-auto bg-bg/85",
               dragging && "cursor-grabbing",
             )}
             style={{ transform: `translateX(${pos.x}px)` }}

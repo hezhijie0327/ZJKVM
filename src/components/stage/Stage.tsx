@@ -1,5 +1,5 @@
 import { toast as pushToast } from "@hezhijie0327/zjdesign";
-import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { BTN_OUTLINE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -207,7 +207,10 @@ function NoSignal({ onConnect }: { onConnect: () => void }) {
         <button
           type="button"
           onClick={onConnect}
-          className="mt-2 rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium text-ink shadow-card transition-all hover:-translate-y-0.5 hover:text-accent hover:shadow-pop"
+          className={cn(
+            BTN_OUTLINE,
+            "mt-2 shadow-card transition-all hover:-translate-y-0.5 hover:text-accent hover:shadow-pop",
+          )}
         >
           {t("connect.title")}
         </button>

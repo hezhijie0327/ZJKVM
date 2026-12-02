@@ -1,5 +1,14 @@
 import { Modal } from "@hezhijie0327/zjdesign";
-import { cn, EYEBROW, META, MONO_CHIP, PAPER_STRIP, STRIP_PRIMARY, TAPE } from "@hezhijie0327/zjdesign/styles";
+import {
+  cn,
+  EYEBROW,
+  ICON_BTN,
+  META,
+  MONO_CHIP,
+  PAPER_STRIP,
+  STRIP_PRIMARY,
+  TAPE,
+} from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue } from "jotai";
 import { MonitorPlay, X } from "lucide-react";
 import { supportsSerial } from "@/lib/browser";
@@ -35,7 +44,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
           aria-label={t("common.close")}
           title={t("common.close")}
           onClick={onClose}
-          className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          className={cn(ICON_BTN, "absolute top-3 right-3 size-8")}
         >
           <X aria-hidden="true" className="size-4" />
         </button>

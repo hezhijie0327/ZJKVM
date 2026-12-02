@@ -1,5 +1,6 @@
 import { IconButton, LanguageToggle, NavBar, Popover, ThemeToggle, usePwaInstall } from "@hezhijie0327/zjdesign";
-import { cn, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { Wordmark } from "@hezhijie0327/zjdesign/brand";
+import { cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Activity, Info, MonitorDown } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -125,7 +126,7 @@ export function Navigation() {
                 className="w-72"
               >
                 <div className="p-3">
-                  <p aria-hidden="true" className="pb-2 text-[10px] tracking-[0.2em] text-ink-3">
+                  <p aria-hidden="true" className={cn(EYEBROW, "pb-2")}>
                     STATUS
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -184,10 +185,7 @@ export function Navigation() {
           </>
         }
       >
-        <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-          ZJKVM
-          <span aria-hidden="true" className="ms-[0.14em] inline-block size-[0.25em] rounded-full bg-accent-strong" />
-        </span>
+        <Wordmark className="text-xl">ZJKVM</Wordmark>
       </NavBar>
       {/* Recording transitions announced once — the visible REC chip keeps its
           timer silent (aria-hidden) so screen readers get events, not ticks. */}

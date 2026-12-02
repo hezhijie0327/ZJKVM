@@ -1,5 +1,6 @@
 import { Toaster } from "@hezhijie0327/zjdesign";
 import { watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
+import { Footer } from "@hezhijie0327/zjdesign/layout";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect } from "react";
 import { MouseInput } from "@/components/input/AbsoluteMouse";
@@ -106,12 +107,14 @@ export default function App() {
 
       <Statusbar />
 
-      {/* Mobile: the ZJBlog-style footer line — the desktop statusbar strip is
+      {/* Mobile: the family footer line (bare) — the desktop statusbar strip is
           hidden on small screens, so the copyright keeps its centered home. */}
-      <div className="flex h-9 items-center justify-center border-t border-line/80 bg-bg text-xs text-ink-3 md:hidden">
-        <span aria-hidden="true">
-          © {new Date().getFullYear()} {siteConfig.copyright}
-        </span>
+      <div className="md:hidden">
+        <Footer bordered={false}>
+          <span aria-hidden="true">
+            © {new Date().getFullYear()} {siteConfig.copyright}
+          </span>
+        </Footer>
       </div>
 
       <PhysicalKeyboard />

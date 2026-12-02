@@ -5,10 +5,10 @@
  *  modifier+key and releases everything; tapping the same modifier again
  *  presses-and-releases it alone. */
 
-import { cn, EYEBROW, TAPE } from "@hezhijie0327/zjdesign/styles";
+import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
+import { cn, EYEBROW, ICON_BTN, SHEET, TAPE } from "@hezhijie0327/zjdesign/styles";
 import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useIsMobile } from "@/hooks/useIsMobile";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
 import { KeyboardReport } from "@/lib/device/keyboard-report";
@@ -589,8 +589,8 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
       className={cn(
         // below the toolbar tree (z-40, popover z-90 inside it) so an open
         // panel always stays readable; the panel auto-closes on toggle
-        "z-30 select-none border-line bg-surface shadow-pop",
-        isMobile ? "fixed inset-x-0 bottom-0 rounded-t-2xl border-t backdrop-blur-md" : "fixed rounded-2xl border",
+        "z-30 select-none",
+        isMobile ? cn(SHEET, "backdrop-blur-md") : "border-line bg-surface shadow-pop fixed rounded-2xl border",
       )}
       style={isMobile ? undefined : { left: pos?.x ?? -9999, top: pos?.y ?? -9999, opacity: pos ? 1 : 0 }}
       role="group"
@@ -619,7 +619,7 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
           aria-label={t("common.close")}
           title={t("common.close")}
           onClick={onClose}
-          className="grid size-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          className={cn(ICON_BTN, "size-8")}
         >
           <X aria-hidden="true" className="size-4" />
         </button>
