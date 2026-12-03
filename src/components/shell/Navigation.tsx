@@ -1,4 +1,12 @@
-import { IconButton, InstallAppButton, LanguageToggle, NavBar, Popover, ThemeToggle } from "@hezhijie0327/zjdesign";
+import {
+  formatDuration,
+  IconButton,
+  InstallAppButton,
+  LanguageToggle,
+  NavBar,
+  Popover,
+  ThemeToggle,
+} from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
 import { cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -18,12 +26,6 @@ import {
 } from "@/state/atoms";
 import { stopDemoMode } from "@/state/connection";
 import type { LedState } from "@/types";
-
-function formatDuration(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
 
 function LedChip({ label, on, hint }: { label: string; on: boolean; hint: string }) {
   const { t } = useI18n();
@@ -79,7 +81,7 @@ export function Navigation() {
             {recording && (
               <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
                 <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
-                REC <span aria-hidden="true">{formatDuration(duration)}</span>
+                REC <span aria-hidden="true">{formatDuration(duration * 1000)}</span>
               </span>
             )}
 
