@@ -38,14 +38,6 @@ function set(key: string, value: string): void {
   }
 }
 
-function remove(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // ignore
-  }
-}
-
 function getJSON<T>(key: string): T | null {
   const raw = get(key);
   if (!raw) return null;
@@ -75,7 +67,6 @@ export const addCustomResolution = (r: Resolution) => {
   if (list.some((x) => x.width === r.width && x.height === r.height)) return;
   set(KEYS.customResolutions, JSON.stringify([...list, r]));
 };
-export const removeCustomResolutions = () => remove(KEYS.customResolutions);
 
 /* Scale ("auto" | numeric factor) / rotation */
 export function getScaleMode(): "auto" | number | null {
@@ -121,9 +112,6 @@ export const setToolbarCollapsed = (v: boolean) => set(KEYS.toolbarCollapsed, St
 
 export const getToolbarPos = () => getJSON<{ x: number; y: number }>(KEYS.toolbarPos);
 export const setToolbarPos = (v: { x: number; y: number }) => set(KEYS.toolbarPos, JSON.stringify(v));
-
-/** Statusbar chips pill collapsed — folded by default; only an explicit
- *  expand (stored "false") keeps it open. */
 
 export const getKeyboardPos = () => getJSON<{ x: number; y: number }>(KEYS.keyboardPos);
 export const setKeyboardPos = (v: { x: number; y: number }) => set(KEYS.keyboardPos, JSON.stringify(v));
