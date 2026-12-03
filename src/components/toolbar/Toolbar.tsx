@@ -1,7 +1,7 @@
 import { IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { CARD, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
-import { getDefaultStore, useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import {
   Camera,
   ChevronDown,
@@ -14,22 +14,16 @@ import {
   Usb,
   Video,
 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { GripDots } from "@/components/shared";
 import { useDragPosition } from "@/hooks";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
-import { downloadBlob, StreamRecorder } from "@/lib/recorder";
+import { downloadBlob } from "@/lib/recorder";
 import { captureFrame, copyBlobToClipboard } from "@/lib/snapshot";
-import {
-  activePanelAtom,
-  recordingAtom,
-  recordingDurationAtom,
-  toolbarCollapsedAtom,
-  toolbarPosAtom,
-  videoStreamAtom,
-} from "@/state/atoms";
+import { activePanelAtom, toolbarCollapsedAtom, toolbarPosAtom } from "@/state/atoms";
 import { DevicePanel, KeyboardPanel, MousePanel } from "./panels";
+import { useRecording } from "./useRecording";
 
 /** Console toolbar. Desktop: draggable glass pill under the navigation, one
  *  panel open at a time (anchored popovers). Mobile: a fixed bottom dock —
@@ -43,17 +37,11 @@ export function Toolbar() {
   const setCollapsed = useSetAtom(toolbarCollapsedAtom);
   const pos = useAtomValue(toolbarPosAtom);
   const setPos = useSetAtom(toolbarPosAtom);
-  const recording = useAtomValue(recordingAtom);
-  const setRecording = useSetAtom(recordingAtom);
-  const setDuration = useSetAtom(recordingDurationAtom);
-  const stream = useAtomValue(videoStreamAtom);
 
   const toolbarRef = useRef<HTMLDivElement>(null);
   const deviceButtonRef = useRef<HTMLButtonElement>(null);
   const keyboardButtonRef = useRef<HTMLButtonElement>(null);
   const mouseButtonRef = useRef<HTMLButtonElement>(null);
-  const recorderRef = useRef<StreamRecorder | null>(null);
-  const timerRef = useRef<number | null>(null);
 
   const [dragging, setDragging] = useState(false);
   const isMobile = useIsMobile();
@@ -88,71 +76,7 @@ export function Toolbar() {
   });
 
   /* ── Recording ── */
-  const getRecorder = () => {
-    recorderRef.current ??= new StreamRecorder();
-    return recorderRef.current;
-  };
-
-  const stopRecording = useCallback(async (): Promise<void> => {
-    let recorder = recorderRef.current;
-    if (!recorder) {
-      recorder = new StreamRecorder();
-      recorderRef.current = recorder;
-    }
-    const blob = await recorder.stop();
-    setRecording(false);
-    if (timerRef.current !== null) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setDuration(0);
-    if (blob) {
-      downloadBlob(blob, `zjkvm-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.webm`);
-    }
-    pushToast(t("toast.recSaved"));
-  }, [t, setRecording, setDuration]);
-
-  const toggleRecording = async () => {
-    if (recording) {
-      await stopRecording();
-      return;
-    }
-    if (!stream) {
-      pushToast(t("toast.recFail"), "danger");
-      return;
-    }
-    try {
-      // Write errors must end the session — silently "recording" a dead
-      // stream while the timer runs is worse than stopping with a toast.
-      await getRecorder().start(stream, () => {
-        pushToast(t("toast.recFail"), "danger");
-        void stopRecording();
-      });
-      setRecording(true);
-      setDuration(0);
-      timerRef.current = window.setInterval(() => {
-        const store = getDefaultStore();
-        store.set(recordingDurationAtom, (seconds) => seconds + 1);
-      }, 1000);
-    } catch {
-      pushToast(t("toast.recFail"), "danger");
-    }
-  };
-
-  /* The stream dying while recording (dongle re-enumeration, demo stop) must
-     stop the recording too — otherwise the timer keeps running on a dead
-     track and the saved file is blank. */
-  useEffect(() => {
-    if (!stream && recording) {
-      void stopRecording();
-    }
-  }, [stream, recording, stopRecording]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) clearInterval(timerRef.current);
-    };
-  }, []);
+  const { recording, toggleRecording } = useRecording();
 
   /* ── Screenshot ── */
   const snapshot = async () => {
