@@ -1,18 +1,9 @@
 import { Button, Dropdown, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
-import {
-  cn,
-  DIVIDE_LIST,
-  EYEBROW,
-  ICON_BTN,
-  INPUT,
-  META,
-  PANEL_COL,
-  PANEL_ROW,
-  PANEL_STATE_CHIP,
-} from "@hezhijie0327/zjdesign/styles";
+import { cn, DIVIDE_LIST, EYEBROW, ICON_BTN, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { StatusRow } from "@/components/shared";
 import { useI18n } from "@/lib/i18n";
 import { isCaptureLike } from "@/lib/media/camera";
 import * as storage from "@/lib/storage";
@@ -133,58 +124,29 @@ export function DevicePanel() {
       <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
         SERIAL
       </p>
-      <div className={PANEL_ROW}>
-        <span className={ROW_LABEL}>{t("status.serial")}</span>
-        <span className="flex items-center gap-1.5">
-          <span
-            role="img"
-            aria-label={
-              demo
-                ? t("status.demo")
-                : serialState === "connected"
-                  ? t("device.connected")
-                  : serialState === "connecting"
-                    ? t("connect.connecting")
-                    : t("device.disconnected")
-            }
-            className={cn(
-              PANEL_STATE_CHIP,
-              serialState === "connected" ? "border-ok/60 text-ok" : "text-ink-3",
-              demo && "border-accent/60 text-accent",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-1.5 rounded-full",
-                serialState === "connected"
-                  ? "bg-ok"
-                  : serialState === "connecting"
-                    ? "bg-warning"
-                    : demo
-                      ? "bg-accent-strong"
-                      : "bg-line",
-              )}
-            />
-            {demo
-              ? t("status.demo")
-              : serialState === "connected"
-                ? t("device.connected")
-                : serialState === "connecting"
-                  ? t("connect.connecting")
-                  : t("device.disconnected")}
-          </span>
-          {demo ? null : serialState === "connected" ? (
-            <Button className="h-8 px-3" onClick={() => void disconnectSerial()}>
-              {t("status.disconnectSerial")}
-            </Button>
-          ) : serialState !== "connecting" ? (
-            <Button variant="primary" className="h-8 px-3" onClick={() => void openSerial()}>
-              {t("connect.serialButton")}
-            </Button>
-          ) : null}
-        </span>
-      </div>
+      <StatusRow
+        label={t("status.serial")}
+        tone={demo ? "demo" : serialState === "connected" ? "ok" : serialState === "connecting" ? "pending" : "idle"}
+        text={
+          demo
+            ? t("status.demo")
+            : serialState === "connected"
+              ? t("device.connected")
+              : serialState === "connecting"
+                ? t("connect.connecting")
+                : t("device.disconnected")
+        }
+      >
+        {demo ? null : serialState === "connected" ? (
+          <Button className="h-8 px-3" onClick={() => void disconnectSerial()}>
+            {t("status.disconnectSerial")}
+          </Button>
+        ) : serialState !== "connecting" ? (
+          <Button variant="primary" className="h-8 px-3" onClick={() => void openSerial()}>
+            {t("connect.serialButton")}
+          </Button>
+        ) : null}
+      </StatusRow>
 
       {/* ── 音频:输出音量 ── */}
       <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
@@ -240,36 +202,17 @@ export function DevicePanel() {
           <p className={META}>{t("connect.authHint")}</p>
         </div>
       )}
-      <div className={PANEL_ROW}>
-        <span className={ROW_LABEL}>{t("device.state")}</span>
-        <span className="flex items-center gap-1.5">
-          <span
-            role="img"
-            aria-label={
-              demo ? t("status.demo") : videoState === "connected" ? t("device.connected") : t("device.disconnected")
-            }
-            className={cn(
-              PANEL_STATE_CHIP,
-              videoState === "connected" ? "border-ok/60 text-ok" : "text-ink-3",
-              demo && "border-accent/60 text-accent",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-1.5 rounded-full",
-                videoState === "connected" ? "bg-ok" : demo ? "bg-accent-strong" : "bg-line",
-              )}
-            />
-            {demo ? t("status.demo") : videoState === "connected" ? t("device.connected") : t("device.disconnected")}
-          </span>
-          {videoState === "connected" && (
-            <Button className="h-8 px-3" onClick={() => disconnectVideo()}>
-              {t("status.disconnectVideo")}
-            </Button>
-          )}
-        </span>
-      </div>
+      <StatusRow
+        label={t("device.state")}
+        tone={demo ? "demo" : videoState === "connected" ? "ok" : "idle"}
+        text={demo ? t("status.demo") : videoState === "connected" ? t("device.connected") : t("device.disconnected")}
+      >
+        {videoState === "connected" && (
+          <Button className="h-8 px-3" onClick={() => disconnectVideo()}>
+            {t("status.disconnectVideo")}
+          </Button>
+        )}
+      </StatusRow>
       <div className={PANEL_ROW}>
         <span className={ROW_LABEL}>{t("video.resolution")}</span>
         <Dropdown
@@ -372,44 +315,30 @@ export function DevicePanel() {
         PERMISSIONS
       </p>
       {cameraGranted !== null && (
-        <div className={PANEL_ROW}>
-          <span className={ROW_LABEL}>{t("video.camera")}</span>
-          <span className="flex items-center gap-1.5">
-            <span
-              role="img"
-              aria-label={cameraGranted ? t("video.cameraGranted") : t("video.cameraRequest")}
-              className={cn(PANEL_STATE_CHIP, cameraGranted ? "border-ok/60 text-ok" : "text-ink-3")}
-            >
-              <span aria-hidden="true" className={cn("size-1.5 rounded-full", cameraGranted ? "bg-ok" : "bg-line")} />
-              {cameraGranted ? t("video.cameraGranted") : t("device.disconnected")}
-            </span>
-            {!cameraGranted && (
-              <Button variant="primary" className="h-8 px-3" onClick={() => void grantCamera()}>
-                {t("video.cameraRequest")}
-              </Button>
-            )}
-          </span>
-        </div>
+        <StatusRow
+          label={t("video.camera")}
+          tone={cameraGranted ? "ok" : "idle"}
+          text={cameraGranted ? t("video.cameraGranted") : t("device.disconnected")}
+        >
+          {!cameraGranted && (
+            <Button variant="primary" className="h-8 px-3" onClick={() => void grantCamera()}>
+              {t("video.cameraRequest")}
+            </Button>
+          )}
+        </StatusRow>
       )}
       {micGranted !== null && (
-        <div className={PANEL_ROW}>
-          <span className={ROW_LABEL}>{t("audio.mic")}</span>
-          <span className="flex items-center gap-1.5">
-            <span
-              role="img"
-              aria-label={micGranted ? t("audio.micGranted") : t("audio.micRequest")}
-              className={cn(PANEL_STATE_CHIP, micGranted ? "border-ok/60 text-ok" : "text-ink-3")}
-            >
-              <span aria-hidden="true" className={cn("size-1.5 rounded-full", micGranted ? "bg-ok" : "bg-line")} />
-              {micGranted ? t("audio.micGranted") : t("device.disconnected")}
-            </span>
-            {!micGranted && (
-              <Button variant="primary" className="h-8 px-3" onClick={() => void grantMic()}>
-                {t("audio.micRequest")}
-              </Button>
-            )}
-          </span>
-        </div>
+        <StatusRow
+          label={t("audio.mic")}
+          tone={micGranted ? "ok" : "idle"}
+          text={micGranted ? t("audio.micGranted") : t("device.disconnected")}
+        >
+          {!micGranted && (
+            <Button variant="primary" className="h-8 px-3" onClick={() => void grantMic()}>
+              {t("audio.micRequest")}
+            </Button>
+          )}
+        </StatusRow>
       )}
     </div>
   );

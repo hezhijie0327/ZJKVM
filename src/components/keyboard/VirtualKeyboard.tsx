@@ -10,6 +10,7 @@ import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { cn, EYEBROW, ICON_BTN, SHEET } from "@hezhijie0327/zjdesign/styles";
 import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { GripDots } from "@/components/shared";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
 import { KeyboardReport } from "@/lib/device/keyboardReport";
@@ -724,18 +725,5 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
         </div>
       )}
     </div>
-  );
-}
-
-function GripDots() {
-  return (
-    <svg aria-hidden="true" width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
-      <circle cx="2" cy="2" r="1.2" />
-      <circle cx="8" cy="2" r="1.2" />
-      <circle cx="2" cy="7" r="1.2" />
-      <circle cx="8" cy="7" r="1.2" />
-      <circle cx="2" cy="12" r="1.2" />
-      <circle cx="8" cy="12" r="1.2" />
-    </svg>
   );
 }
