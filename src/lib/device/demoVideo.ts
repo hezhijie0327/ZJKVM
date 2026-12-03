@@ -32,6 +32,18 @@ const H = 720;
 
 const BAR_COLORS = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"];
 
+// The fake desktop always paints the dark palette — a documented snapshot of
+// the package's dark-theme token values (ZJDesign src/tokens/tokens.css):
+// bg / ink / ink-2 / accent-strong / danger. A canvas painter needs literal
+// strings; re-sync by hand when the family tokens change.
+const CANVAS = {
+  bg: "#1b1a18",
+  ink: "#eceae4",
+  ink2: "#a8a399",
+  accent: "#fec843",
+  danger: "#f87171",
+} as const;
+
 /* ── Key name decode: usage → localized keycap name ──────────────────────── */
 
 const USAGE_TO_CODE: Record<number, string> = Object.fromEntries(
@@ -134,7 +146,7 @@ export function createDemoStream(): DemoStream {
     sweep = (sweep + 1.7) % (W + 200);
 
     // Warm dark studio backdrop (family dark palette)
-    ctx.fillStyle = "#1b1a18";
+    ctx.fillStyle = CANVAS.bg;
     ctx.fillRect(0, 0, W, H);
 
     // Ruled paper grid
@@ -161,7 +173,7 @@ export function createDemoStream(): DemoStream {
     ctx.globalAlpha = 1;
 
     // Liveness sweep line
-    ctx.strokeStyle = "#fec843";
+    ctx.strokeStyle = CANVAS.accent;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(sweep - 100, 120);
@@ -169,29 +181,29 @@ export function createDemoStream(): DemoStream {
     ctx.stroke();
 
     // Title
-    ctx.fillStyle = "#eceae4";
+    ctx.fillStyle = CANVAS.ink;
     ctx.font = "600 44px ui-sans-serif, system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`ZJKVM ${t("demo.title")}`, 48, 200);
 
-    ctx.fillStyle = "#a8a399";
+    ctx.fillStyle = CANVAS.ink2;
     ctx.font = "24px ui-monospace, Menlo, monospace";
     ctx.fillText(`${W}×${H} · 24fps · ${t("demo.uvc")}`, 48, 236);
 
     // Clock
     const clock = now.toLocaleTimeString("en-GB");
-    ctx.fillStyle = "#fec843";
+    ctx.fillStyle = CANVAS.accent;
     ctx.font = "700 72px ui-monospace, Menlo, monospace";
     ctx.textAlign = "right";
     ctx.fillText(clock, W - 48, 220);
 
     // Keyboard report echo (holds the last non-zero report so typing is visible)
     ctx.textAlign = "left";
-    ctx.fillStyle = "#a8a399";
+    ctx.fillStyle = CANVAS.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     const released = state.keys.every((b) => b === 0);
     ctx.fillText(`${t("demo.hidLabel")} — ${released ? t("demo.hidReleased") : t("demo.hidHeld")}`, 48, 320);
-    ctx.fillStyle = "#eceae4";
+    ctx.fillStyle = CANVAS.ink;
     ctx.font = "700 30px ui-monospace, Menlo, monospace";
     const echo = released ? state.keysEcho : state.keys;
     const hex = echo.map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
@@ -206,17 +218,17 @@ export function createDemoStream(): DemoStream {
         .filter((b) => b !== 0)
         .map(keyName),
     ].join(" + ");
-    ctx.fillStyle = "#fec843";
+    ctx.fillStyle = CANVAS.accent;
     ctx.font = "24px ui-monospace, Menlo, monospace";
     ctx.fillText(names ? `${t("demo.keysLabel")} ${names}` : t("demo.keysNone"), 48, 404);
 
     // Mouse echo
-    ctx.fillStyle = "#a8a399";
+    ctx.fillStyle = CANVAS.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     ctx.fillText(t("demo.mouseLabel"), 48, 470);
     const btnNames = ["L", "R", "M", "B4", "B5"];
     const activeBtns = btnNames.filter((_, i) => (state.buttons >> i) & 1);
-    ctx.fillStyle = "#eceae4";
+    ctx.fillStyle = CANVAS.ink;
     ctx.font = "700 26px ui-monospace, Menlo, monospace";
     ctx.fillText(
       `x ${(state.mouseX * W).toFixed(0)}  y ${(state.mouseY * H).toFixed(0)}  [${activeBtns.join("+") || "—"}]  wheel ${state.wheel > 0 ? "+" : ""}${state.wheel}`,
@@ -224,7 +236,7 @@ export function createDemoStream(): DemoStream {
       506,
     );
 
-    ctx.fillStyle = "#a8a399";
+    ctx.fillStyle = CANVAS.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     ctx.fillText(`${t("demo.reports")}: ${state.reportCount}`, 48, 652);
 
@@ -232,7 +244,7 @@ export function createDemoStream(): DemoStream {
     const cx = state.mouseX * W;
     const cy = state.mouseY * H;
     const pressed = state.buttons !== 0;
-    ctx.strokeStyle = pressed ? "#f87171" : "#fec843";
+    ctx.strokeStyle = pressed ? CANVAS.danger : CANVAS.accent;
     ctx.lineWidth = pressed ? 4 : 2;
     ctx.beginPath();
     ctx.arc(cx, cy, pressed ? 22 : 16, 0, Math.PI * 2);
