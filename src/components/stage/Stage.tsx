@@ -1,7 +1,6 @@
-import { toast as pushToast } from "@hezhijie0327/zjdesign";
+import { toast as pushToast, Spinner } from "@hezhijie0327/zjdesign";
 import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Toolbar } from "@/components/toolbar";
 import { useI18n } from "@/lib/i18n";
@@ -17,9 +16,8 @@ import {
   volumeAtom,
 } from "@/state/atoms";
 import { connectVideo, videoRetrySuppressed } from "@/state/connection";
-import { NoSignal } from "./NoSignal";
+import { NoSignal, StageNotice } from "./NoSignal";
 import { useVideoStats } from "./useVideoStats";
-import { WiringDiagram } from "./WiringDiagram";
 
 /** The KVM stage: full-bleed ruled-paper surface, capture stream letterboxed
  *  in the middle, toolbar + REC floating above; video stats live in the
@@ -178,22 +176,13 @@ export function Stage() {
       {stream && signal === "pending" && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
           <span className={cn(MONO_CHIP, "border-line/80 bg-bg/85 px-3 py-1 text-ink-2 backdrop-blur-md")}>
-            <LoaderCircle aria-hidden="true" className="size-3 animate-spin" />
+            <Spinner size={3} />
             {t("stage.waiting")}
           </span>
         </div>
       )}
 
-      {stream && signal === "silent" && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-x-clip">
-          <div className="relative flex w-full max-w-2xl flex-col items-center gap-2 px-6 text-center">
-            <h2 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              {t("stage.noHdmi")}
-            </h2>
-            <WiringDiagram />
-          </div>
-        </div>
-      )}
+      {stream && signal === "silent" && <StageNotice inert title={t("stage.noHdmi")} />}
 
       {!stream && <NoSignal onConnect={() => setActivePanel("devices")} />}
 
