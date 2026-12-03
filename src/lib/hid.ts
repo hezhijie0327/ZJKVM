@@ -4,7 +4,7 @@
 
 import { CharCodes, ShiftChars } from "@/lib/device/charcodes";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboard-report";
+import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { KeycodeMap } from "@/lib/device/keymap";
 
 // keycode → representative event.code (first match wins)

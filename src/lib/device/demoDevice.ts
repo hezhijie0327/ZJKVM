@@ -2,7 +2,7 @@
  *  the echo panel; lockable keycodes (Caps/Num/Scroll) flip the virtual LEDs;
  *  mouse reports (absolute + relative) move the on-card cursor. */
 
-import type { DemoVideoState } from "@/lib/device/demo-video";
+import type { DemoVideoState } from "@/lib/device/demoVideo";
 import type { HidLink } from "@/lib/device/device";
 import { InfoPacket } from "@/lib/device/proto";
 

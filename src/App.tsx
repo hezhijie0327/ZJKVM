@@ -3,16 +3,13 @@ import { watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect } from "react";
-import { MouseInput } from "@/components/input/AbsoluteMouse";
-import { PhysicalKeyboard } from "@/components/input/PhysicalKeyboard";
-import { VirtualKeyboard } from "@/components/keyboard/VirtualKeyboard";
-import { AboutModal } from "@/components/shell/AboutModal";
-import { Navigation } from "@/components/shell/Navigation";
-import { Stage } from "@/components/stage/Stage";
+import { MouseInput, PhysicalKeyboard } from "@/components/input";
+import { VirtualKeyboard } from "@/components/keyboard";
+import { AboutModal, CapabilityBanner, Navigation } from "@/components/shell";
+import { Stage } from "@/components/stage";
 import { siteConfig } from "@/config/site";
-import { isSecureContext, supportsMediaDevices, supportsSerial } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
-import { mouseJiggler } from "@/lib/mouse-jiggler";
+import { mouseJiggler } from "@/lib/mouseJiggler";
 import * as storage from "@/lib/storage";
 import {
   aboutOpenAtom,
@@ -32,7 +29,7 @@ import {
 } from "@/state/atoms";
 import { checkCamera, checkMic, watchVideoHotplug } from "@/state/connection";
 
-export default function App() {
+export function App() {
   const { t } = useI18n();
   const aboutOpen = useAtomValue(aboutOpenAtom);
   const setAboutOpen = useSetAtom(aboutOpenAtom);
@@ -118,22 +115,5 @@ export default function App() {
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <Toaster />
     </>
-  );
-}
-
-/** Honest capability notice: the KVM stack (serial injection, capture-card
- *  video, keyboard lock) is Chromium-desktop on a secure context. Browsers
- *  without it used to render silently dead buttons — say it up front. */
-function CapabilityBanner() {
-  const { t } = useI18n();
-  const missing: string[] = [];
-  if (!isSecureContext()) missing.push(t("browser.secureMissing"));
-  if (!supportsSerial()) missing.push(t("browser.serialMissing"));
-  if (!supportsMediaDevices()) missing.push(t("browser.mediaMissing"));
-  if (missing.length === 0) return null;
-  return (
-    <div role="status" className="border-b border-warning/40 bg-warning/10 px-4 py-2 text-center text-xs text-ink-2">
-      {missing.join(" · ")}
-    </div>
   );
 }

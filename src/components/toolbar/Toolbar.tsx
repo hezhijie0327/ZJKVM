@@ -15,9 +15,6 @@ import {
   Video,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { DevicePanel } from "@/components/toolbar/panels/DevicePanel";
-import { KeyboardPanel } from "@/components/toolbar/panels/KeyboardPanel";
-import { MousePanel } from "@/components/toolbar/panels/MousePanel";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob, StreamRecorder } from "@/lib/recorder";
@@ -30,6 +27,7 @@ import {
   toolbarPosAtom,
   videoStreamAtom,
 } from "@/state/atoms";
+import { DevicePanel, KeyboardPanel, MousePanel } from "./panels";
 
 /** Console toolbar. Desktop: draggable glass pill under the navigation, one
  *  panel open at a time (anchored popovers). Mobile: a fixed bottom dock —

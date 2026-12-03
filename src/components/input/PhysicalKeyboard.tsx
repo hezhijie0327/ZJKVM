@@ -8,7 +8,7 @@ import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboard-report";
+import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { isModifier } from "@/lib/device/keymap";
 import { demoModeAtom, keyboardEnabledAtom, serialStateAtom } from "@/state/atoms";
 

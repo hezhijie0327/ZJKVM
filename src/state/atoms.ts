@@ -4,7 +4,7 @@
 
 import { atom } from "jotai";
 import * as storage from "@/lib/storage";
-import type { LedState, MediaDevice, Resolution, Rotation, SerialState, VideoState } from "@/types";
+import type { LedState, MediaDevice, MouseStyle, Resolution, Rotation, SerialState, VideoState } from "@/types";
 
 /* ── Connection ── */
 export const videoStateAtom = atom<VideoState>("disconnected");
@@ -32,7 +32,6 @@ export const keyboardEnabledAtom = atom(true);
 export const virtualKeyboardOpenAtom = atom(false);
 
 /* ── Mouse ── */
-export type MouseStyle = "cursor-default" | "cursor-grab" | "cursor-cell" | "kvm-cursor-none";
 export const mouseStyleAtom = atom<MouseStyle>((storage.getMouseStyle() as MouseStyle | null) ?? "cursor-default");
 export const mouseModeAtom = atom<"absolute" | "relative">(
   storage.getMouseMode() === "relative" ? "relative" : "absolute",

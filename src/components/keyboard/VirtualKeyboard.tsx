@@ -12,7 +12,7 @@ import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboard-report";
+import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { isModifier } from "@/lib/device/keymap";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";

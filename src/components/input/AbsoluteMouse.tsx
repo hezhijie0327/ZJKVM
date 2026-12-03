@@ -1,45 +1,19 @@
-/** Mouse input entry: picks absolute / relative mode and gates on link state.
- *  Absolute mode maps pointer position through the video geometry (letterbox +
- *  rotation + zoom corrected); relative mode uses Pointer Lock with a speed
- *  boost; touch gestures (tap / drag / long-press-right / two-finger scroll)
- *  ride on absolute mode. */
+/** Absolute pointer mode: maps pointer position through the video geometry
+ *  (letterbox + rotation + zoom corrected) onto the target; touch gestures
+ *  (tap / drag / long-press-right / two-finger scroll) ride on it. */
 
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
-import { RelativeMouse } from "@/components/input/RelativeMouse";
-import {
-  createInitialTouchState,
-  createTouchHandlers,
-  type MouseButton,
-  type MouseTouchEvent,
-} from "@/components/input/touchpad";
-import { clientToVideo, computeVideoRect } from "@/components/stage/videoRect";
+import { clientToVideo, computeVideoRect } from "@/components/stage";
 import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseAbsoluteReport } from "@/lib/device/mouse";
-import { mouseJiggler } from "@/lib/mouse-jiggler";
-import {
-  demoModeAtom,
-  mouseModeAtom,
-  rotationAtom,
-  scaleModeAtom,
-  serialStateAtom,
-  wheelDirectionAtom,
-  wheelIntervalAtom,
-} from "@/state/atoms";
+import { mouseJiggler } from "@/lib/mouseJiggler";
+import { rotationAtom, scaleModeAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
+import { createInitialTouchState, createTouchHandlers, type MouseButton, type MouseTouchEvent } from "./touchpad";
 
 const TOUCH_MIN_WIDTH = 650;
 
-export function MouseInput() {
-  const mode = useAtomValue(mouseModeAtom);
-  const serialConnected = useAtomValue(serialStateAtom) === "connected";
-  const demoConnected = useAtomValue(demoModeAtom);
-  const connected = serialConnected || demoConnected;
-
-  if (!connected) return null;
-  return mode === "relative" ? <RelativeMouse /> : <AbsoluteMouse />;
-}
-
-function AbsoluteMouse() {
+export function AbsoluteMouse() {
   const rotation = useAtomValue(rotationAtom);
   const scale = useAtomValue(scaleModeAtom);
   const wheelDirection = useAtomValue(wheelDirectionAtom);

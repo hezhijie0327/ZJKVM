@@ -5,10 +5,10 @@
 import { toast as pushToast } from "@hezhijie0327/zjdesign";
 import { getDefaultStore } from "jotai";
 import { supportsSerial } from "@/lib/browser";
-import { DemoDevice } from "@/lib/device/demo-device";
-import { attachDebugHook, createDemoStream } from "@/lib/device/demo-video";
+import { DemoDevice } from "@/lib/device/demoDevice";
+import { attachDebugHook, createDemoStream } from "@/lib/device/demoVideo";
 import { type HidLink, SerialDevice, setActiveLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboard-report";
+import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { MOUSE_MARKER, MouseAbsoluteReport, MouseReportRelative } from "@/lib/device/mouse";
 import {
   camera,

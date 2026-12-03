@@ -3,8 +3,7 @@ import { BTN_OUTLINE, cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useVideoStats } from "@/components/stage/useVideoStats";
-import { Toolbar } from "@/components/toolbar/Toolbar";
+import { Toolbar } from "@/components/toolbar";
 import { useI18n } from "@/lib/i18n";
 import {
   activePanelAtom,
@@ -17,6 +16,7 @@ import {
   volumeAtom,
 } from "@/state/atoms";
 import { connectVideo, videoRetrySuppressed } from "@/state/connection";
+import { useVideoStats } from "./useVideoStats";
 
 /** The KVM stage: full-bleed ruled-paper surface, capture stream letterboxed
  *  in the middle, toolbar + REC floating above; video stats live in the

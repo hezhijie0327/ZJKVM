@@ -2,15 +2,9 @@ import { ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
 import { cn, DIVIDE_LIST, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom } from "jotai";
 import { useI18n } from "@/lib/i18n";
-import { mouseJiggler } from "@/lib/mouse-jiggler";
-import {
-  jigglerAtom,
-  type MouseStyle,
-  mouseModeAtom,
-  mouseStyleAtom,
-  wheelDirectionAtom,
-  wheelIntervalAtom,
-} from "@/state/atoms";
+import { mouseJiggler } from "@/lib/mouseJiggler";
+import { jigglerAtom, mouseModeAtom, mouseStyleAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
+import type { MouseStyle } from "@/types";
 
 const SPEED_TO_INTERVAL = (speed: number) => 300 - speed * 3;
 const INTERVAL_TO_SPEED = (interval: number) => Math.round((300 - interval) / 3);

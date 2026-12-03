@@ -20,3 +20,5 @@ export interface LedState {
   caps: boolean;
   scroll: boolean;
 }
+
+export type MouseStyle = "cursor-default" | "cursor-grab" | "cursor-cell" | "kvm-cursor-none";

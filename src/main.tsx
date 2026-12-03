@@ -1,7 +1,7 @@
 import { applyThemeStyle, readThemeStyle } from "@hezhijie0327/zjdesign/hooks";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "@/App";
+import { App } from "@/App";
 import { I18nProvider } from "@/lib/i18n";
 import "@/styles/global.css";
 
