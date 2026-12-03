@@ -20,6 +20,9 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
+    // a linked ZJDesign checkout carries its own react copies (its dev deps);
+    // force the app's single instance so `pnpm link ../ZJDesign` can't split React
+    dedupe: ["react", "react-dom"],
   },
   server: {
     port: 3010,

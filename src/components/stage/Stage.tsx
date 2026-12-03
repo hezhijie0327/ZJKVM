@@ -149,17 +149,27 @@ export function Stage() {
 
   return (
     <>
-      {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
-      <video
-        id="video"
-        ref={setVideoEl}
-        autoPlay
-        playsInline
-        disablePictureInPicture={false}
-        aria-label={t("stage.title")}
-        className={cn("kvm-stage-video absolute inset-0 size-full object-contain", !stream && "invisible", mouseStyle)}
-        style={{ transform: [transform, zoom].filter(Boolean).join(" ") || undefined }}
-      />
+      {/* The monitor: the video rides in the family media shell (MediaEmbed's
+          hairline rounded card) lifted off the paper desk, so the letterbox
+          reads inside the frame instead of as bare ruled paper. */}
+      <div
+        className={cn(
+          "absolute inset-2 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-card md:inset-3",
+          !stream && "invisible",
+        )}
+      >
+        {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
+        <video
+          id="video"
+          ref={setVideoEl}
+          autoPlay
+          playsInline
+          disablePictureInPicture={false}
+          aria-label={t("stage.title")}
+          className={cn("kvm-stage-video absolute inset-0 size-full object-contain", mouseStyle)}
+          style={{ transform: [transform, zoom].filter(Boolean).join(" ") || undefined }}
+        />
+      </div>
 
       {/* Stats live in their own subscriber so the 1 Hz readout never
           re-renders the stage tree. */}

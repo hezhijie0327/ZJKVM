@@ -48,6 +48,7 @@ export function App() {
             © {new Date().getFullYear()} {siteConfig.copyright}
           </p>
         }
+        footerCompact
         header={
           <>
             <Navigation />

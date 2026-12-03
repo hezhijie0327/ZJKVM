@@ -36,13 +36,18 @@ footer** here, composed directly with `@hezhijie0327/zjdesign/layout`'s `AppShel
 Navigation   h-14 sticky frosted glass, serif wordmark ZJKVM + gold period (family signature, verbatim)
   └─ Status info menu  Activity icon button → popover: stats (resolution/frame rate) · demo (stoppable)
                   · HID · LED · firmware chips; the REC timer bar lives on the navigation's right as a danger chip
-Stage        AppShell <main id="stage"> (flex-1 full-bleed, horizontal ruled-line paper texture ground, video object-contain centered)
+Stage        AppShell <main id="stage"> (flex-1, horizontal ruled-line paper texture ground)
+  └─ Monitor     the stream rides in the family media shell (MediaEmbed's hairline
+                rounded card: inset-2/3 rounded-xl border-line bg-surface-2 shadow-card),
+                letterboxing inside the frame — a physical monitor on the paper desk,
+                not a full-bleed crop
   ├─ Toolbar     top floating glass pill (free drag + collapse, identical on both form factors);
   │             Devices (device panel: capture card / serial / audio managed together, plus video settings) · Keyboard · Mouse
   ├─ No-signal state   serif heading + wiring diagram (WiringDiagram) + paper-strip connect button
   ├─ Waiting chip   pending hint when the stream is attached but has no dimensions
   └─ No-HDMI state  escalates to the wiring guide after a 3s grace period
-Footer       the single family Footer from @hezhijie0327/zjdesign/layout via AppShell (hairline-topped bg-bg band, centered ink-3 copyright line)
+Footer       the single family Footer from @hezhijie0327/zjdesign/layout via AppShell
+             (footerCompact: app density — NavBar-aligned max-w-7xl container, half padding)
 ```
 
 **Feedback and actions separated (registered)**: device **readback** feedback is
