@@ -21,7 +21,7 @@ pnpm build              # tsc --noEmit + vite build (both must pass)
   virtual HID) covers the entire interaction surface except real serial-port
   enumeration; real hardware only verifies connection timing (§4 real-device rows).
 - Audit probe assertions run in **demo mode**: `window.__zjkvmDemo.state` is the
-  command-echo test hook (keyboard/mouse report state, `demo-video.ts attachDebugHook`).
+  command-echo test hook (keyboard/mouse report state, `demoVideo.ts attachDebugHook`).
 - Build-artifact verification always means `pnpm build` then inspect `dist/`; the
   Lighthouse gate ships its own static server mirroring the production build and
   does not depend on a dev instance.
@@ -272,9 +272,10 @@ Dispatch parallel read-only Explore agents + self-review, covering:
    names, protocol names, the ESC keycap, wiring-diagram model text, navigation
    eyebrow-style group labels STATUS/PASTE/VIDEO — registered design-language
    items); new copy enters the dictionary before being wired up.
-5. **Design tokens**: no bare hex / `text-gray-*` (exception: the three style
-   files byte-synced with zjblog — `tokens.css`, `base.css`, `behaviors.css`);
-   zero `dark:` usage; new styles enter the `lib/styles.ts` fragment table first.
+5. **Design tokens**: no bare hex / `text-gray-*` (tokens and fragments ship
+   from `@hezhijie0327/zjdesign`; recurring fragment assemblies become app
+   atoms in `src/components/shared/` first);
+   zero `dark:` usage.
 6. **Gesture/input safety**: the four physical-keyboard-forwarding guards (IME /
    AltGr / Meta release / input-surface auto-pause) are each still present;
    virtual-key pointerdown/up come in pairs (layer-switch keys press-and-release
