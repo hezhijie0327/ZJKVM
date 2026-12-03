@@ -10,7 +10,7 @@
     "preview": "pnpm run build && wrangler dev",
     "deploy": "pnpm run build && wrangler deploy",
     "tsc": "tsc --noEmit",
-    "lint": "biome check",
+    "lint": "biome check && node scripts/audit-zjdesign.mjs",
     "lint:fix": "biome check --write",
     "icons": "node scripts/generate-icons.mjs",
     "audit": "node scripts/audit.mjs",
