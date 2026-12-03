@@ -11,6 +11,7 @@ import { cn, EYEBROW, ICON_BTN, SHEET } from "@hezhijie0327/zjdesign/styles";
 import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GripDots } from "@/components/shared";
+import { useDragPosition } from "@/hooks";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
 import { KeyboardReport } from "@/lib/device/keyboardReport";
@@ -338,31 +339,26 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("resize", onResize);
   }, [isMobile]);
 
-  const onHeaderPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (isMobile || !posRef.current || event.button !== 0) return;
-    if (event.target instanceof HTMLElement && event.target.closest("button")) return;
-    event.preventDefault();
-    const el = panelRef.current;
-    if (!el) return;
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const origin = { ...posRef.current };
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-
-    const onMove = (move: PointerEvent) => {
-      setPos(clampPos({ x: origin.x + move.clientX - startX, y: origin.y + move.clientY - startY }, width, height));
-    };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+  const onHeaderPointerDown = useDragPosition({
+    getSize: () => {
+      const el = panelRef.current;
+      return { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 };
+    },
+    shouldIgnore: (event) =>
+      isMobile ||
+      !posRef.current ||
+      event.button !== 0 ||
+      (event.target instanceof HTMLElement && event.target.closest("button") !== null),
+    onMove: (delta, { width, height }) => {
+      const origin = posRef.current;
+      if (origin) setPos(clampPos({ x: origin.x + delta.x, y: origin.y + delta.y }, width, height));
+    },
+    onEnd: () => {
       if (posRef.current) {
         storage.setKeyboardPos(posRef.current);
       }
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  };
+    },
+  });
 
   const send = useCallback(async (report: number[]) => {
     try {

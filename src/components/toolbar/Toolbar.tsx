@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { GripDots } from "@/components/shared";
+import { useDragPosition } from "@/hooks";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob, StreamRecorder } from "@/lib/recorder";
@@ -67,40 +68,24 @@ export function Toolbar() {
   const closePanel = useCallback(() => setActivePanel(null), [setActivePanel]);
 
   /* ── Drag (any pointer: mouse drag, touch drag via touch-none) ── */
-  const dragCleanupRef = useRef<(() => void) | null>(null);
-  const onHandlePointerDown = (event: React.PointerEvent) => {
-    event.preventDefault();
-    setDragging(true);
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const startPos = { ...pos };
-
-    const onMove = (move: PointerEvent) => {
+  const posRef = useRef(pos);
+  posRef.current = pos;
+  const onHandlePointerDown = useDragPosition({
+    getSize: () => {
       // the ref exists on both desktop and mobile branches — width is real
-      const width = toolbarRef.current?.offsetWidth ?? 400;
+      return { width: toolbarRef.current?.offsetWidth ?? 400, height: 0 };
+    },
+    onStart: () => setDragging(true),
+    onMove: (delta, { width }) => {
       const maxX = window.innerWidth / 2 - width / 2 - 8;
-      const maxY = window.innerHeight - 120;
+      const start = posRef.current;
       setPos({
-        x: Math.max(-maxX, Math.min(maxX, startPos.x + move.clientX - startX)),
-        y: Math.max(0, Math.min(maxY, startPos.y + move.clientY - startY)),
+        x: Math.max(-maxX, Math.min(maxX, start.x + delta.x)),
+        y: Math.max(0, Math.min(window.innerHeight - 120, start.y + delta.y)),
       });
-    };
-    const onUp = () => {
-      setDragging(false);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      dragCleanupRef.current = null;
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    // A mid-drag unmount must not leave the window listeners hanging until
-    // the next pointerup.
-    dragCleanupRef.current = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-  };
-  useEffect(() => () => dragCleanupRef.current?.(), []);
+    },
+    onEnd: () => setDragging(false),
+  });
 
   /* ── Recording ── */
   const getRecorder = () => {
