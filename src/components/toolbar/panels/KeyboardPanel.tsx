@@ -1,5 +1,5 @@
 import { Button, Meter, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
 import { getActiveLink } from "@/lib/device/device";
@@ -87,24 +87,28 @@ export function KeyboardPanel() {
 
   return (
     <div className={DIVIDE_LIST}>
-      <div className={PANEL_ROW}>
-        <span className={ROW_LABEL}>{t("kb.enable")}</span>
+      <div className={cn(PANEL_ROW, "flex-wrap")}>
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{t("kb.enable")}</p>
+          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.physicalHint")}</p>
+        </div>
         <Switch checked={enabled} onChange={setEnabled} label={t("kb.enable")} />
       </div>
-      <p className={cn(META, "px-4 -mt-1 pb-1")}>{t("kb.physicalHint")}</p>
 
       {/* The serial link itself is managed in the unified DevicePanel. */}
 
-      <div className={PANEL_ROW}>
-        <span className={ROW_LABEL}>{t("kb.virtual")}</span>
+      <div className={cn(PANEL_ROW, "flex-wrap")}>
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{t("kb.virtual")}</p>
+          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.virtualHint")}</p>
+        </div>
         <Switch checked={virtualOpen} onChange={toggleVirtual} label={t("kb.virtual")} />
       </div>
-      <p className={cn(META, "px-4 -mt-1 pb-1")}>{t("kb.virtualHint")}</p>
 
       {/* Quick keys now live on the virtual keyboard, above the numpad. */}
 
       {/* Paste box */}
-      <div className="space-y-2 px-4 py-3">
+      <div className={PANEL_COL}>
         <div className="flex items-center justify-between">
           <label htmlFor="kvm-paste-text" className={ROW_LABEL}>
             {t("kb.paste")}

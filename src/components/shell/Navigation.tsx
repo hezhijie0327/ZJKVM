@@ -77,17 +77,14 @@ export function Navigation() {
       <NavBar
         actions={
           <>
-            <InstallAppButton />
+            {/* project-specific items ride left of the shared family group
+                (install → theme → language always anchors the right edge) */}
             {recording && (
               <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
                 <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
                 REC <span aria-hidden="true">{formatDuration(duration * 1000)}</span>
               </span>
             )}
-
-            <ThemeToggle variant="tri" />
-
-            <LanguageToggle onClick={() => setLang(lang === "zh" ? "en" : "zh")} />
 
             <div className="relative">
               <IconButton
@@ -164,10 +161,16 @@ export function Navigation() {
             <IconButton label={t("nav.help")} onClick={() => setAboutOpen(true)}>
               <Info aria-hidden="true" className="size-4" />
             </IconButton>
+
+            <InstallAppButton />
+
+            <ThemeToggle variant="tri" />
+
+            <LanguageToggle onClick={() => setLang(lang === "zh" ? "en" : "zh")} />
           </>
         }
       >
-        <Wordmark className="text-xl">ZJKVM</Wordmark>
+        <Wordmark>ZJKVM</Wordmark>
       </NavBar>
       {/* Recording transitions announced once — the visible REC chip keeps its
           timer silent (aria-hidden) so screen readers get events, not ticks. */}
