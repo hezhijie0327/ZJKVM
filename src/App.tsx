@@ -7,7 +7,6 @@ import { MouseInput, PhysicalKeyboard } from "@/components/input";
 import { VirtualKeyboard } from "@/components/keyboard";
 import { AboutModal, CapabilityBanner, Navigation } from "@/components/shell";
 import { Stage } from "@/components/stage";
-import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n";
 import { aboutOpenAtom, virtualKeyboardOpenAtom } from "@/state/atoms";
 import { checkCamera, checkMic, watchVideoHotplug } from "@/state/connection";
@@ -43,12 +42,6 @@ export function App() {
     <>
       <AppShell
         className="kvm-stage relative min-h-0 overflow-hidden"
-        footer={
-          <p className="text-center text-xs text-ink-3">
-            © {new Date().getFullYear()} {siteConfig.copyright}
-          </p>
-        }
-        footerCompact
         header={
           <>
             <Navigation />
