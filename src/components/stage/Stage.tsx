@@ -142,7 +142,7 @@ export function Stage() {
   const zoom = scale === "auto" ? undefined : `scale(${scale})`;
 
   return (
-    <main className="kvm-stage relative min-h-0 flex-1 overflow-hidden">
+    <>
       {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
       <video
         id="video"
@@ -182,7 +182,7 @@ export function Stage() {
       {!stream && <NoSignal onConnect={() => setActivePanel("devices")} />}
 
       <Toolbar />
-    </main>
+    </>
   );
 }
 

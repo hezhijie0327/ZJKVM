@@ -1,6 +1,6 @@
 import { Toaster } from "@hezhijie0327/zjdesign";
 import { watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
-import { Footer } from "@hezhijie0327/zjdesign/layout";
+import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect } from "react";
 import { MouseInput } from "@/components/input/AbsoluteMouse";
@@ -91,24 +91,25 @@ export default function App() {
      permission; the cold-start effect opens that panel instead. */
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-ink">
-      <a
-        href="#video"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:bg-accent-strong focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-contrast"
+    <>
+      <AppShell
+        className="kvm-stage relative min-h-0 overflow-hidden"
+        footer={
+          <p className="text-center text-xs text-ink-3">
+            © {new Date().getFullYear()} {siteConfig.copyright}
+          </p>
+        }
+        header={
+          <>
+            <Navigation />
+            <CapabilityBanner />
+          </>
+        }
+        mainId="stage"
+        skipLabel={t("nav.skipVideo")}
       >
-        {t("nav.skipVideo")}
-      </a>
-
-      <Navigation />
-      <CapabilityBanner />
-
-      <Stage />
-
-      <Footer className="border-t-0 md:border-t md:bg-surface-2">
-        <span aria-hidden="true">
-          © {new Date().getFullYear()} {siteConfig.copyright}
-        </span>
-      </Footer>
+        <Stage />
+      </AppShell>
 
       <PhysicalKeyboard />
       <MouseInput />
@@ -116,7 +117,7 @@ export default function App() {
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <Toaster />
-    </div>
+    </>
   );
 }
 

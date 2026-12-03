@@ -27,20 +27,20 @@ watching a monitor feed need to force light mode.
 
 ## 2. Layout: from "page" to "stage"
 
-The blog's Shell (navigation / body / footer) becomes **navigation / stage /
-status bar** here:
+The blog's `AppShell` (navigation / body / footer) becomes **navigation / stage /
+footer** here, composed directly with `@hezhijie0327/zjdesign/layout`'s `AppShell`:
 
 ```
 Navigation   h-14 sticky frosted glass, serif wordmark ZJKVM + gold period (family signature, verbatim)
   └─ Status info menu  Activity icon button → popover: stats (resolution/frame rate) · demo (stoppable)
                   · HID · LED · firmware chips; the REC timer bar lives on the navigation's right as a danger chip
-Stage        flex-1 full-bleed, horizontal ruled-line paper texture ground, video object-contain centered
+Stage        AppShell <main id="stage"> (flex-1 full-bleed, horizontal ruled-line paper texture ground, video object-contain centered)
   ├─ Toolbar     top floating glass pill (free drag + collapse, identical on both form factors);
   │             Devices (device panel: capture card / serial / audio managed together, plus video settings) · Keyboard · Mouse
   ├─ No-signal state   serif heading + wiring diagram (WiringDiagram) + paper-strip connect button
   ├─ Waiting chip   pending hint when the stream is attached but has no dimensions
   └─ No-HDMI state  escalates to the wiring guide after a 3s grace period
-Footer       single family Footer from @hezhijie0327/zjdesign/layout (centered copyright line; top hairline + surface-2 ground at md+, bare on mobile)
+Footer       the single family Footer from @hezhijie0327/zjdesign/layout via AppShell (hairline-topped bg-bg band, centered ink-3 copyright line)
 ```
 
 **Feedback and actions separated (registered)**: device **readback** feedback is
@@ -154,7 +154,7 @@ reduced-motion. Theme switching reuses the stand-down window.
 - Focus ring 2px accent (family base.css verbatim); touch targets per the §2
   guidelines (baseline 36–40px, chip layer at the registered 24px floor); input
   controls 16px under `pointer:coarse` to prevent iOS zoom
-- Skip link goes straight to `#video` (copy from the dictionary); overlays dismiss
+- Skip link goes straight to `#stage` (`AppShell` `mainId="stage"`, copy from the dictionary); overlays dismiss
   on Esc and close on outside pointerdown; the virtual keyboard closes on Esc +
   window blur releases held keys (same guard as physical forwarding)
 - Capability banner: on startup in non-Chromium / non-secure contexts, a
