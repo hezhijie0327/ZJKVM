@@ -60,7 +60,12 @@ export const recordingAtom = atom(false);
 export const recordingDurationAtom = atom(0);
 
 /* ── UI ── */
-export const activePanelAtom = atom<string | null>(null);
+/** The toolbar panel currently open (one at a time). */
+export type ConsolePanel = "devices" | "keyboard" | "mouse";
+export const activePanelAtom = atom<ConsolePanel | null>(null);
+/** The stage <video> element, registered by Stage so input/recording code
+ *  never has to reach for `getElementById("video")`. */
+export const videoRefAtom = atom<HTMLVideoElement | null>(null);
 export const toolbarCollapsedAtom = atom(storage.getToolbarCollapsed());
 export const toolbarPosAtom = atom(storage.getToolbarPos() ?? { x: 0, y: 0 });
 export const aboutOpenAtom = atom(false);

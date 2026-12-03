@@ -5,10 +5,9 @@
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import { clientToVideo, computeVideoRect } from "@/components/stage";
-import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseAbsoluteReport } from "@/lib/device/mouse";
-import { mouseJiggler } from "@/lib/mouseJiggler";
-import { rotationAtom, scaleModeAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
+import { rotationAtom, scaleModeAtom, videoRefAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
+import { sendMouseReport } from "@/state/connection";
 import { createInitialTouchState, createTouchHandlers, type MouseButton, type MouseTouchEvent } from "./touchpad";
 
 const TOUCH_MIN_WIDTH = 650;
@@ -18,6 +17,7 @@ export function AbsoluteMouse() {
   const scale = useAtomValue(scaleModeAtom);
   const wheelDirection = useAtomValue(wheelDirectionAtom);
   const wheelInterval = useAtomValue(wheelIntervalAtom);
+  const video = useAtomValue(videoRefAtom);
 
   const mouseRef = useRef(new MouseAbsoluteReport());
   const lastPosRef = useRef({ x: 0.5, y: 0.5 });
@@ -26,7 +26,7 @@ export function AbsoluteMouse() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: handlers are stable per-render closures
   useEffect(() => {
-    const screen = document.getElementById("video") as HTMLVideoElement | null;
+    const screen = video;
     if (!screen) return;
 
     screen.addEventListener("mousedown", handleMouseDown);
@@ -118,7 +118,7 @@ export function AbsoluteMouse() {
         touchHandlers.cleanup();
       }
     };
-  }, [rotation, scale, wheelDirection, wheelInterval]);
+  }, [rotation, scale, wheelDirection, wheelInterval, video]);
 
   async function handleMouseEvent(event: MouseTouchEvent): Promise<void> {
     const mouse = mouseRef.current;
@@ -145,12 +145,7 @@ export function AbsoluteMouse() {
         break;
     }
 
-    try {
-      await requireLink().sendMouseData([MOUSE_MARKER.absolute, ...report]);
-    } catch {
-      // link dropped — disconnect handler owns recovery
-    }
-    mouseJiggler.notifyMovement();
+    await sendMouseReport(MOUSE_MARKER.absolute, report);
   }
 
   function disableEvent(event: Event): void {

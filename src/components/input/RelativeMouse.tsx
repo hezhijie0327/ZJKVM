@@ -4,19 +4,20 @@
  *  in a proper state, not a render-time side effect. */
 
 import { toast as pushToast } from "@hezhijie0327/zjdesign";
+import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
-import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
-import { mouseJiggler } from "@/lib/mouseJiggler";
+import { videoRefAtom } from "@/state/atoms";
+import { sendMouseReport } from "@/state/connection";
 
 export function RelativeMouse() {
   const { t } = useI18n();
+  const screen = useAtomValue(videoRefAtom);
   const mouseRef = useRef(new MouseReportRelative());
   const hintShownRef = useRef(false);
 
   useEffect(() => {
-    const screen = document.getElementById("video") as HTMLVideoElement | null;
     if (!screen) return;
 
     const handleClick = (event: MouseEvent) => {
@@ -36,13 +37,7 @@ export function RelativeMouse() {
       const deltaX = event.movementX * boost;
       const deltaY = event.movementY * boost;
       const report = mouseRef.current.buildReport(deltaX, deltaY);
-
-      try {
-        await requireLink().sendMouseData([MOUSE_MARKER.relative, ...report]);
-      } catch {
-        // link dropped
-      }
-      mouseJiggler.notifyMovement();
+      await sendMouseReport(MOUSE_MARKER.relative, report);
     };
 
     const disable = (event: Event) => {
@@ -58,12 +53,7 @@ export function RelativeMouse() {
       event.preventDefault();
       mouseRef.current.buttonDown(event.button);
       const report = mouseRef.current.buildReport(0, 0, 0);
-      try {
-        await requireLink().sendMouseData([MOUSE_MARKER.relative, ...report]);
-      } catch {
-        // link dropped
-      }
-      mouseJiggler.notifyMovement();
+      await sendMouseReport(MOUSE_MARKER.relative, report);
     };
 
     const handleButtonUp = async (event: MouseEvent) => {
@@ -71,11 +61,8 @@ export function RelativeMouse() {
       event.preventDefault();
       mouseRef.current.buttonUp(event.button);
       const report = mouseRef.current.buildReport(0, 0, 0);
-      try {
-        await requireLink().sendMouseData([MOUSE_MARKER.relative, ...report]);
-      } catch {
-        // link dropped
-      }
+      // a stationary click is not movement — no jiggler nudge
+      await sendMouseReport(MOUSE_MARKER.relative, report, false);
     };
 
     screen.addEventListener("click", handleClick);
@@ -96,7 +83,7 @@ export function RelativeMouse() {
         document.exitPointerLock();
       }
     };
-  }, [t]);
+  }, [t, screen]);
 
   return null;
 }

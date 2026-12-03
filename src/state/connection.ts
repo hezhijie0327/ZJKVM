@@ -7,7 +7,7 @@ import { getDefaultStore } from "jotai";
 import { supportsSerial } from "@/lib/browser";
 import { DemoDevice } from "@/lib/device/demoDevice";
 import { attachDebugHook, createDemoStream } from "@/lib/device/demoVideo";
-import { type HidLink, SerialDevice, setActiveLink } from "@/lib/device/device";
+import { type HidLink, requireLink, SerialDevice, setActiveLink } from "@/lib/device/device";
 import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { MOUSE_MARKER, MouseAbsoluteReport, MouseReportRelative } from "@/lib/device/mouse";
 import {
@@ -18,6 +18,7 @@ import {
   watchDeviceChange,
 } from "@/lib/media/camera";
 import { checkPermission, requestPermission } from "@/lib/media/permission";
+import { mouseJiggler } from "@/lib/mouseJiggler";
 import {
   audioByGroupAtom,
   cameraGrantedAtom,
@@ -229,6 +230,18 @@ async function resetTargetReports(link: HidLink): Promise<void> {
   } catch {
     // the write path just opened — a failure here is the next poll's problem
   }
+}
+
+/** One send path for every input-initiated mouse report: a dropped link is
+ *  swallowed (the disconnect handler owns recovery) and moving reports nudge
+ *  the jiggler — stationary button reports pass `nudgeJiggler: false`. */
+export async function sendMouseReport(marker: number, report: number[], nudgeJiggler = true): Promise<void> {
+  try {
+    await requireLink().sendMouseData([marker, ...report]);
+  } catch {
+    // link dropped — disconnect handler owns recovery
+  }
+  if (nudgeJiggler) mouseJiggler.notifyMovement();
 }
 
 /* ── Serial auto-rebind ──────────────────────────────────────────────────

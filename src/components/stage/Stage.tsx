@@ -11,6 +11,7 @@ import {
   mutedAtom,
   rotationAtom,
   scaleModeAtom,
+  videoRefAtom,
   videoStatsAtom,
   videoStreamAtom,
   volumeAtom,
@@ -33,7 +34,10 @@ export function Stage() {
   const muted = useAtomValue(mutedAtom);
   const setActivePanel = useSetAtom(activePanelAtom);
 
-  const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null);
+  /* The video element registers itself in the global atom so input and
+     recording code can reach it without an id lookup. */
+  const videoEl = useAtomValue(videoRefAtom);
+  const setVideoEl = useSetAtom(videoRefAtom);
 
   useEffect(() => {
     if (videoEl && stream && videoEl.srcObject !== stream) {

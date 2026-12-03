@@ -21,7 +21,7 @@ import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob } from "@/lib/recorder";
 import { captureFrame, copyBlobToClipboard } from "@/lib/snapshot";
-import { activePanelAtom, toolbarCollapsedAtom, toolbarPosAtom } from "@/state/atoms";
+import { activePanelAtom, type ConsolePanel, toolbarCollapsedAtom, toolbarPosAtom, videoRefAtom } from "@/state/atoms";
 import { DevicePanel, KeyboardPanel, MousePanel } from "./panels";
 import { useRecording } from "./useRecording";
 
@@ -37,6 +37,7 @@ export function Toolbar() {
   const setCollapsed = useSetAtom(toolbarCollapsedAtom);
   const pos = useAtomValue(toolbarPosAtom);
   const setPos = useSetAtom(toolbarPosAtom);
+  const video = useAtomValue(videoRefAtom);
 
   const toolbarRef = useRef<HTMLDivElement>(null);
   const deviceButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function Toolbar() {
   const [dragging, setDragging] = useState(false);
   const isMobile = useIsMobile();
   const togglePanel = useCallback(
-    (panel: string) => {
+    (panel: ConsolePanel) => {
       setActivePanel(activePanel === panel ? null : panel);
     },
     [activePanel, setActivePanel],
@@ -80,7 +81,6 @@ export function Toolbar() {
 
   /* ── Screenshot ── */
   const snapshot = async () => {
-    const video = document.getElementById("video") as HTMLVideoElement | null;
     if (!video?.videoWidth) {
       pushToast(t("toast.snapFail"), "danger");
       return;
@@ -101,7 +101,6 @@ export function Toolbar() {
 
   /* ── Picture in picture ── */
   const togglePip = async () => {
-    const video = document.getElementById("video") as HTMLVideoElement | null;
     try {
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
@@ -205,7 +204,7 @@ export function Toolbar() {
     </>
   );
 
-  const PANELS: Record<string, ReactNode> = {
+  const PANELS: Record<ConsolePanel, ReactNode> = {
     devices: <DevicePanel />,
     keyboard: <KeyboardPanel />,
     mouse: <MousePanel />,
