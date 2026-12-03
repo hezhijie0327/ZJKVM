@@ -90,19 +90,17 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
   }, [isMobile]);
 
   const onHeaderPointerDown = useDragPosition({
+    getPos: () => pos ?? { x: 0, y: 0 },
     getSize: () => {
       const el = panelRef.current;
       return { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 };
     },
     shouldIgnore: (event) =>
       isMobile ||
-      !posRef.current ||
+      !pos ||
       event.button !== 0 ||
       (event.target instanceof HTMLElement && event.target.closest("button") !== null),
-    onMove: (delta, { width, height }) => {
-      const origin = posRef.current;
-      if (origin) setPos(clampPos({ x: origin.x + delta.x, y: origin.y + delta.y }, width, height));
-    },
+    onMove: (next, { width, height }) => setPos(clampPos(next, width, height)),
     onEnd: () => {
       if (posRef.current) {
         storage.setKeyboardPos(posRef.current);

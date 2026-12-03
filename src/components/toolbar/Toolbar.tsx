@@ -55,20 +55,18 @@ export function Toolbar() {
   const closePanel = useCallback(() => setActivePanel(null), [setActivePanel]);
 
   /* ── Drag (any pointer: mouse drag, touch drag via touch-none) ── */
-  const posRef = useRef(pos);
-  posRef.current = pos;
   const onHandlePointerDown = useDragPosition({
+    getPos: () => pos,
     getSize: () => {
       // the ref exists on both desktop and mobile branches — width is real
       return { width: toolbarRef.current?.offsetWidth ?? 400, height: 0 };
     },
     onStart: () => setDragging(true),
-    onMove: (delta, { width }) => {
+    onMove: (pos, { width }) => {
       const maxX = window.innerWidth / 2 - width / 2 - 8;
-      const start = posRef.current;
       setPos({
-        x: Math.max(-maxX, Math.min(maxX, start.x + delta.x)),
-        y: Math.max(0, Math.min(window.innerHeight - 120, start.y + delta.y)),
+        x: Math.max(-maxX, Math.min(maxX, pos.x)),
+        y: Math.max(0, Math.min(window.innerHeight - 120, pos.y)),
       });
     },
     onEnd: () => setDragging(false),
