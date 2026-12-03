@@ -1,5 +1,5 @@
-import { IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
-import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
+import { GripDots, IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
+import { useDragPosition, useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { CARD, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
@@ -15,8 +15,6 @@ import {
   Video,
 } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { GripDots } from "@/components/shared";
-import { useDragPosition } from "@/hooks";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob } from "@/lib/recorder";

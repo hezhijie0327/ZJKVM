@@ -1,9 +1,8 @@
-import { Button, Dropdown, IconButton, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
+import { Button, Dropdown, IconButton, ROW_LABEL, Segmented, Slider, StatusRow, Switch } from "@hezhijie0327/zjdesign";
 import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { StatusRow } from "@/components/shared";
 import { useI18n } from "@/lib/i18n";
 import { isCaptureLike } from "@/lib/media/camera";
 import * as storage from "@/lib/storage";

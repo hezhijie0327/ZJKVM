@@ -3,8 +3,8 @@
  *  persisted); mobile: a bottom sheet. The keycap rendering lives in
  *  Keycap, the modifier latch semantics in useModifierLatch. */
 
-import { IconButton } from "@hezhijie0327/zjdesign";
-import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
+import { GripDots, IconButton } from "@hezhijie0327/zjdesign";
+import { useDragPosition, useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { cn, EYEBROW, SHEET } from "@hezhijie0327/zjdesign/styles";
 import { X } from "lucide-react";
@@ -23,8 +23,6 @@ import {
   ROWS,
 } from "@/components/keyboard/keyLayouts";
 import { useModifierLatch } from "@/components/keyboard/useModifierLatch";
-import { GripDots } from "@/components/shared";
-import { useDragPosition } from "@/hooks";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
 import { useI18n } from "@/lib/i18n";
