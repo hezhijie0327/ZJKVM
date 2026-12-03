@@ -33,9 +33,13 @@ interface Pos {
   y: number;
 }
 
+/* The sticky nav is h-14 (56px) and stacks above the window (z-50 vs z-30) —
+   the drag handle must stay below it or it becomes unreachable. */
+const NAV_CLEARANCE = 64;
+
 const clampPos = (pos: Pos, width: number, height: number): Pos => ({
   x: Math.max(8, Math.min(window.innerWidth - width - 8, pos.x)),
-  y: Math.max(8, Math.min(window.innerHeight - height - 8, pos.y)),
+  y: Math.max(NAV_CLEARANCE, Math.min(window.innerHeight - height - 8, pos.y)),
 });
 
 export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
