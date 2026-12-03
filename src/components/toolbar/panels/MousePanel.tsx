@@ -1,9 +1,17 @@
 import { ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
 import { cn, DIVIDE_LIST, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { useI18n } from "@/lib/i18n";
 import { mouseJiggler } from "@/lib/mouseJiggler";
-import { jigglerAtom, mouseModeAtom, mouseStyleAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
+import {
+  activePanelAtom,
+  jigglerAtom,
+  mouseModeAtom,
+  mouseStyleAtom,
+  virtualTouchpadOpenAtom,
+  wheelDirectionAtom,
+  wheelIntervalAtom,
+} from "@/state/atoms";
 import type { MouseStyle } from "@/types";
 
 const SPEED_TO_INTERVAL = (speed: number) => 300 - speed * 3;
@@ -16,10 +24,19 @@ export function MousePanel() {
   const [direction, setDirection] = useAtom(wheelDirectionAtom);
   const [interval, setIntervalState] = useAtom(wheelIntervalAtom);
   const [jiggler, setJiggler] = useAtom(jigglerAtom);
+  const [touchpadOpen, setTouchpadOpen] = useAtom(virtualTouchpadOpenAtom);
+  const setActivePanel = useSetAtom(activePanelAtom);
 
   const handleJiggler = (on: boolean) => {
     setJiggler(on ? "enable" : "disable");
     mouseJiggler.setMode(on ? "enable" : "disable");
+  };
+
+  /** Opening the floating touchpad from this panel closes the panel — the
+   *  touchpad spawns under the toolbar and would sit behind/under it. */
+  const toggleTouchpad = (next: boolean) => {
+    setTouchpadOpen(next);
+    if (next) setActivePanel(null);
   };
 
   return (
@@ -51,6 +68,15 @@ export function MousePanel() {
             { value: "kvm-cursor-none", label: t("mouse.styleHidden") },
           ]}
         />
+      </div>
+
+      {/* The virtual touchpad: floating window from the family package. */}
+      <div className={cn(PANEL_ROW, "flex-wrap")}>
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{t("mouse.virtual")}</p>
+          <p className={cn(META, "mt-0.5 max-w-56")}>{t("mouse.virtualHint")}</p>
+        </div>
+        <Switch checked={touchpadOpen} onChange={toggleTouchpad} label={t("mouse.virtual")} />
       </div>
 
       <div className={PANEL_ROW}>

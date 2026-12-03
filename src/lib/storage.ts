@@ -20,6 +20,7 @@ const KEYS = {
   toolbarCollapsed: `${PREFIX}toolbar-collapsed`,
   toolbarPos: `${PREFIX}toolbar-pos`,
   keyboardPos: `${PREFIX}keyboard-pos`,
+  touchpadPos: `${PREFIX}touchpad-pos`,
 } as const;
 
 function get(key: string): string | null {
@@ -115,3 +116,6 @@ export const setToolbarPos = (v: { x: number; y: number }) => set(KEYS.toolbarPo
 
 export const getKeyboardPos = () => getJSON<{ x: number; y: number }>(KEYS.keyboardPos);
 export const setKeyboardPos = (v: { x: number; y: number }) => set(KEYS.keyboardPos, JSON.stringify(v));
+
+export const getTouchpadPos = () => getJSON<{ x: number; y: number }>(KEYS.touchpadPos);
+export const setTouchpadPos = (v: { x: number; y: number }) => set(KEYS.touchpadPos, JSON.stringify(v));

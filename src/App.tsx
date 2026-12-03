@@ -1,16 +1,43 @@
 import { Toaster } from "@hezhijie0327/zjdesign";
-import { watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
+import { type DragPos, watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
+import { VirtualKeyboard } from "@hezhijie0327/zjdesign/keyboard";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
+import { FloatingTouchpad, type TouchpadEvent } from "@hezhijie0327/zjdesign/touchpad";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MouseInput, PhysicalKeyboard } from "@/components/input";
-import { VirtualKeyboard } from "@/components/keyboard";
 import { AboutModal, CapabilityBanner, Navigation } from "@/components/shell";
 import { Stage } from "@/components/stage";
+import { requireLink } from "@/lib/device/device";
+import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
-import { aboutOpenAtom, virtualKeyboardOpenAtom } from "@/state/atoms";
-import { checkCamera, checkMic, watchVideoHotplug } from "@/state/connection";
+import * as storage from "@/lib/storage";
+import { aboutOpenAtom, virtualKeyboardOpenAtom, virtualTouchpadOpenAtom } from "@/state/atoms";
+import { checkCamera, checkMic, sendMouseReport, watchVideoHotplug } from "@/state/connection";
 import { usePersistedSettings } from "@/state/persist";
+
+/** One report-builder instance for the touchpad: the held-button bits must
+ *  survive between the gesture events of a click. */
+const touchpadMouse = new MouseReportRelative();
+
+const clamp127 = (v: number) => Math.max(-127, Math.min(127, Math.round(v)));
+
+/** Touchpad gestures → the relative mouse report channel. */
+function handleTouchpadEvent(event: TouchpadEvent) {
+  (window as unknown as Record<string, number>).__tpEvents = ((window as unknown as Record<string, number>).__tpEvents ?? 0) + 1;
+  if (event.type === "move") {
+    void sendMouseReport(MOUSE_MARKER.relative, touchpadMouse.buildReport(clamp127(event.dx), clamp127(event.dy)));
+    return;
+  }
+  if (event.type === "button") {
+    if (event.down) touchpadMouse.buttonDown(event.button);
+    else touchpadMouse.buttonUp(event.button);
+    // a stationary click is not movement — no jiggler nudge
+    void sendMouseReport(MOUSE_MARKER.relative, touchpadMouse.buildReport(0, 0, 0), false);
+    return;
+  }
+  void sendMouseReport(MOUSE_MARKER.relative, touchpadMouse.buildReport(0, 0, event.deltaY));
+}
 
 export function App() {
   const { t } = useI18n();
@@ -19,6 +46,13 @@ export function App() {
 
   const virtualKeyboardOpen = useAtomValue(virtualKeyboardOpenAtom);
   const setVirtualKeyboardOpen = useSetAtom(virtualKeyboardOpenAtom);
+  const virtualTouchpadOpen = useAtomValue(virtualTouchpadOpenAtom);
+  const setVirtualTouchpadOpen = useSetAtom(virtualTouchpadOpenAtom);
+
+  /* Floating-window positions: storage-backed, handed to the package
+     components as controlled props (persistence stays app-side). */
+  const [keyboardPos, setKeyboardPos] = useState<DragPos | null>(() => storage.getKeyboardPos());
+  const [touchpadPos, setTouchpadPos] = useState<DragPos | null>(() => storage.getTouchpadPos());
 
   usePersistedSettings();
 
@@ -56,7 +90,30 @@ export function App() {
 
       <PhysicalKeyboard />
       <MouseInput />
-      {virtualKeyboardOpen && <VirtualKeyboard onClose={() => setVirtualKeyboardOpen(false)} />}
+      {virtualKeyboardOpen && (
+        <VirtualKeyboard
+          onReport={(report) => void requireLink().sendKeyboardData(report)}
+          position={keyboardPos}
+          onPositionChange={(pos) => {
+            setKeyboardPos(pos);
+            storage.setKeyboardPos(pos);
+          }}
+          labels={{ title: t("vk.title"), close: t("common.close") }}
+          onClose={() => setVirtualKeyboardOpen(false)}
+        />
+      )}
+      {virtualTouchpadOpen && (
+        <FloatingTouchpad
+          onMouse={handleTouchpadEvent}
+          position={touchpadPos}
+          onPositionChange={(pos) => {
+            setTouchpadPos(pos);
+            storage.setTouchpadPos(pos);
+          }}
+          labels={{ title: t("tp.title"), close: t("common.close") }}
+          onClose={() => setVirtualTouchpadOpen(false)}
+        />
+      )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <Toaster />

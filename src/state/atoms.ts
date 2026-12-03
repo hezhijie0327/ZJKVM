@@ -32,6 +32,7 @@ export const keyboardEnabledAtom = atom(true);
 export const virtualKeyboardOpenAtom = atom(false);
 
 /* ── Mouse ── */
+export const virtualTouchpadOpenAtom = atom(false);
 export const mouseStyleAtom = atom<MouseStyle>((storage.getMouseStyle() as MouseStyle | null) ?? "cursor-default");
 export const mouseModeAtom = atom<"absolute" | "relative">(
   storage.getMouseMode() === "relative" ? "relative" : "absolute",

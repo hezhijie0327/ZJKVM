@@ -164,6 +164,7 @@ export const ZH: Record<TKey, string> = {
   "demo.key.numpaddiv": "小键盘/",
   "demo.key.numpaddot": "小键盘.",
   "vk.title": "虚拟键盘",
+  "tp.title": "虚拟触控板",
   "kb.physicalHint": "宿主机敲键同步注入被控机；输入框聚焦时自动暂停。",
   "kb.virtualHint": "屏幕上的点按键盘，与物理键盘转发互不干扰，可同时开启。",
 
@@ -180,6 +181,8 @@ export const ZH: Record<TKey, string> = {
   "mouse.forward": "正向",
   "mouse.reverse": "反向",
   "mouse.wheelSpeed": "滚轮速度",
+  "mouse.virtual": "虚拟触控板",
+  "mouse.virtualHint": "笔记本式手势触控面:拖动移指针、点按左键、双指滚动、长按右键。",
   "mouse.jiggler": "鼠标晃动器",
   "mouse.jigglerHint": "空闲 15 秒后自动轻微移动光标,防止目标机休眠。",
   "mouse.relativeHint": "点击画面锁定指针,按 Esc 退出。",

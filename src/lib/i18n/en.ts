@@ -166,6 +166,7 @@ export const EN = {
   "demo.key.numpaddiv": "Num /",
   "demo.key.numpaddot": "Num .",
   "vk.title": "Virtual keyboard",
+  "tp.title": "Virtual touchpad",
   "kb.physicalHint": "Host keystrokes inject into the target; auto-pauses while a form field is focused.",
   "kb.virtualHint": "On-screen tap keyboard — independent of physical-key forwarding; both can be on at once.",
 
@@ -182,6 +183,9 @@ export const EN = {
   "mouse.forward": "Natural",
   "mouse.reverse": "Reverse",
   "mouse.wheelSpeed": "Wheel speed",
+  "mouse.virtual": "Virtual touchpad",
+  "mouse.virtualHint":
+    "A laptop-style gesture pad: drag to move, tap to click, two fingers to scroll, long-press for right-click.",
   "mouse.jiggler": "Mouse jiggler",
   "mouse.jigglerHint": "Nudges the cursor after 15 s idle to keep the target awake.",
   "mouse.relativeHint": "Click the video to lock the pointer. Press Esc to release.",
