@@ -1,283 +1,33 @@
 /** Virtual keyboard: hand-rolled floating window (the original shipped a
  *  400 KB keyboard lib). Desktop: a draggable paper card (position
- *  persisted); mobile: a bottom sheet. Modifier latch semantics from the
- *  original: tapping a modifier latches it down; the next normal key sends
- *  modifier+key and releases everything; tapping the same modifier again
- *  presses-and-releases it alone. */
+ *  persisted); mobile: a bottom sheet. The keycap rendering lives in
+ *  Keycap, the modifier latch semantics in useModifierLatch. */
 
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
 import { cn, EYEBROW, ICON_BTN, SHEET } from "@hezhijie0327/zjdesign/styles";
-import { ArrowBigUp, type LucideIcon, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Keycap, type KeycapBoard } from "@/components/keyboard/Keycap";
+import type { VKey } from "@/components/keyboard/keyLayouts";
+import {
+  ARROWS,
+  CONTROL_KEYS,
+  K,
+  MOBILE_BASE,
+  MOBILE_FN,
+  MOBILE_NUM,
+  type MobileLayer,
+  NUMPAD,
+  ROWS,
+} from "@/components/keyboard/keyLayouts";
+import { useModifierLatch } from "@/components/keyboard/useModifierLatch";
 import { GripDots } from "@/components/shared";
 import { useDragPosition } from "@/hooks";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboardReport";
-import { isModifier } from "@/lib/device/keymap";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
-
-interface VKey {
-  code: string;
-  label: string;
-  width?: number; // in key units
-  /** Shifted glyph printed at the keycap's top-left corner (MX Keys style) */
-  shift?: string;
-  icon?: LucideIcon;
-}
-
-const K = (code: string, label?: string, width?: number, shift?: string): VKey => ({
-  code,
-  label: label ?? code,
-  width,
-  shift,
-});
-
-const ROWS: VKey[][] = [
-  [
-    K("Escape", "Esc"),
-    K("F1"),
-    K("F2"),
-    K("F3"),
-    K("F4"),
-    K("F5"),
-    K("F6"),
-    K("F7"),
-    K("F8"),
-    K("F9"),
-    K("F10"),
-    K("F11"),
-    K("F12"),
-  ],
-  [
-    K("Backquote", "`", undefined, "~"),
-    K("Digit1", "1", undefined, "!"),
-    K("Digit2", "2", undefined, "@"),
-    K("Digit3", "3", undefined, "#"),
-    K("Digit4", "4", undefined, "$"),
-    K("Digit5", "5", undefined, "%"),
-    K("Digit6", "6", undefined, "^"),
-    K("Digit7", "7", undefined, "&"),
-    K("Digit8", "8", undefined, "*"),
-    K("Digit9", "9", undefined, "("),
-    K("Digit0", "0", undefined, ")"),
-    K("Minus", "-", undefined, "_"),
-    K("Equal", "=", undefined, "+"),
-    K("Backspace", "⌫", 2),
-  ],
-  [
-    K("Tab", "Tab", 1.5),
-    K("KeyQ", "q"),
-    K("KeyW", "w"),
-    K("KeyE", "e"),
-    K("KeyR", "r"),
-    K("KeyT", "t"),
-    K("KeyY", "y"),
-    K("KeyU", "u"),
-    K("KeyI", "i"),
-    K("KeyO", "o"),
-    K("KeyP", "p"),
-    K("BracketLeft", "[", undefined, "{"),
-    K("BracketRight", "]", undefined, "}"),
-    K("Backslash", "\\", 1.5, "|"),
-  ],
-  [
-    K("CapsLock", "Caps", 1.8),
-    K("KeyA", "a"),
-    K("KeyS", "s"),
-    K("KeyD", "d"),
-    K("KeyF", "f"),
-    K("KeyG", "g"),
-    K("KeyH", "h"),
-    K("KeyJ", "j"),
-    K("KeyK", "k"),
-    K("KeyL", "l"),
-    K("Semicolon", ";", undefined, ":"),
-    K("Quote", "'", undefined, '"'),
-    K("Enter", "⏎", 2.2),
-  ],
-  [
-    K("ShiftLeft", "Shift", 2.3),
-    K("KeyZ", "z"),
-    K("KeyX", "x"),
-    K("KeyC", "c"),
-    K("KeyV", "v"),
-    K("KeyB", "b"),
-    K("KeyN", "n"),
-    K("KeyM", "m"),
-    K("Comma", ",", undefined, "<"),
-    K("Period", ".", undefined, ">"),
-    K("Slash", "/", undefined, "?"),
-    K("ShiftRight", "Shift", 2.3),
-  ],
-  [
-    // Left of Space is PC 104-key order (Ctrl Win Alt); on a macOS target the
-    // inner pair swaps (macModifierOrder) and it reads Ctrl ⌥ ⌘. Right of
-    // Space copies the MX Keys asymmetry minus its fn key (HID cannot inject
-    // fn and a dead keycap teaches nothing): alt/cmd, ctrl/opt, no Win on the
-    // right — Space absorbs the spare width.
-    K("ControlLeft", "Ctrl", 1.5),
-    K("MetaLeft", "Win", 1.5),
-    K("AltLeft", "Alt", 1.2),
-    K("Space", "", 8.1),
-    K("AltRight", "Alt", 1.2),
-    K("ControlRight", "Ctrl", 1.5),
-  ],
-];
-
-const CONTROL_KEYS: VKey[] = [
-  K("PrintScreen", "PrtSc"),
-  K("ScrollLock", "ScrLk"),
-  K("Pause", "Pause"),
-  K("Insert", "Ins"),
-  K("Home", "Home"),
-  K("PageUp", "PgUp"),
-  K("Delete", "Del"),
-  K("End", "End"),
-  K("PageDown", "PgDn"),
-];
-
-const ARROWS: VKey[] = [K("ArrowUp", "↑"), K("ArrowLeft", "←"), K("ArrowDown", "↓"), K("ArrowRight", "→")];
-
-/** Modifier dual legends, MX Keys keycap pairing: keyed by the pre-swap code
- *  (the physical position) and naming what that position does per target
- *  flavor — win position = Win/⌥ Opt, alt positions = Alt/⌘ Cmd, and the
- *  outer right ctrl = Ctrl/⌥ Opt (MX prints ctrl/opt⌥ there). The local
- *  machine's flavor gets the bright legend, the other is dimmed. */
-const MODIFIER_LEGENDS: Record<string, { win: string; mac: string }> = {
-  MetaLeft: { win: "Win", mac: "⌥ Opt" },
-  AltLeft: { win: "Alt", mac: "⌘ Cmd" },
-  AltRight: { win: "Alt", mac: "⌘ Cmd" },
-  ControlRight: { win: "Ctrl", mac: "⌥ Opt" },
-};
-/** Compact macOS forms for the tight mobile rows (single legend there),
- *  keyed by position like MODIFIER_LEGENDS. */
-const MAC_LABELS_COMPACT: Record<string, string> = {
-  MetaLeft: "⌥",
-  AltLeft: "⌘",
-  AltRight: "⌘",
-  ControlRight: "⌥",
-};
-
-/** MX Keys parity on a macOS target: Logitech's Mac layout remaps the inner
- *  pairs — the Win-position key sends ⌥ (Alt) and the Alt-position keys send
- *  ⌘ (Meta) — so ⌘ sits next to Space like on an Apple keyboard; the outer
- *  right Ctrl becomes ⌥ too (there is no Win key on MX's right side). Codes
- *  and legends move together; Windows targets keep the standard 104-key
- *  order. */
-function macModifierOrder(key: VKey, mac: boolean): VKey {
-  if (!mac) return key;
-  switch (key.code) {
-    case "MetaLeft":
-      return { ...key, code: "AltLeft" };
-    case "AltLeft":
-      return { ...key, code: "MetaLeft" };
-    case "AltRight":
-      return { ...key, code: "MetaRight" };
-    case "ControlRight":
-      return { ...key, code: "AltRight" };
-    default:
-      return key;
-  }
-}
-
-/** Full numpad cluster: 4-column grid, + and ⏎ span two rows, 0 spans two columns. */
-const NUMPAD: VKey[][] = [
-  [K("NumLock", "Num"), K("NumpadDivide", "/"), K("NumpadMultiply", "*"), K("NumpadSubtract", "-")],
-  [K("Numpad7", "7"), K("Numpad8", "8"), K("Numpad9", "9"), K("NumpadAdd", "+")],
-  [K("Numpad4", "4"), K("Numpad5", "5"), K("Numpad6", "6")],
-  [K("Numpad1", "1"), K("Numpad2", "2"), K("Numpad3", "3")],
-  [K("Numpad0", "0", 2.1), K("NumpadDecimal", ".")],
-];
-
-/* ── Mobile layers: every row fits a 390 px screen, no scrolling ── */
-
-const MOBILE_BASE: VKey[][] = [
-  [
-    K("Digit1", "1"),
-    K("Digit2", "2"),
-    K("Digit3", "3"),
-    K("Digit4", "4"),
-    K("Digit5", "5"),
-    K("Digit6", "6"),
-    K("Digit7", "7"),
-    K("Digit8", "8"),
-    K("Digit9", "9"),
-    K("Digit0", "0"),
-  ],
-  [
-    K("KeyQ", "q"),
-    K("KeyW", "w"),
-    K("KeyE", "e"),
-    K("KeyR", "r"),
-    K("KeyT", "t"),
-    K("KeyY", "y"),
-    K("KeyU", "u"),
-    K("KeyI", "i"),
-    K("KeyO", "o"),
-    K("KeyP", "p"),
-  ],
-  [
-    K("KeyA", "a"),
-    K("KeyS", "s"),
-    K("KeyD", "d"),
-    K("KeyF", "f"),
-    K("KeyG", "g"),
-    K("KeyH", "h"),
-    K("KeyJ", "j"),
-    K("KeyK", "k"),
-    K("KeyL", "l"),
-  ],
-  [
-    { code: "ShiftLeft", label: "Shift", icon: ArrowBigUp },
-    K("KeyZ", "z"),
-    K("KeyX", "x"),
-    K("KeyC", "c"),
-    K("KeyV", "v"),
-    K("KeyB", "b"),
-    K("KeyN", "n"),
-    K("KeyM", "m"),
-    K("Comma", ","),
-    K("Period", "."),
-    K("Slash", "/"),
-    K("Backspace", "⌫"),
-  ],
-];
-
-const MOBILE_FN: VKey[][] = [
-  [K("Escape", "Esc"), K("F1"), K("F2"), K("F3"), K("F4"), K("F5"), K("F6"), K("F7")],
-  [
-    K("F8"),
-    K("F9"),
-    K("F10"),
-    K("F11"),
-    K("F12"),
-    K("PrintScreen", "PrtSc"),
-    K("ScrollLock", "ScrLk"),
-    K("Pause", "Pause"),
-  ],
-  [
-    K("Insert", "Ins"),
-    K("Home", "Home"),
-    K("PageUp", "PgUp"),
-    K("Delete", "Del"),
-    K("End", "End"),
-    K("PageDown", "PgDn"),
-  ],
-  [K("ArrowUp", "↑"), K("ArrowLeft", "←"), K("ArrowDown", "↓"), K("ArrowRight", "→")],
-];
-
-/* Num layer: 4 rows like the other layers, so the sheet keeps one height. */
-const MOBILE_NUM: VKey[][] = [
-  [K("NumLock", "Num"), K("NumpadDivide", "/"), K("NumpadMultiply", "*"), K("NumpadSubtract", "-")],
-  [K("Numpad7", "7"), K("Numpad8", "8"), K("Numpad9", "9"), K("NumpadAdd", "+")],
-  [K("Numpad4", "4"), K("Numpad5", "5"), K("Numpad6", "6"), K("NumpadDecimal", ".")],
-  [K("Numpad1", "1"), K("Numpad2", "2"), K("Numpad3", "3"), K("NumpadEnter", "⏎"), K("Numpad0", "0")],
-];
-
-type MobileLayer = "base" | "fn" | "num";
 
 interface Pos {
   x: number;
@@ -293,15 +43,6 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
   const isMac = getOperatingSystem() === "macOS";
-  const reportRef = useRef(new KeyboardReport());
-  const latchedRef = useRef(new Set<string>());
-  const [pressed, setPressed] = useState<Set<string>>(new Set());
-  /* Reactive mirror of latchedRef — drives the keycap shift flip. */
-  const [latched, setLatched] = useState<Set<string>>(new Set());
-  /* Caps lock as the virtual keyboard sees it: a Caps tap sends a full
-     press+release (caps is a toggle on the target), and the optimistic
-     local mirror flips the letter keycaps until the next tap. */
-  const [capsOn, setCapsOn] = useState(false);
 
   /* Floating window position (desktop). null = not measured yet — the layout
      effect places a fresh window bottom-center and clamps saved ones. */
@@ -311,10 +52,20 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
   posRef.current = pos;
   const [layer, setLayer] = useState<MobileLayer>("base");
 
-  /* Quick system keys above the numpad (the MX Keys lock/app cluster):
-     icon keycaps with a tooltip naming the action and the chord it maps to.
-     Chords follow the local machine's flavor — app switch is Alt+Tab for a
-     Windows target, ⌘Tab for a macOS one. */
+  const send = useCallback(async (report: number[]) => {
+    try {
+      await requireLink().sendKeyboardData(report);
+    } catch {
+      // link dropped
+    }
+  }, []);
+
+  const { pressed, latched, capsOn, keyPress, keyRelease } = useModifierLatch(send, {
+    isMobile,
+    layer,
+    toBase: () => setLayer("base"),
+  });
+
   useLayoutEffect(() => {
     if (isMobile || !panelRef.current) return;
     const el = panelRef.current;
@@ -360,114 +111,6 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
     },
   });
 
-  const send = useCallback(async (report: number[]) => {
-    try {
-      await requireLink().sendKeyboardData(report);
-    } catch {
-      // link dropped
-    }
-  }, []);
-
-  const visualPress = (code: string) => {
-    setPressed((prev) => new Set(prev).add(code));
-  };
-  const visualRelease = (code: string) => {
-    setPressed((prev) => {
-      const next = new Set(prev);
-      next.delete(code);
-      return next;
-    });
-  };
-  const syncLatched = () => setLatched(new Set(latchedRef.current));
-
-  /* A latched modifier never hangs forever: if nothing completes the combo
-     within 5 s of the last latch, release it and drop the keycap highlight
-     (the "stuck long-press" feeling). */
-  const releaseTimerRef = useRef<number | null>(null);
-  const disarmReleaseTimer = () => {
-    if (releaseTimerRef.current !== null) {
-      window.clearTimeout(releaseTimerRef.current);
-      releaseTimerRef.current = null;
-    }
-  };
-  const armReleaseTimer = () => {
-    disarmReleaseTimer();
-    if (latchedRef.current.size === 0) return;
-    releaseTimerRef.current = window.setTimeout(() => {
-      releaseTimerRef.current = null;
-      void (async () => {
-        for (const mod of latchedRef.current) {
-          await send(reportRef.current.keyUp(mod));
-          visualRelease(mod);
-        }
-        latchedRef.current.clear();
-        syncLatched();
-      })();
-    }, 5000);
-  };
-
-  /** pointerdown on a key */
-  const keyPress = async (key: VKey) => {
-    visualPress(key.code);
-    if (isModifier(key.code)) {
-      if (latchedRef.current.has(key.code)) {
-        // second tap = a clean single press + release
-        latchedRef.current.delete(key.code);
-        await send(reportRef.current.keyUp(key.code));
-        visualRelease(key.code);
-      } else {
-        latchedRef.current.add(key.code);
-        await send(reportRef.current.keyDown(key.code));
-      }
-      syncLatched();
-      armReleaseTimer();
-      return;
-    }
-    await send(reportRef.current.keyDown(key.code));
-    // phone-style: Fn/Num layers fall back to letters after one tap. Tap =
-    // press AND release right here — switching the layer unmounts this key,
-    // so the pointerup would land nowhere and the key would stick down on
-    // the target machine.
-    if (isMobile && layer !== "base") {
-      await send(reportRef.current.keyUp(key.code));
-      visualRelease(key.code);
-      setLayer("base");
-    }
-  };
-
-  /** pointerup on a key */
-  const keyRelease = async (key: VKey) => {
-    if (isModifier(key.code)) {
-      return; // stays latched until re-tap or a normal key completes
-    }
-    visualRelease(key.code);
-    await send(reportRef.current.keyUp(key.code));
-    if (key.code === "CapsLock") setCapsOn((v) => !v);
-
-    // release any latched modifiers now that the combo completed
-    for (const mod of latchedRef.current) {
-      latchedRef.current.delete(mod);
-      await send(reportRef.current.keyUp(mod));
-      visualRelease(mod);
-    }
-    syncLatched();
-    disarmReleaseTimer();
-  };
-
-  /* releasing the keyboard entirely when it closes */
-  useEffect(() => {
-    return () => {
-      const report = reportRef.current.reset();
-      latchedRef.current.clear();
-      setCapsOn(false);
-      if (releaseTimerRef.current !== null) {
-        window.clearTimeout(releaseTimerRef.current);
-        releaseTimerRef.current = null;
-      }
-      void send(report);
-    };
-  }, [send]);
-
   /* Esc closes the floating window (noVNC parity). The event still travels
      on to the physical-forward path, so Esc reaches the target machine too —
      KVM semantics, not a swallowed key. */
@@ -479,107 +122,31 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  /* Window blur with keys still down (Alt-Tab, mission control) must release
-     them on the target — the same guard the physical forwarder has. */
-  useEffect(() => {
-    const onBlur = () => {
-      const report = reportRef.current.reset();
-      latchedRef.current.clear();
-      setLatched(new Set());
-      setPressed(new Set());
-      if (releaseTimerRef.current !== null) {
-        window.clearTimeout(releaseTimerRef.current);
-        releaseTimerRef.current = null;
-      }
-      void send(report);
-    };
-    window.addEventListener("blur", onBlur);
-    return () => window.removeEventListener("blur", onBlur);
-  }, [send]);
-
   /* Shift latch flips the keycaps (visual only — the report already carries
      the modifier, the target machine applies the case). Caps lock flips the
      same way and stays flipped until Caps is tapped again. */
   const shiftActive = latched.has("ShiftLeft") || latched.has("ShiftRight");
   const upperActive = shiftActive || capsOn;
 
-  const renderKey = (rawKey: VKey, extraClass?: string, fullHeight?: boolean, skipWidth?: boolean, grow?: boolean) => {
-    const key = macModifierOrder(rawKey, isMac);
-    // Legends key off the pre-swap code (the physical position) so each
-    // keycap prints the MX Keys pair; the effective code drives the press.
-    const legend = MODIFIER_LEGENDS[rawKey.code];
-    let primary = key.label || key.code;
-    let secondary: string | undefined;
-    if (legend && !isMobile) {
-      // Both flavors printed; the local machine's gets the bright legend.
-      primary = isMac ? legend.mac : legend.win;
-      secondary = isMac ? legend.win : legend.mac;
-    } else if (legend && isMobile) {
-      // Same dual-OS idea, mobile-stacked: the local flavor's glyph on top,
-      // the other OS's short name dimmed under it.
-      primary = isMac ? MAC_LABELS_COMPACT[rawKey.code]! : legend.win;
-      secondary = isMac ? legend.win.split(" ")[0]! : legend.mac.split(" ")[0]!;
-    }
-    return (
-      <button
-        key={key.code}
-        type="button"
-        aria-label={secondary ? `${primary} (${secondary})` : primary}
-        data-pressed={pressed.has(key.code) || (key.code === "CapsLock" && capsOn) || undefined}
-        className={cn(
-          "kvm-key select-none touch-none relative",
-          (secondary || (!isMobile && key.shift)) && "kvm-key--stack",
-          extraClass,
-        )}
-        style={{
-          // inline (not a utility) on purpose: .kvm-key's unlayered min-width
-          // would beat min-w-0 and force narrow mobile rows to overflow
-          ...(skipWidth ? { minWidth: 0 } : key.width ? { minWidth: `${key.width * 2}rem` } : undefined),
-          // grow rows: keys share a fixed-width row proportionally to their
-          // width units, so every row's edges land flush regardless of how
-          // many keys/gaps it has (rows differ by up to 3 gaps otherwise)
-          ...(grow ? { flex: `${key.width ?? 1} 1 0%`, minWidth: 0 } : undefined),
-          // kvm-key pins a fixed height; spanning keys must fill their grid area
-          ...(fullHeight ? { height: "auto", minHeight: "100%" } : undefined),
-        }}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          void keyPress(key);
-        }}
-        onPointerUp={() => void keyRelease(key)}
-        onPointerLeave={() => {
-          if (pressed.has(key.code) && !isModifier(key.code)) void keyRelease(key);
-        }}
-        onContextMenu={(event) => event.preventDefault()}
-      >
-        {!isMobile && legend ? (
-          // MX dual legend: equal-sized flavors with a hairline between —
-          // the local machine's flavor sits on top.
-          <>
-            <span>{primary}</span>
-            <span aria-hidden="true" className="h-px w-2/3 bg-line" />
-            <span className="text-ink-3">{secondary}</span>
-          </>
-        ) : !isMobile && key.shift ? (
-          // MX stacked shift pair: both glyphs, equal size; a latched Shift
-          // swaps which one reads bright — dim gray moves, no color change.
-          <>
-            <span className={cn(!upperActive && "text-ink-3")}>{key.shift}</span>
-            <span className={cn(upperActive && "text-ink-3")}>{primary}</span>
-          </>
-        ) : key.icon ? (
-          <key.icon aria-hidden="true" className="size-4" />
-        ) : (
-          <span>{upperActive && /^[a-z]$/.test(primary) ? primary.toUpperCase() : primary}</span>
-        )}
-        {secondary && isMobile && (
-          <span aria-hidden="true" className="text-[9px] leading-none text-ink-3">
-            {secondary}
-          </span>
-        )}
-      </button>
-    );
+  const board: KeycapBoard = {
+    isMac,
+    isMobile,
+    pressed,
+    capsOn,
+    upperActive,
+    onPress: keyPress,
+    onRelease: keyRelease,
   };
+  const renderKey = (rawKey: VKey, extraClass?: string, fullHeight?: boolean, skipWidth?: boolean, grow?: boolean) => (
+    <Keycap
+      k={rawKey}
+      board={board}
+      extraClass={extraClass}
+      fullHeight={fullHeight}
+      skipWidth={skipWidth}
+      grow={grow}
+    />
+  );
 
   return (
     <div
