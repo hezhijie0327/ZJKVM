@@ -14,7 +14,7 @@ import {
   Usb,
   Video,
 } from "lucide-react";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob } from "@/lib/recorder";
@@ -55,20 +55,40 @@ export function Toolbar() {
   const closePanel = useCallback(() => setActivePanel(null), [setActivePanel]);
 
   /* ── Drag (any pointer: mouse drag, touch drag via touch-none) ── */
+  /* The pill lives in stage coordinates (absolute top-2 inside #stage) — the
+     clamp runs against the stage box with nav/footer clearance, not the
+     viewport, or the pill escapes past the stage edge and strands half-clipped. */
+  const clampToStage = useCallback((next: { x: number; y: number }, width: number, height: number) => {
+    const stage = document.getElementById("stage");
+    const sw = stage?.clientWidth ?? window.innerWidth;
+    const sh = stage?.clientHeight ?? window.innerHeight;
+    const maxX = sw / 2 - width / 2 - 8;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, next.x)),
+      y: Math.max(48, Math.min(sh - height - 48, next.y)),
+    };
+  }, []);
+
+  /* A saved position from an older clamp policy self-heals on mount. */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-time heal only
+  useLayoutEffect(() => {
+    const width = toolbarRef.current?.offsetWidth ?? 400;
+    const height = toolbarRef.current?.offsetHeight ?? 36;
+    const clamped = clampToStage(pos, width, height);
+    if (clamped.x !== pos.x || clamped.y !== pos.y) setPos(clamped);
+  }, []);
+
   const onHandlePointerDown = useDragPosition({
     getPos: () => pos,
     getSize: () => {
-      // the ref exists on both desktop and mobile branches — width is real
-      return { width: toolbarRef.current?.offsetWidth ?? 400, height: 0 };
+      // the ref exists on both desktop and mobile branches — size is real
+      return {
+        width: toolbarRef.current?.offsetWidth ?? 400,
+        height: toolbarRef.current?.offsetHeight ?? 36,
+      };
     },
     onStart: () => setDragging(true),
-    onMove: (pos, { width }) => {
-      const maxX = window.innerWidth / 2 - width / 2 - 8;
-      setPos({
-        x: Math.max(-maxX, Math.min(maxX, pos.x)),
-        y: Math.max(0, Math.min(window.innerHeight - 120, pos.y)),
-      });
-    },
+    onMove: (pos, { width, height }) => setPos(clampToStage(pos, width, height)),
     onEnd: () => setDragging(false),
   });
 
