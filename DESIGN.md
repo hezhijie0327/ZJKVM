@@ -19,11 +19,13 @@ deviations, all registered.
 | Lit / emphasis | `--accent-strong` + `--accent-contrast` (LED lights, selected segment, primary button) |
 | Stage ground | `--surface-2` + horizontal ruled-line paper texture (32px rhythm, same language as the blog's 31px ruled lines) |
 
-The theme mechanism is ported verbatim: the `.dark` class, whole-page token
-cross-fade (0.3s) + 350ms stand-down, the `<head>` anti-flicker script,
-theme-color dual-meta convergence. **Difference**: KVM adds a manual three-state
-cycle (auto→light→dark, persisted by `lib/theme.ts setThemeStyle`), because users
-watching a monitor feed need to force light mode.
+The theme mechanism ships from the package: the `.dark` class, whole-page token
+cross-fade (0.3s) + 350ms stand-down, the `<head>` anti-flicker script
+(`THEME_BOOTSTRAP`, injected by `vite.config.ts`), theme-color dual-meta
+convergence; the app drives it with the package hooks
+(`applyThemeStyle` / `readThemeStyle` / `watchSystemTheme`). **Difference**: KVM
+adds a manual three-state cycle (auto→light→dark), because users watching a
+monitor feed need to force light mode.
 
 ## 2. Layout: from "page" to "stage"
 
@@ -92,13 +94,17 @@ publication chain retired with them (removed in the 2026-11 audit).
   pill's `py-1.5`, scroll rows, and adjacent spacing — a refinement of the above,
   not a relaxation.
 
-## 3. Fragment library: `src/lib/styles.ts`
+## 3. Fragment library: `@hezhijie0327/zjdesign/styles`
 
-Family fragments (ICON_BTN / CARD / BTN_PRIMARY / PAPER_STRIP / CHIP / META /
-EYEBROW / TAPE…) are synced verbatim with zjblog. **New ZJKVM fragments (family
-rule ②: register before use)**:
+Fragments live in the package (synced verbatim with zjblog) — `ICON_BTN / CARD /
+BTN_PRIMARY / PAPER_STRIP / CHIP / META / EYEBROW / TAPE…` plus the KVM-origin
+ones below, all imported from `@hezhijie0327/zjdesign/styles` with `cn()`. The
+app never keeps a fragment copy; recurring *assemblies* of fragments become app
+atoms in `src/components/shared/` instead (e.g. `StatusRow` composes `PANEL_ROW`
++ `ROW_LABEL` + `PANEL_STATE_CHIP` once for the device-panel and permission
+status rows).
 
-| Fragment | Purpose |
+| Fragment (package) | Purpose |
 | --- | --- |
 | `PANEL_ROW` / `PANEL_COL` | Panel row: label left, control right (wide controls use the column variant); the compact sibling of LIST_ROW |
 | `SEGMENT` / `SEGMENT_ITEM_ON/OFF` | Segmented control: surface-2 track + accent-strong selected pill (family tab language) |
@@ -106,13 +112,6 @@ rule ②: register before use)**:
 | `TOOLBAR` / `TOOLBAR_DIVIDER` | Floating glass-pill toolbar (bg-bg/80 + backdrop-blur-md, same material as the navigation) |
 | `STATUS_CHIP` | Status-info-menu chip: h-6 mono rounded outline |
 | `MODAL_SCRIM` | Family modal scrim (ink/30 + blur; the panel is self-assembled by Modal from CARD, fade in/out + 240ms unmount fallback) |
-
-> 2026-11 audit cleanup: four consumer-less fragments deleted — KEY (keycaps use
-> the `.kvm-key` composition directly), MODAL_PANEL, SHEET (float/drawer
-> self-assemble their shell), GHOST_TEXT (the no-signal ghost watermark retired
-> with 2ab66d0); the family-section CARD_HOVER/STRIP_PAPER/ALERT_DANGER/SECTION
-> are **kept for family sync** (two-way sync with zjblog; this app has no
-> consumers yet — do not delete).
 
 ## 4. Where paper physics lands in the app
 
@@ -191,9 +190,10 @@ floor — family rule).
 
 ## 9. Two-way sync checklist
 
-Change here, change there too (and vice versa):
+Change here, change there too (and vice versa). The sync target is the package
+repo (ZJDesign) — no local token/fragment/theme copies remain in this app:
 
-- `src/styles/tokens.css` ←→ zjblog `src/styles/tokens.css` (byte-identical)
-- `src/lib/styles.ts` family fragment section ←→ zjblog `src/lib/styles.ts`
-- `src/styles/base.css` / `behaviors.css` ←→ the same-named files
-- `lib/theme.ts` / index.html anti-flicker script ←→ zjblog `lib/theme.ts` + THEME_BOOTSTRAP
+- Token values ←→ ZJDesign `src/tokens/tokens.css` (package-owned; the app has zero local color tokens)
+- Fragments (`PANEL_ROW` / `PANEL_STATE_CHIP` / `TOOLBAR` / `STATUS_CHIP`…) ←→ ZJDesign `src/styles/fragments.ts`
+- Theme mechanism (`THEME_BOOTSTRAP` / `applyThemeStyle` / `watchSystemTheme`) ←→ ZJDesign `src/hooks/`
+- KVM-only skin stays app-side in `src/styles/kvm.css` (`.kvm-stage`, `.kvm-key`, `.kvm-rec-dot`, `.kvm-input`)

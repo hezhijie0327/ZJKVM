@@ -51,25 +51,27 @@ ZJKVM 与 NanoKVM-USB 通过两条本机通道通信:
 
 ```
 src/
-├── main.tsx / App.tsx   # 启动引导 + 布局组合 + 能力横幅 + 设置持久化
+├── main.tsx / App.tsx   # 启动引导 + AppShell 布局组合
 ├── components/
-│   ├── stage/           # 舞台:视频 letterbox / 信号判定 / videoRect 几何
-│   ├── toolbar/         # 工具栏与面板(设备统一管理 / 键盘 / 鼠标)
-│   ├── input/           # 物理键盘转发 / 绝对与相对鼠标
-│   ├── keyboard/        # 虚拟键盘(皮肤在 styles/kvm.css)
-│   ├── shell/           # 导航(含状态信息菜单)/ 关于弹窗(页脚与主题/语言/安装按钮直用 @hezhijie0327/zjdesign)
-│   └── ui/              # Button / Popover / Dropdown / Modal 等通用件
+│   ├── stage/           # 舞台:视频 letterbox / 信号判定 / 无信号与接线图 / videoRect 几何
+│   ├── toolbar/         # 工具栏(录制 / 截图 / 画中画)与面板(设备 / 键盘 / 鼠标)
+│   ├── input/           # 鼠标入口与绝对 / 相对模式、物理键盘转发、触屏手势
+│   ├── keyboard/        # 虚拟键盘:键位数据 / 键帽 / 修饰键锁存(皮肤在 styles/kvm.css)
+│   ├── shell/           # 导航(含状态信息菜单)/ 能力横幅 / 关于弹窗
+│   └── shared/          # app 层共享原子(状态行 / 拖拽点),由包 fragments 组装
+├── hooks/               # useDragPosition(浮窗拖拽)
 ├── lib/
 │   ├── device/          # 字节级协议层:CH9329 帧序 + HID 键表(勿动,见 AGENTS.md)
 │   ├── i18n/            # 词库(EN 基准,zh 镜像)
-│   ├── media/           # 采集卡与麦克风封装
-│   └── styles.ts        # 设计片段库(家族片段与 ZJKVM 扩展)
-├── state/               # jotai 原子与连接编排(运行于 React 之外)
-├── styles/              # 设计 token 与全局样式(tokens/base/behaviors 与 zjblog 逐字节同步)
+│   └── media/           # 采集卡与麦克风封装
+├── state/               # jotai 原子、连接编排、设置持久化(usePersistedSettings)
+├── styles/              # global.css(tokens 消费包)+ kvm.css(KVM 专属皮肤)
 └── config/site.ts       # 站点配置
 scripts/                  # Lighthouse 双端门禁 + PWA 图标生成
 AUDIT.md                  # 审计手册(下一轮审计从 §2 起步)
 ```
+
+UI 组件、设计片段与 tokens 均来自 `@hezhijie0327/zjdesign`(每个组件目录带 `index.ts` barrel);app 侧只保留 KVM 专属的组合层与共享原子。
 
 ## License
 
