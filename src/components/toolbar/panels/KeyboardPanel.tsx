@@ -1,5 +1,5 @@
-import { Button, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { Button, Meter, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
 import { getActiveLink } from "@/lib/device/device";
@@ -122,7 +122,10 @@ export function KeyboardPanel() {
           onChange={(event) => setText(event.target.value)}
           placeholder={t("paste.placeholder")}
           rows={3}
-          className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-accent"
+          className={cn(
+            INPUT,
+            "kvm-input w-full resize-none rounded-xl py-2 text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-accent",
+          )}
         />
         <div className="flex items-center justify-between gap-3">
           <span className={META}>{lastSkip !== null ? t("paste.nonAscii", { n: lastSkip }) : ""}</span>
@@ -154,6 +157,14 @@ export function KeyboardPanel() {
             <span className={META}>{t("paste.charCount", { n: text.length })}</span>
             {typing && <span className={META}>{t("paste.progress", { typed, n: text.length })}</span>}
           </div>
+          {typing && (
+            <Meter
+              fillClassName="bg-accent-strong"
+              max={text.length}
+              trackClassName="mt-2 h-1.5 rounded-full bg-surface-2"
+              value={typed}
+            />
+          )}
         </div>
         <div className="flex items-center justify-end gap-2 px-5 pb-5">
           <Button className="h-9 px-4" onClick={cancelSend}>

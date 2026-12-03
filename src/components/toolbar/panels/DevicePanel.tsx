@@ -1,5 +1,5 @@
-import { Button, Dropdown, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, ICON_BTN, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { Button, Dropdown, IconButton, ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -266,14 +266,9 @@ export function DevicePanel() {
             min={120}
             max={4320}
           />
-          <button
-            type="submit"
-            aria-label={t("common.add")}
-            title={t("common.add")}
-            className={cn(ICON_BTN, "size-9 shrink-0 border border-line bg-surface")}
-          >
+          <IconButton className="size-9 shrink-0 border border-line bg-surface" label={t("common.add")} type="submit">
             <Plus aria-hidden="true" className="size-4" />
-          </button>
+          </IconButton>
         </form>
         {customNote && <p className={cn(META, "text-warning")}>{customNote}</p>}
       </div>

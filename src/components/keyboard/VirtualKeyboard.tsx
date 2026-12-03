@@ -3,9 +3,10 @@
  *  persisted); mobile: a bottom sheet. The keycap rendering lives in
  *  Keycap, the modifier latch semantics in useModifierLatch. */
 
+import { IconButton } from "@hezhijie0327/zjdesign";
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import { cn, EYEBROW, ICON_BTN, SHEET } from "@hezhijie0327/zjdesign/styles";
+import { cn, EYEBROW, SHEET } from "@hezhijie0327/zjdesign/styles";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Keycap, type KeycapBoard } from "@/components/keyboard/Keycap";
@@ -179,15 +180,9 @@ export function VirtualKeyboard({ onClose }: { onClose: () => void }) {
           )}
           {t("vk.title")}
         </p>
-        <button
-          type="button"
-          aria-label={t("common.close")}
-          title={t("common.close")}
-          onClick={onClose}
-          className={cn(ICON_BTN, "size-8")}
-        >
+        <IconButton className="size-8" label={t("common.close")} onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
-        </button>
+        </IconButton>
       </div>
 
       {/* Mobile: iOS-style layers that always fit the screen — no horizontal
