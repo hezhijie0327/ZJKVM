@@ -24,7 +24,6 @@ const clamp127 = (v: number) => Math.max(-127, Math.min(127, Math.round(v)));
 
 /** Touchpad gestures → the relative mouse report channel. */
 function handleTouchpadEvent(event: TouchpadEvent) {
-  (window as unknown as Record<string, number>).__tpEvents = ((window as unknown as Record<string, number>).__tpEvents ?? 0) + 1;
   if (event.type === "move") {
     void sendMouseReport(MOUSE_MARKER.relative, touchpadMouse.buildReport(clamp127(event.dx), clamp127(event.dy)));
     return;
