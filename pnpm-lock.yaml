@@ -172,7 +172,7 @@ importers:
     dependencies:
       '@hezhijie0327/zjdesign':
         specifier: latest
-        version: 0.3.0-dfff2e3(@types/react@19.3.3)(lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)(typescript@7.0.2)
+        version: 0.3.0-acbe3e4(@types/react@19.3.3)(lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)(typescript@7.0.2)
       jotai:
         specifier: ^3.1.0
         version: 3.1.0(@types/react@19.3.3)(react@19.3.1)
@@ -556,8 +556,8 @@ packages:
   '@formatjs/icu-skeleton-parser@2.1.13':
     resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
-  '@hezhijie0327/zjdesign@0.3.0-dfff2e3':
-    resolution: {integrity: sha512-rwMJndUvowOdwoXt5IHTjFWaueeqgY2spUGBv2fEM6EQI48VmnwxktDVYzwVsHlfVClzz5HvsoRuyksEl4dGBQ==}
+  '@hezhijie0327/zjdesign@0.3.0-acbe3e4':
+    resolution: {integrity: sha512-DLZzTxldSCgn5VAyal3a52He55ayiuWXKk5MlnBsMEGF+u9UHIL9gdBWYE1R/LEq/SvoI5JOvMc6sUSS9DkSuA==}
     peerDependencies:
       '@giscus/react': '>=3'
       lucide-react: ^1.60.0
@@ -3129,7 +3129,7 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  '@hezhijie0327/zjdesign@0.3.0-dfff2e3(@types/react@19.3.3)(lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)(typescript@7.0.2)':
+  '@hezhijie0327/zjdesign@0.3.0-acbe3e4(@types/react@19.3.3)(lucide-react@1.87.0(@types/react@19.3.3)(react@19.3.1))(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@10.2.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)(typescript@7.0.2)':
     dependencies:
       '@icons-pack/react-simple-icons': 13.16.0(react@19.3.1)
       '@lexical/clipboard': 0.54.0(typescript@7.0.2)
