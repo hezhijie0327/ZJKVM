@@ -10,4 +10,8 @@ allowBuilds:
 # - glob: @sentry/bundler-plugins (lighthouse transitive) pins ^13.0.6 — lift to the
 #   fixed 14.0.2+ (GHSA-3g3m-2fjr-6pw4; its minimatch ^11.0.2 also clears GHSA-g3hv-75wg-m249)
 overrides:
+  # katex：统一全树到 0.19.1（GHSA-238p-pmpm-9mq7；marp-core ^0.17.0 /
+  # rehype-katex、remark-math 链 ^0.16.0 各自解析出 <0.18.2 的漏洞版，
+  # 上游无放宽范围的发布，override 是唯一修法——与 blog 仓保持同步）
+  katex: ^0.19.1
   glob@^13.0.6: ^14.0.2
