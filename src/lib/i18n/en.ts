@@ -210,6 +210,9 @@ export const EN = {
   "toast.videoLostGiveUp": "Video signal lost — reopen it from the toolbar",
   "toast.serialFail": "Could not open the serial port",
   "toast.serialReconnected": "Serial reconnected automatically",
+
+  // 快捷键（ShortcutLayer）
+  "shortcuts.theme": "Toggle theme",
 } as const;
 
 export type TKey = keyof typeof EN;

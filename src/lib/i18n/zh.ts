@@ -207,4 +207,7 @@ export const ZH: Record<TKey, string> = {
   "toast.videoLostGiveUp": "视频信号丢失——请从工具栏重新打开视频",
   "toast.serialFail": "串口打开失败",
   "toast.serialReconnected": "串口已自动重连",
+
+  // 快捷键（ShortcutLayer）
+  "shortcuts.theme": "切换主题",
 };

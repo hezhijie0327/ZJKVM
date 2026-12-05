@@ -17,7 +17,7 @@
     "bump-compat": "node scripts/bump-compat-date.cjs"
   },
   "dependencies": {
-    "@hezhijie0327/zjdesign": "file:../ZJDesign",
+    "@hezhijie0327/zjdesign": "latest",
     "jotai": "^3.1.0",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

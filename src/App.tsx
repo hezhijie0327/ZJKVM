@@ -1,5 +1,11 @@
-import { Toaster } from "@hezhijie0327/zjdesign";
-import { type DragPos, watchSystemTheme } from "@hezhijie0327/zjdesign/hooks";
+import { ShortcutLayer, Toaster } from "@hezhijie0327/zjdesign";
+import {
+  createThemeController,
+  type DragPos,
+  localStorageThemeStorage,
+  nextThemeStyle,
+  watchSystemTheme,
+} from "@hezhijie0327/zjdesign/hooks";
 import { VirtualKeyboard } from "@hezhijie0327/zjdesign/keyboard";
 import { AppShell } from "@hezhijie0327/zjdesign/layout";
 import { FloatingTouchpad, type TouchpadEvent } from "@hezhijie0327/zjdesign/touchpad";
@@ -115,6 +121,20 @@ export function App() {
       )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      {/* Family keyboard layer: T cycles the theme (the nav ThemeToggle's
+          storage contract), ? opens the built-in shortcut help sheet. */}
+      <ShortcutLayer
+        entries={[
+          {
+            key: "t",
+            label: t("shortcuts.theme"),
+            onFire: () => {
+              const controller = createThemeController(localStorageThemeStorage());
+              controller.setThemeStyle(nextThemeStyle(controller.readThemeStyle()));
+            },
+          },
+        ]}
+      />
       <Toaster />
     </>
   );
