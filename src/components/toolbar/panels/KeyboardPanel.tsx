@@ -1,5 +1,15 @@
 import { Button, Meter, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import {
+  cn,
+  DIVIDE_LIST,
+  EYEBROW,
+  INPUT,
+  META,
+  PANEL_COL,
+  PANEL_ROW,
+  READ_PANE,
+  STATUS_CHIP,
+} from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
 import { getActiveLink } from "@/lib/device/device";
@@ -154,12 +164,14 @@ export function KeyboardPanel() {
           <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-ink">{t("paste.previewTitle")}</h2>
         </div>
         <div className="px-5 py-4">
-          <div className="max-h-32 overflow-y-auto rounded-xl border border-line bg-surface px-3 py-2 text-sm whitespace-pre-wrap text-ink">
-            {text || "—"}
-          </div>
+          <div className={cn(READ_PANE, "max-h-32 overflow-y-auto rounded-xl text-sm text-ink")}>{text || "—"}</div>
           <div className="mt-2 flex items-center justify-between">
             <span className={META}>{t("paste.charCount", { n: text.length })}</span>
-            {typing && <span className={META}>{t("paste.progress", { typed, n: text.length })}</span>}
+            {typing && (
+              <span className={cn(STATUS_CHIP, "font-mono tabular-nums")}>
+                {t("paste.progress", { typed, n: text.length })}
+              </span>
+            )}
           </div>
           {typing && (
             <Meter

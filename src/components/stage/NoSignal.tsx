@@ -1,4 +1,4 @@
-import { BTN_OUTLINE, cn } from "@hezhijie0327/zjdesign/styles";
+import { BTN_OUTLINE, cn, GHOST_TEXT } from "@hezhijie0327/zjdesign/styles";
 import { WiringDiagram } from "@/components/stage/WiringDiagram";
 import { useI18n } from "@/lib/i18n";
 
@@ -23,7 +23,12 @@ export function StageNotice({ title, onConnect, inert = false }: StageNoticeProp
       )}
     >
       <div className="relative flex w-full max-w-2xl flex-col items-center gap-2 px-6 text-center">
-        <h2 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h2>
+        {/* the stage's hollow brand watermark sits behind the notice —
+            decorative whitespace (aria-hidden, pointer-safe by the overlay) */}
+        <span aria-hidden="true" className={cn(GHOST_TEXT, "-mb-4 -mt-10 text-[6rem] text-ink-3/25 sm:text-[7rem]")}>
+          KVM
+        </span>
+        <h2 className="relative font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h2>
         <WiringDiagram />
         {onConnect ? (
           <button
