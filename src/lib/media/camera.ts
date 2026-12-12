@@ -22,8 +22,10 @@ class Camera {
       return;
     }
 
-    const seq = ++this.openSeq;
+    // close() bumps the generation too: allocate OUR token AFTER it, or the
+    // stream we are about to open fails its own liveness check and is dropped
     this.close();
+    const seq = ++this.openSeq;
 
     const video: MediaTrackConstraints & { resizeMode?: string } = {
       deviceId: { exact: id },

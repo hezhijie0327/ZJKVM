@@ -96,7 +96,7 @@ export function App() {
       <PhysicalKeyboard />
       <MouseInput />
       {virtualKeyboardOpen && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-in">
           <VirtualKeyboard
             onReport={(report) => void requireLink().sendKeyboardData(report)}
             position={keyboardPos}
@@ -110,7 +110,7 @@ export function App() {
         </div>
       )}
       {virtualTouchpadOpen && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-in">
           <FloatingTouchpad
             onMouse={handleTouchpadEvent}
             position={touchpadPos}

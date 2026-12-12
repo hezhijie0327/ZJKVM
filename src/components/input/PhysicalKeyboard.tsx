@@ -23,6 +23,14 @@ function isOurEditableTarget(target: EventTarget | null): boolean {
   return !!target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']");
 }
 
+/** Widget chrome that keeps its own keyboard semantics (Tab/Enter/Space):
+ *  while focus sits on it, forwarding stands down — otherwise the target
+ *  machine receives every key AND the page becomes a keyboard trap. */
+function isPageChrome(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return !!target.closest('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], summary');
+}
+
 export function PhysicalKeyboard() {
   const enabled = useAtomValue(keyboardEnabledAtom);
   const serialState = useAtomValue(serialStateAtom);
@@ -53,8 +61,9 @@ export function PhysicalKeyboard() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     async function handleKeyDown(event: KeyboardEvent): Promise<void> {
-      // Typing into our own inputs (paste box, macro editor) must stay local
-      if (isOurEditableTarget(event.target)) return;
+      // Typing into our own inputs (paste box, macro editor) and keyboard
+      // use of page chrome stay local (no trap, no double-activation)
+      if (isOurEditableTarget(event.target) || isPageChrome(event.target)) return;
       if (isComposing.current || event.isComposing) return;
 
       event.preventDefault();

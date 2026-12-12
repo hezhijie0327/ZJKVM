@@ -105,7 +105,9 @@ export async function grantMic(): Promise<boolean> {
   }
   pushToast(t("toast.micGranted"));
   await probeVideoDevices();
-  if (store.get(videoStateAtom) === "connected") {
+  // in demo the "connected" video is the synthetic stream — reopening the
+  // real camera here would silently end the demo
+  if (!store.get(demoModeAtom) && store.get(videoStateAtom) === "connected") {
     await connectVideo(store.get(videoDeviceIdAtom) || undefined);
   }
   return true;
@@ -354,6 +356,10 @@ function stopDemo(): void {
 
 /** Disconnect the capture card only (video chip in the statusbar). */
 export function disconnectVideo(): void {
+  if (store.get(demoModeAtom)) {
+    stopDemoMode();
+    return;
+  }
   camera.close();
   store.set(videoStreamAtom, null);
   store.set(videoStateAtom, "disconnected");
@@ -395,7 +401,11 @@ export function stopDemoMode(): void {
     store.set(videoStreamAtom, null);
     store.set(videoStateAtom, "disconnected");
   }
-  if (!serialDevice?.connected) {
+  if (serialDevice?.connected) {
+    // the demo had hijacked the active link: hand it back to the real device
+    // (leaving it on the dead DemoDevice silently injected into the echo)
+    setActiveLink(serialDevice);
+  } else {
     setActiveLink(null);
     stopLedPolling();
     store.set(firmwareAtom, null);

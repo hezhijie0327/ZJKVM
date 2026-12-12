@@ -75,6 +75,11 @@ export function KeyboardPanel() {
         onProgress: setTyped,
         isCancelled: () => cancelRef.current,
       });
+      if (cancelRef.current) {
+        // cancelled mid-stream: the text stays for editing/retrying
+        setPreviewOpen(false);
+        return;
+      }
       if (result.skipped > 0) {
         setLastSkip(result.skipped);
       }
