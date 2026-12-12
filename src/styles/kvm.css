@@ -33,5 +33,4 @@
 .kvm-input {
   -moz-appearance: textfield;
   appearance: textfield;
-  min-width: 0;
 }

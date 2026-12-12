@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 
-export interface VideoStats {
+interface VideoStats {
   width: number;
   height: number;
   fps: number | null;

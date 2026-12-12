@@ -2,8 +2,6 @@
  *  left click, drag = hold-left-and-move, long-press (800 ms) = right button
  *  with haptic tick, two-finger = wheel. Ported from the original. */
 
-import type { MouseButtons } from "@/lib/device/mouse";
-
 export type MouseButton = 0 | 1 | 2;
 
 export type MouseTouchEvent =
@@ -17,7 +15,7 @@ import { TOUCHPAD_THRESHOLDS } from "@hezhijie0327/zjdesign/touchpad";
 /** Re-exported under the app's historical name; the numbers live in the package. */
 export const TOUCH_THRESHOLDS = TOUCHPAD_THRESHOLDS;
 
-export interface TouchHandlerOptions {
+interface TouchHandlerOptions {
   wheelDirection: number;
   wheelInterval: number;
   getCoordinate: (event: { clientX: number; clientY: number }) => { x: number; y: number };
@@ -25,7 +23,7 @@ export interface TouchHandlerOptions {
   disableEvent: (event: Event) => void;
 }
 
-export interface TouchState {
+interface TouchState {
   touchStartTime: number;
   lastTouchY: number;
   longPressTimer: ReturnType<typeof setTimeout> | null;
@@ -190,4 +188,3 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
 }
 
 // Keep the button bit names importable for consumers that care
-export type { MouseButtons };

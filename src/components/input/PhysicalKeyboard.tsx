@@ -28,7 +28,9 @@ function isOurEditableTarget(target: EventTarget | null): boolean {
  *  machine receives every key AND the page becomes a keyboard trap. */
 function isPageChrome(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return !!target.closest('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], summary');
+  return !!target.closest(
+    'button, a[href], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], summary',
+  );
 }
 
 export function PhysicalKeyboard() {
@@ -92,6 +94,13 @@ export function PhysicalKeyboard() {
         }
       }
 
+      if (isLockKey) {
+        // taps, not holds: some browsers never deliver the keyup, and a held
+        // lock key rides every later report (the demo LED toggles on each)
+        await handleKeyEvent({ type: "keydown", code }, keyboardRef.current);
+        await handleKeyEvent({ type: "keyup", code }, keyboardRef.current);
+        return;
+      }
       pressedKeys.current.add(code);
       await handleKeyEvent({ type: "keydown", code }, keyboardRef.current);
     }

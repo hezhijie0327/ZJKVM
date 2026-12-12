@@ -2,7 +2,7 @@
  *  Chromium-only APIs; the UI gates features (and shows honest fallbacks)
  *  from these checks instead of failing at click time. */
 
-export type OperatingSystem = "Windows" | "macOS" | "Linux" | "Android" | "iOS" | "Unknown";
+type OperatingSystem = "Windows" | "macOS" | "Linux" | "Android" | "iOS" | "Unknown";
 
 export function getOperatingSystem(): OperatingSystem {
   const uaData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;

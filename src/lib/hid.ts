@@ -28,12 +28,12 @@ const release = (report: KeyboardReport, code: string) => requireLink().sendKeyb
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export interface TypeResult {
+interface TypeResult {
   typed: number;
   skipped: number;
 }
 
-export interface TypeOptions {
+interface TypeOptions {
   /** Progress callback after each typed key. */
   onProgress?: (typed: number) => void;
   /** Poll between keys — returning true stops the stream (paste cancelled). */

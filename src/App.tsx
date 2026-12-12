@@ -44,6 +44,14 @@ function handleTouchpadEvent(event: TouchpadEvent) {
   void sendMouseReport(MOUSE_MARKER.relative, touchpadMouse.buildReport(0, 0, event.deltaY));
 }
 
+/** A drag emits up to 120 positions per second; the persisted value only
+ *  needs the last one. */
+const persistTimers: Record<string, number> = {};
+function persistSoon(key: string, write: () => void): void {
+  window.clearTimeout(persistTimers[key]);
+  persistTimers[key] = window.setTimeout(write, 250);
+}
+
 export function App() {
   const { t } = useI18n();
   const aboutOpen = useAtomValue(aboutOpenAtom);
@@ -98,11 +106,19 @@ export function App() {
       {virtualKeyboardOpen && (
         <div className="animate-fade-in">
           <VirtualKeyboard
-            onReport={(report) => void requireLink().sendKeyboardData(report)}
+            onReport={(report) => {
+              try {
+                void requireLink()
+                  .sendKeyboardData(report)
+                  .catch(() => {});
+              } catch {
+                // no link: the keyboard stays open, the tap is simply lost
+              }
+            }}
             position={keyboardPos}
             onPositionChange={(pos) => {
               setKeyboardPos(pos);
-              storage.setKeyboardPos(pos);
+              persistSoon("vk", () => storage.setKeyboardPos(pos));
             }}
             labels={{ title: t("vk.title"), close: t("common.close") }}
             onClose={() => setVirtualKeyboardOpen(false)}
@@ -116,7 +132,7 @@ export function App() {
             position={touchpadPos}
             onPositionChange={(pos) => {
               setTouchpadPos(pos);
-              storage.setTouchpadPos(pos);
+              persistSoon("tp", () => storage.setTouchpadPos(pos));
             }}
             labels={{ title: t("tp.title"), close: t("common.close") }}
             onClose={() => setVirtualTouchpadOpen(false)}

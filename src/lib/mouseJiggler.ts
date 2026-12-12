@@ -38,7 +38,12 @@ class MouseJiggler {
     if (Date.now() - this.lastMoveTime <= IDLE_WINDOW) return;
     this.lastMoveTime = Date.now() - 1000;
 
-    const link = requireLink();
+    let link: ReturnType<typeof requireLink>;
+    try {
+      link = requireLink();
+    } catch {
+      return; // no device yet: keep the timer alive, try next tick
+    }
     // Lissajous figure-8: x = r·sin(t), y = (r/2)·sin(2t). One half period
     // traces a loop and lands back at the origin, so the cursor never drifts;
     // random phase + radius keep the path from repeating identically.

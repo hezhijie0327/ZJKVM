@@ -33,7 +33,13 @@ export const virtualKeyboardOpenAtom = atom(false);
 
 /* ── Mouse ── */
 export const virtualTouchpadOpenAtom = atom(false);
-export const mouseStyleAtom = atom<MouseStyle>((storage.getMouseStyle() as MouseStyle | null) ?? "cursor-default");
+/** v1 persisted the CSS class name; the value is the utility now. */
+const storedMouseStyle = (() => {
+  const stored = storage.getMouseStyle();
+  if (stored === "kvm-cursor-none") return "cursor-none" as MouseStyle;
+  return (stored as MouseStyle | null) ?? "cursor-default";
+})();
+export const mouseStyleAtom = atom<MouseStyle>(storedMouseStyle);
 export const mouseModeAtom = atom<"absolute" | "relative">(
   storage.getMouseMode() === "relative" ? "relative" : "absolute",
 );

@@ -21,7 +21,7 @@ export interface DemoVideoState {
   reportCount: number;
 }
 
-export interface DemoStream {
+interface DemoStream {
   stream: MediaStream;
   state: DemoVideoState;
   stop: () => void;

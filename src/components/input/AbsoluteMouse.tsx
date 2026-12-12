@@ -73,6 +73,15 @@ export function AbsoluteMouse() {
       return clientToVideo(clientX, clientY, domRect, rect, rotation);
     }
 
+    /** Mouse coordinates from the LOCAL offset pair (immune to CSS zoom and
+     *  rotation — offsetX/Y are layout-space). */
+    function localCoordinateOf(event: MouseEvent): { x: number; y: number } | null {
+      const el = screen!;
+      const rect = computeVideoRect(el, el, rotation, scale);
+      const origin = { left: 0, top: 0 } as DOMRect;
+      return clientToVideo(event.offsetX, event.offsetY, origin, rect, rotation);
+    }
+
     function handleMouseDown(event: MouseEvent): void {
       disableEvent(event);
       void handleMouseEvent({ type: "mousedown", button: event.button as MouseButton });
@@ -83,9 +92,14 @@ export function AbsoluteMouse() {
       void handleMouseEvent({ type: "mouseup", button: event.button as MouseButton });
     }
 
+    let lastMoveAt = 0;
     function handleMouseMove(event: MouseEvent): void {
       disableEvent(event);
-      const point = coordinateOf(event.clientX, event.clientY);
+      // coalesce to the serial write cadence: only the latest position matters
+      const now = performance.now();
+      if (now - lastMoveAt < 8) return;
+      lastMoveAt = now;
+      const point = localCoordinateOf(event) ?? coordinateOf(event.clientX, event.clientY);
       if (!point) return;
       void handleMouseEvent({ type: "move", x: point.x, y: point.y });
     }
@@ -102,7 +116,18 @@ export function AbsoluteMouse() {
       lastScrollTimeRef.current = now;
     }
 
+    // a held button must never outlive the gesture context: blur, tab hide
+    // and unmount all release it before the report chain dies
+    const releaseHeld = () => {
+      void sendMouseReport(MOUSE_MARKER.absolute, mouseRef.current.reset());
+    };
+    window.addEventListener("blur", releaseHeld);
+    document.addEventListener("visibilitychange", releaseHeld);
+
     return () => {
+      window.removeEventListener("blur", releaseHeld);
+      document.removeEventListener("visibilitychange", releaseHeld);
+      releaseHeld();
       screen.removeEventListener("mousedown", handleMouseDown);
       screen.removeEventListener("mouseup", handleMouseUp);
       screen.removeEventListener("mousemove", handleMouseMove);

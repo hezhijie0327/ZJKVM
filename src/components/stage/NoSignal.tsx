@@ -2,7 +2,7 @@ import { cn, GHOST_TEXT, PAPER_STRIP, STRIP_PRIMARY } from "@hezhijie0327/zjdesi
 import { WiringDiagram } from "@/components/stage/WiringDiagram";
 import { useI18n } from "@/lib/i18n";
 
-export interface StageNoticeProps {
+interface StageNoticeProps {
   title: string;
   /** The connect entry — omitted when the notice rides a live stream */
   onConnect?: () => void;

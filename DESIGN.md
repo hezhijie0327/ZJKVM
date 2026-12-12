@@ -9,7 +9,7 @@ deviations, all registered.
 
 ## 1. Tokens: inherited from `@hezhijie0327/zjdesign/tokens`, zero changes
 
-`src/styles/global.css` imports `@hezhijie0327/zjdesign/tokens` directly (19 `@property`-registered color tokens, two levels of warm shadows, three-track system fonts, 5 keyframes, paper language, behaviors). KVM adds no new color tokens — all state semantics land on existing tokens:
+`src/styles/global.css` imports `@hezhijie0327/zjdesign/tokens` directly (31 `@property`-registered color tokens, two levels of warm shadows, three-track system fonts, 10 keyframes, paper language, behaviors). KVM adds no new color tokens — all state semantics land on existing tokens:
 
 | Semantics | token |
 | --- | --- |
@@ -37,7 +37,7 @@ Navigation   h-14 sticky frosted glass, serif wordmark ZJKVM + gold period (fami
   └─ Status info menu  Activity icon button → popover: stats (resolution/frame rate) · demo (stoppable)
                   · HID · LED · firmware chips; the REC timer bar lives on the navigation's right as a danger chip
 Stage        AppShell <main id="stage"> (flex-1, horizontal ruled-line paper texture ground)
-  └─ Monitor     the stream rides in the family media shell (MediaEmbed's hairline
+  └─ Monitor     the stream rides in a MediaEmbed-style hairline card (a local <video>, not the iframe embed
                 rounded card: inset-2/3 rounded-xl border-line bg-surface-2 shadow-card),
                 letterboxing inside the frame — a physical monitor on the paper desk,
                 not a full-bleed crop
@@ -47,7 +47,7 @@ Stage        AppShell <main id="stage"> (flex-1, horizontal ruled-line paper tex
   ├─ Waiting chip   pending hint when the stream is attached but has no dimensions
   └─ No-HDMI state  escalates to the wiring guide after a 3s grace period
 Footer       the single family Footer from @hezhijie0327/zjdesign/layout via AppShell
-             (footerCompact: app density — NavBar-aligned max-w-7xl container, half padding)
+             (the family Footer: FRAME width, py-8)
 ```
 
 **Feedback and actions separated (registered)**: device **readback** feedback is
@@ -63,7 +63,7 @@ publication chain retired with them (removed in the 2026-11 audit).
 
 - **Spacing scale**: Tailwind's default 4px base; no homemade scale. The only
   exception is **derived alignment**: the virtual keyboard's numpad
-  `mt-[2.625rem]` = key height 36px (`.kvm-key` 2.25rem) + 6px gutter, shifted
+  `mt-[2.625rem]` = key height 36px (`.Keycap 2.25rem) + 6px gutter, shifted
   down one row to align with the main block — the value follows the keyboard
   geometry, it is not a fourth scale; recompute it whenever the keyboard row
   spacing changes.
@@ -94,7 +94,7 @@ publication chain retired with them (removed in the 2026-11 audit).
   | 110 | toast | Global notifications |
 - **Touch targets**: the baseline follows the family rules (buttons `h-10`, icon
   buttons `size-9`, navigation `h-14`); inside the chip pill it is dense OSD
-  syntax — `STATUS_CHIP` (h-6) and the collapse/expand round buttons (size-6/7)
+  syntax — `STATUS_CHIP` (h-6) and the collapse/expand round buttons (size-9 default IconButton)
   run at the family §9 registered 24px floor, with hit margin carried by the
   pill's `py-1.5`, scroll rows, and adjacent spacing — a refinement of the above,
   not a relaxation.
@@ -105,7 +105,7 @@ Fragments live in the package (synced verbatim with zjblog) — `ICON_BTN / CARD
 BTN_PRIMARY / PAPER_STRIP / CHIP / META / EYEBROW / TAPE…` plus the KVM-origin
 ones below, all imported from `@hezhijie0327/zjdesign/styles` with `cn()`. The
 app never keeps a fragment copy; recurring *assemblies* of fragments become app
-atoms in `src/components/shared/` instead (e.g. `StatusRow` composes `PANEL_ROW`
+atoms from the package instead (e.g. `StatusRow` composes `PANEL_ROW`
 + `ROW_LABEL` + `PANEL_STATE_CHIP` once for the device-panel and permission
 status rows).
 
@@ -116,7 +116,7 @@ status rows).
 | `PANEL_STATE_CHIP` | In-panel status chip: same scale as the h-8 row buttons |
 | `TOOLBAR` / `TOOLBAR_DIVIDER` | Floating glass-pill toolbar (bg-bg/80 + backdrop-blur-md, same material as the navigation) |
 | `STATUS_CHIP` | Status-info-menu chip: h-6 mono rounded outline |
-| `MODAL_SCRIM` | Family modal scrim (ink/30 + blur; the panel is self-assembled by Modal from CARD, fade in/out + 240ms unmount fallback) |
+| `MODAL_SCRIM` | Family modal scrim (physical black scrim/30 + blur; the panel is self-assembled by Modal from CARD, fade in/out + 240ms unmount fallback) |
 
 ## 4. Where paper physics lands in the app
 
@@ -137,7 +137,7 @@ that repaints every second:
 
 Everything reuses the family keyframes (fade-up entrance / fade-in / fade-out
 0.16s + 240ms fallback unmount / reduced-motion global flattening). The only new
-animation: `kvm-pulse` (recording-dot breathing, 1.2s), which also respects
+animation: the family `pulse-soft` keyframes at 1.2s (recording-dot breathing), which also respects
 reduced-motion. Theme switching reuses the stand-down window.
 
 ## 6. Accessibility
@@ -185,7 +185,7 @@ floor — family rule).
   accepted insight (§AUDIT.md), not chased
 - Zero webfont, zero image assets (icons = inline lucide SVG; logo =
   code-generated PNG)
-- Single JS bundle ≈378KB (≈119KB gzip), React 19 + jotai; no render-blocking JS
+- Single JS bundle ≈456KB (≈148KB gzip), React 19 + jotai; no render-blocking JS
   on first paint (CSS is the only render blocker)
 - 1Hz telemetry does not re-render the stage tree: `useVideoStats` is isolated in
   the `VideoStatsBridge` child component (2026-11); Popover `onClose` is pinned
@@ -201,4 +201,4 @@ repo (ZJDesign) — no local token/fragment/theme copies remain in this app:
 - Token values ←→ ZJDesign `src/tokens/tokens.css` (package-owned; the app has zero local color tokens)
 - Fragments (`PANEL_ROW` / `PANEL_STATE_CHIP` / `TOOLBAR` / `STATUS_CHIP`…) ←→ ZJDesign `src/styles/fragments.ts`
 - Theme mechanism (`THEME_BOOTSTRAP` / `applyThemeStyle` / `watchSystemTheme`) ←→ ZJDesign `src/hooks/`
-- KVM-only skin stays app-side in `src/styles/kvm.css` (`.kvm-stage`, `.kvm-key`, `.kvm-rec-dot`, `.kvm-input`)
+- KVM-only skin stays app-side in `src/styles/kvm.css` (`.kvm-stage`, `.kvm-rec-dot`, `.kvm-input`)

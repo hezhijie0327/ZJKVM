@@ -130,7 +130,7 @@ Package manager is pnpm. `pnpm-workspace.yaml` whitelists esbuild's build script
 - `src/state/connection.ts` owns all connect/disconnect/LED-polling logic as plain functions over jotai's default store (it runs outside React). Mouse reports from the input components go through its `sendMouseReport()` (swallowed link drops + jiggler nudge). Non-React i18n goes through `state/t.ts` (translator installed by `I18nProvider`).
 - Physical keyboard forwarding (`input/PhysicalKeyboard.tsx`) must keep its guards: IME composition skip, Windows AltGr strip, macOS Meta release, and the `input/textarea/select/[contenteditable]` auto-pause. Virtual keys use pointer events (pointerdown/up); the virtual keyboard is composed of `keyboard/keyLayouts.ts` (data), `keyboard/Keycap.tsx` (one keycap) and `keyboard/useModifierLatch.ts` (latch state machine).
 - Absolute-mouse coordinates go through `stage/videoRect.ts` (letterbox + rotation + zoom + inverse-rotation) — do not map client coords directly onto the video element.
-- Floating chrome drags via `src/hooks/useDragPosition.ts` (toolbar pill, virtual keyboard window); callers keep their own origin, clamp policy and persistence.
+- Floating chrome drags via the package `hooks/useDragPosition.ts` (toolbar pill, virtual keyboard window); callers keep their own origin, clamp policy and persistence.
 - App-local shared atoms live in `src/components/shared/` (`StatusRow`/`StatusChip`, `GripDots`) — composed from package fragments, never duplicated per consumer.
 
 ### Design language (family contract)

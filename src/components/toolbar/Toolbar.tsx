@@ -76,7 +76,7 @@ export function Toolbar() {
       setActivePanel(null);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !anyModalOpen()) {
         setActivePanel(null);
       }
     };
@@ -290,6 +290,12 @@ export function Toolbar() {
     mouse: <MousePanel />,
   };
 
+  const PANEL_LABELS: Record<ConsolePanel, string> = {
+    devices: t("tb.devices"),
+    keyboard: t("tb.keyboard"),
+    mouse: t("tb.mouse"),
+  };
+
   const PANEL_BUTTONS = [
     {
       key: "devices" as const,
@@ -369,7 +375,10 @@ export function Toolbar() {
             live offset (the drag moves it), dismissible outside/Escape */}
         {panelRendered && panelKey && PANELS[panelKey] ? (
           <div
+            aria-label={PANEL_LABELS[panelKey]}
+            aria-modal="true"
             ref={panelRef}
+            role="dialog"
             inert={panelClosing || undefined}
             className={cn(
               CANVAS_PANEL,

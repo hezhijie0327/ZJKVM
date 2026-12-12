@@ -12,7 +12,7 @@ import * as storage from "@/lib/storage";
 import { setTranslator } from "@/state/t";
 
 /** UI language. */
-export type Lang = "en" | "zh";
+type Lang = "en" | "zh";
 
 const translateKvm = createTranslator<TKey>({ en: EN, "zh-CN": ZH }, EN);
 

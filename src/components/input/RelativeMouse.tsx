@@ -8,12 +8,14 @@ import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
-import { videoRefAtom } from "@/state/atoms";
+import { videoRefAtom, wheelDirectionAtom, wheelIntervalAtom } from "@/state/atoms";
 import { sendMouseReport } from "@/state/connection";
 
 export function RelativeMouse() {
   const { t } = useI18n();
   const screen = useAtomValue(videoRefAtom);
+  const wheelDirection = useAtomValue(wheelDirectionAtom);
+  const wheelInterval = useAtomValue(wheelIntervalAtom);
   const mouseRef = useRef(new MouseReportRelative());
   const hintShownRef = useRef(false);
 
@@ -56,6 +58,19 @@ export function RelativeMouse() {
       await sendMouseReport(MOUSE_MARKER.relative, report);
     };
 
+    // wheel: one report per interval, direction honoring the panel setting
+    let lastWheel = 0;
+    const handleWheel = async (event: WheelEvent) => {
+      if (document.pointerLockElement !== screen) return;
+      event.preventDefault();
+      if (Math.floor(event.deltaY) === 0) return;
+      const now = Date.now();
+      if (now - lastWheel < wheelInterval) return;
+      lastWheel = now;
+      const deltaY = (event.deltaY > 0 ? 1 : -1) * wheelDirection;
+      await sendMouseReport(MOUSE_MARKER.relative, mouseRef.current.buildReport(0, 0, deltaY));
+    };
+
     const handleButtonUp = async (event: MouseEvent) => {
       if (document.pointerLockElement !== screen) return;
       event.preventDefault();
@@ -69,21 +84,33 @@ export function RelativeMouse() {
     screen.addEventListener("mousedown", handleButtonDown);
     screen.addEventListener("mouseup", handleButtonUp);
     screen.addEventListener("mousemove", handleMove);
-    screen.addEventListener("wheel", disable, { passive: false });
+    screen.addEventListener("wheel", handleWheel, { passive: false });
     screen.addEventListener("contextmenu", disable);
 
+    // release any held button when the lock drops or the page hides
+    const releaseHeld = () => {
+      void sendMouseReport(MOUSE_MARKER.relative, mouseRef.current.reset(), false);
+    };
+    window.addEventListener("blur", releaseHeld);
+    document.addEventListener("pointerlockchange", releaseHeld);
+    document.addEventListener("visibilitychange", releaseHeld);
+
     return () => {
+      window.removeEventListener("blur", releaseHeld);
+      document.removeEventListener("pointerlockchange", releaseHeld);
+      document.removeEventListener("visibilitychange", releaseHeld);
+      releaseHeld();
       screen.removeEventListener("click", handleClick);
       screen.removeEventListener("mousedown", handleButtonDown);
       screen.removeEventListener("mouseup", handleButtonUp);
       screen.removeEventListener("mousemove", handleMove);
-      screen.removeEventListener("wheel", disable);
+      screen.removeEventListener("wheel", handleWheel);
       screen.removeEventListener("contextmenu", disable);
       if (document.pointerLockElement === screen) {
         document.exitPointerLock();
       }
     };
-  }, [t, screen]);
+  }, [t, screen, wheelDirection, wheelInterval]);
 
   return null;
 }
