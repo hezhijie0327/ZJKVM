@@ -1,4 +1,4 @@
-import { KeycodeMap } from "@/lib/device/keymap";
+import { KeycodeMap } from "@hezhijie0327/zjdesign/keyboard";
 import type { TKey } from "@/lib/i18n/en";
 import { t } from "@/state/t";
 

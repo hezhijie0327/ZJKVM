@@ -151,7 +151,7 @@ export function DevicePanel() {
       <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
         AUDIO
       </p>
-      <div className={cn(PANEL_ROW, "flex-col items-stretch gap-2 py-3")}>
+      <div className={cn(PANEL_COL, "gap-2 py-3")}>
         <div className="flex items-center justify-between">
           <span className={ROW_LABEL}>{t("audio.volume")}</span>
           {/* switch = sound audible (NOT mute) — the inverted semantics read

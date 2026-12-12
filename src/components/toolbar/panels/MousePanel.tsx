@@ -1,5 +1,5 @@
 import { ROW_LABEL, Segmented, Slider, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, META, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { cn, DIVIDE_LIST, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useSetAtom } from "jotai";
 import { useI18n } from "@/lib/i18n";
 import { mouseJiggler } from "@/lib/mouseJiggler";
@@ -65,7 +65,7 @@ export function MousePanel() {
             { value: "cursor-default", label: t("mouse.styleDefault") },
             { value: "cursor-grab", label: t("mouse.styleGrab") },
             { value: "cursor-cell", label: t("mouse.styleCross") },
-            { value: "kvm-cursor-none", label: t("mouse.styleHidden") },
+            { value: "cursor-none", label: t("mouse.styleHidden") },
           ]}
         />
       </div>
@@ -92,7 +92,7 @@ export function MousePanel() {
         />
       </div>
 
-      <div className={cn(PANEL_ROW, "flex-col items-stretch gap-1 py-3")}>
+      <div className={cn(PANEL_COL, "gap-1 py-3")}>
         <span className={ROW_LABEL}>{t("mouse.wheelSpeed")}</span>
         <Slider
           value={INTERVAL_TO_SPEED(interval)}

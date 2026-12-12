@@ -2,10 +2,9 @@
  *  typing, key-by-key. Actions share a mutex so a long stream can never
  *  interleave with another mid-flight. */
 
+import { KeyboardReport, KeycodeMap } from "@hezhijie0327/zjdesign/keyboard";
 import { CharCodes, ShiftChars } from "@/lib/device/charcodes";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboardReport";
-import { KeycodeMap } from "@/lib/device/keymap";
 
 // keycode → representative event.code (first match wins)
 const CODE_FOR_KEYCODE = new Map<number, string>();

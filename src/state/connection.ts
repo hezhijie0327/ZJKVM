@@ -3,12 +3,12 @@
  *  so both UI components and effects can drive them. */
 
 import { toast as pushToast } from "@hezhijie0327/zjdesign";
+import { KeyboardReport } from "@hezhijie0327/zjdesign/keyboard";
 import { getDefaultStore } from "jotai";
 import { supportsSerial } from "@/lib/browser";
 import { DemoDevice } from "@/lib/device/demoDevice";
 import { attachDebugHook, createDemoStream } from "@/lib/device/demoVideo";
 import { type HidLink, requireLink, SerialDevice, setActiveLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboardReport";
 import { MOUSE_MARKER, MouseAbsoluteReport, MouseReportRelative } from "@/lib/device/mouse";
 import {
   camera,

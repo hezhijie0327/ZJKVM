@@ -13,16 +13,6 @@
     var(--surface-2);
 }
 
-.kvm-stage-video {
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-}
-
-.kvm-cursor-none {
-  cursor: none;
-}
-
 /* ── Recording pulse: the family pulse-soft keyframes (tokens.css) at the
    recording dot's faster cadence ── */
 

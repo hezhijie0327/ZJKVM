@@ -4,12 +4,11 @@
  *  sits in one of OUR inputs (paste box, macro editor) instead of requiring a
  *  manual switch — target-machine keys keep flowing everywhere else. */
 
+import { isModifier, KeyboardReport } from "@hezhijie0327/zjdesign/keyboard";
 import { useAtomValue } from "jotai";
 import { useEffect, useRef } from "react";
 import { getOperatingSystem } from "@/lib/browser";
 import { requireLink } from "@/lib/device/device";
-import { KeyboardReport } from "@/lib/device/keyboardReport";
-import { isModifier } from "@/lib/device/keymap";
 import { demoModeAtom, keyboardEnabledAtom, serialStateAtom } from "@/state/atoms";
 
 interface AltGrState {

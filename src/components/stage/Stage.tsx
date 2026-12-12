@@ -164,7 +164,7 @@ export function Stage() {
           playsInline
           disablePictureInPicture={false}
           aria-label={t("stage.title")}
-          className={cn("kvm-stage-video absolute inset-0 size-full object-contain", mouseStyle)}
+          className={cn("absolute inset-0 size-full touch-none object-contain select-none", mouseStyle)}
           style={{ transform: [transform, zoom].filter(Boolean).join(" ") || undefined }}
         />
       </div>

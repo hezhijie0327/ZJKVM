@@ -1,4 +1,4 @@
-import { BTN_OUTLINE, cn, GHOST_TEXT } from "@hezhijie0327/zjdesign/styles";
+import { cn, GHOST_TEXT, PAPER_STRIP, STRIP_PRIMARY } from "@hezhijie0327/zjdesign/styles";
 import { WiringDiagram } from "@/components/stage/WiringDiagram";
 import { useI18n } from "@/lib/i18n";
 
@@ -35,8 +35,9 @@ export function StageNotice({ title, onConnect, inert = false }: StageNoticeProp
             type="button"
             onClick={onConnect}
             className={cn(
-              BTN_OUTLINE,
-              "mt-2 shadow-card transition-all hover:-translate-y-0.5 hover:text-accent hover:shadow-pop",
+              PAPER_STRIP,
+              STRIP_PRIMARY,
+              "mt-2 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-pop",
             )}
           >
             {t("connect.title")}

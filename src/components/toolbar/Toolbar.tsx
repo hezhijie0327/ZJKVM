@@ -1,6 +1,6 @@
 import { GripDots, IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
-import { useDragPosition, useIsMobile } from "@hezhijie0327/zjdesign/hooks";
-import { CARD, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
+import { useDragPosition, useExitPresence, useIsMobile } from "@hezhijie0327/zjdesign/hooks";
+import { CANVAS_PANEL, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   Camera,
@@ -14,7 +14,7 @@ import {
   Usb,
   Video,
 } from "lucide-react";
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob } from "@/lib/recorder";
@@ -43,6 +43,39 @@ export function Toolbar() {
   const mouseButtonRef = useRef<HTMLButtonElement>(null);
 
   const [dragging, setDragging] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const lastPanelRef = useRef<ConsolePanel | null>(activePanel);
+  if (activePanel !== null) {
+    lastPanelRef.current = activePanel;
+  }
+  const panelKey = activePanel ?? lastPanelRef.current;
+  const { render: panelRendered, closing: panelClosing } = useExitPresence(activePanel !== null);
+
+  // the sheet is a stage surface, not a dead end: an outside tap or Escape
+  // dismisses it (the pill itself is exempt — its button toggles)
+  useEffect(() => {
+    if (activePanel === null) {
+      return;
+    }
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (panelRef.current?.contains(target) || toolbarRef.current?.contains(target)) {
+        return;
+      }
+      setActivePanel(null);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActivePanel(null);
+      }
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [activePanel, setActivePanel]);
   const isMobile = useIsMobile();
   const togglePanel = useCallback(
     (panel: ConsolePanel) => {
@@ -151,39 +184,36 @@ export function Toolbar() {
     }
   };
 
-  const buttons = (withAnchors: boolean) => (
-    <>
-      <IconButton
-        ref={withAnchors ? deviceButtonRef : undefined}
-        label={t("tb.devices")}
-        active={activePanel === "devices"}
-        expanded={activePanel === "devices"}
-        onClick={() => togglePanel("devices")}
-        className="shrink-0"
-      >
-        <Usb aria-hidden="true" className="size-4" />
-      </IconButton>
-      <IconButton
-        ref={withAnchors ? keyboardButtonRef : undefined}
-        label={t("tb.keyboard")}
-        active={activePanel === "keyboard"}
-        expanded={activePanel === "keyboard"}
-        onClick={() => togglePanel("keyboard")}
-        className="shrink-0"
-      >
-        <KeyboardIcon aria-hidden="true" className="size-4" />
-      </IconButton>
-      <IconButton
-        ref={withAnchors ? mouseButtonRef : undefined}
-        label={t("tb.mouse")}
-        active={activePanel === "mouse"}
-        expanded={activePanel === "mouse"}
-        onClick={() => togglePanel("mouse")}
-        className="shrink-0"
-      >
-        <MousePointer2 aria-hidden="true" className="size-4" />
-      </IconButton>
+  /** The three panel toggles: each lives in its own positioned wrapper so
+   *  the anchored Popover opens under ITS button, not the bar's centre. */
+  const panelButtons = (withPopovers: boolean) =>
+    PANEL_BUTTONS.map(({ key, ref, icon, label }) => (
+      <span className="relative shrink-0" key={key}>
+        <IconButton
+          ref={ref}
+          label={label}
+          active={activePanel === key}
+          expanded={activePanel === key}
+          onClick={() => togglePanel(key)}
+          className="shrink-0"
+        >
+          {icon}
+        </IconButton>
+        {withPopovers ? (
+          <Popover
+            open={activePanel === key}
+            onClose={closePanel}
+            anchorRef={ref}
+            className={key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80"}
+          >
+            {PANELS[key]}
+          </Popover>
+        ) : null}
+      </span>
+    ));
 
+  const buttons = () => (
+    <>
       <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
 
       <IconButton
@@ -225,6 +255,27 @@ export function Toolbar() {
     keyboard: <KeyboardPanel />,
     mouse: <MousePanel />,
   };
+
+  const PANEL_BUTTONS = [
+    {
+      key: "devices" as const,
+      ref: deviceButtonRef,
+      icon: <Usb aria-hidden="true" className="size-4" />,
+      label: t("tb.devices"),
+    },
+    {
+      key: "keyboard" as const,
+      ref: keyboardButtonRef,
+      icon: <KeyboardIcon aria-hidden="true" className="size-4" />,
+      label: t("tb.keyboard"),
+    },
+    {
+      key: "mouse" as const,
+      ref: mouseButtonRef,
+      icon: <MousePointer2 aria-hidden="true" className="size-4" />,
+      label: t("tb.mouse"),
+    },
+  ];
 
   if (collapsed) {
     return (
@@ -275,21 +326,27 @@ export function Toolbar() {
             >
               <GripDots />
             </button>
-            {buttons(false)}
+            {panelButtons(false)}
+            {buttons()}
           </div>
         </div>
 
-        {/* Panel sheet drops from under the pill */}
-        {activePanel && PANELS[activePanel] && (
+        {/* Panel sheet drops from under the pill — anchored to the pill's
+            live offset (the drag moves it), dismissible outside/Escape */}
+        {panelRendered && panelKey && PANELS[panelKey] ? (
           <div
+            ref={panelRef}
+            inert={panelClosing || undefined}
             className={cn(
-              CARD,
-              "animate-fade-up absolute inset-x-2 top-14 z-40 max-h-[60dvh] overflow-y-auto overscroll-contain shadow-pop",
+              CANVAS_PANEL,
+              "absolute inset-x-2 z-40 max-h-[60dvh] overflow-y-auto overscroll-contain shadow-pop",
+              panelClosing ? "animate-fade-out" : "animate-fade-up",
             )}
+            style={{ top: `calc(0.5rem + ${pos.y}px + 2.875rem)` }}
           >
-            {PANELS[activePanel]}
+            {PANELS[panelKey]}
           </div>
-        )}
+        ) : null}
       </>
     );
   }
@@ -322,23 +379,8 @@ export function Toolbar() {
           <GripDots />
         </button>
 
-        {buttons(true)}
-
-        {/* Panels drop below the pill */}
-        <Popover open={activePanel === "devices"} onClose={closePanel} anchorRef={deviceButtonRef} className="w-80">
-          <DevicePanel />
-        </Popover>
-        <Popover
-          open={activePanel === "keyboard"}
-          onClose={closePanel}
-          anchorRef={keyboardButtonRef}
-          className="w-96 max-w-[calc(100vw-1.5rem)]"
-        >
-          <KeyboardPanel />
-        </Popover>
-        <Popover open={activePanel === "mouse"} onClose={closePanel} anchorRef={mouseButtonRef} className="w-80">
-          <MousePanel />
-        </Popover>
+        {panelButtons(true)}
+        {buttons()}
       </div>
     </div>
   );

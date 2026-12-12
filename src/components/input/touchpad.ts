@@ -12,12 +12,10 @@ export type MouseTouchEvent =
   | { type: "move"; x: number; y: number }
   | { type: "wheel"; deltaY: number };
 
-export const TOUCH_THRESHOLDS = {
-  TAP: 8,
-  DRAG: 10,
-  VELOCITY: 0.3,
-  LONG_PRESS: 800,
-} as const;
+import { TOUCHPAD_THRESHOLDS } from "@hezhijie0327/zjdesign/touchpad";
+
+/** Re-exported under the app's historical name; the numbers live in the package. */
+export const TOUCH_THRESHOLDS = TOUCHPAD_THRESHOLDS;
 
 export interface TouchHandlerOptions {
   wheelDirection: number;

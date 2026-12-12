@@ -8,7 +8,7 @@ import {
   ThemeToggle,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CHIP_ACCENT_SOFT_SM, cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Activity, Info } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -129,7 +129,7 @@ export function Navigation() {
                     {demo && (
                       <button
                         type="button"
-                        className={cn(STATUS_CHIP, "border-accent text-accent")}
+                        className={cn(CHIP_ACCENT_SOFT_SM, "gap-1.5")}
                         title={t("status.demoStop")}
                         onClick={() => stopDemoMode()}
                       >
