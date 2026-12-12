@@ -55,7 +55,7 @@ export function MousePanel() {
       </div>
       {mode === "relative" && <p className={cn(META, "px-4 pb-1 -mt-1")}>{t("mouse.relativeHint")}</p>}
 
-      <div className={PANEL_ROW}>
+      <div className={PANEL_COL}>
         <span className={ROW_LABEL}>{t("mouse.style")}</span>
         <Segmented
           label={t("mouse.style")}

@@ -15,7 +15,7 @@ export function WiringDiagram() {
         viewBox="0 0 620 204"
         role="img"
         aria-label={t("stage.wiring.title")}
-        className="w-full min-w-[38rem]"
+        className="w-full min-w-[40rem]"
         style={{ fontFamily: "var(--font-mono)" }}
       >
         <defs>
@@ -54,15 +54,15 @@ export function WiringDiagram() {
         <text x="310" y="85" textAnchor="middle" fontSize="12" fill="var(--ink)">
           NanoKVM USB
         </text>
-        <text x="288" y="109" textAnchor="middle" fontSize="9" fill="var(--ink-3)">
+        <text x="288" y="109" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           T
         </text>
         <rect x="298" y="100" width="24" height="11" rx="5.5" fill="var(--surface-2)" stroke="var(--ink-3)" />
         <circle cx="304" cy="105.5" r="3.5" fill="var(--ink-3)" />
-        <text x="332" y="109" textAnchor="middle" fontSize="9" fill="var(--ink-3)">
+        <text x="332" y="109" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           H
         </text>
-        <text x="310" y="146" textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        <text x="310" y="146" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           {t("stage.wiring.usbSwitch")}
         </text>
 
@@ -70,20 +70,20 @@ export function WiringDiagram() {
         <rect x="498" y="20" width="104" height="58" rx="6" fill="var(--surface-2)" stroke="var(--ink-3)" />
         <rect x="540" y="78" width="20" height="6" rx="2" fill="var(--ink-3)" />
         <rect x="526" y="86" width="48" height="5" rx="2" fill="var(--ink-3)" />
-        <text x="550" y="106" textAnchor="middle" fontSize="11" fill="var(--ink)">
+        <text x="550" y="106" textAnchor="middle" fontSize="12" fill="var(--ink)">
           {t("stage.wiring.monitor")}
         </text>
 
         {/* host laptop */}
         <rect x="512" y="122" width="76" height="44" rx="5" fill="var(--surface-2)" stroke="var(--ink-3)" />
         <rect x="502" y="166" width="96" height="7" rx="3" fill="var(--ink-3)" />
-        <text x="550" y="192" textAnchor="middle" fontSize="11" fill="var(--ink)">
+        <text x="550" y="192" textAnchor="middle" fontSize="12" fill="var(--ink)">
           {t("stage.wiring.host")}
         </text>
 
         {/* HDMI: target out → dongle in */}
         <line x1="94" y1="84" x2="242" y2="84" stroke="var(--ink-3)" strokeWidth="1.5" markerEnd="url(#wiring-arrow)" />
-        <text x="168" y="74" textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        <text x="168" y="74" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           HDMI
         </text>
 
@@ -97,7 +97,7 @@ export function WiringDiagram() {
           strokeWidth="1.5"
           markerEnd="url(#wiring-arrow)"
         />
-        <text x="168" y="134" textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        <text x="168" y="134" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           {t("stage.wiring.hid")}
         </text>
 
@@ -112,7 +112,7 @@ export function WiringDiagram() {
           strokeDasharray="4 3"
           markerEnd="url(#wiring-arrow)"
         />
-        <text x="440" y="54" textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        <text x="440" y="54" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           {t("stage.wiring.loop")}
         </text>
 
@@ -126,7 +126,7 @@ export function WiringDiagram() {
           strokeWidth="1.5"
           markerEnd="url(#wiring-arrow)"
         />
-        <text x="448" y="116" textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        <text x="448" y="116" textAnchor="middle" fontSize="12" fill="var(--ink-3)">
           {t("stage.wiring.usb")}
         </text>
       </svg>

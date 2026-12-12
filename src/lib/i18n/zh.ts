@@ -84,6 +84,7 @@ export const ZH: Record<TKey, string> = {
   "tb.mouse": "鼠标",
   "tb.screenshot": "截图",
   "tb.pip": "画中画",
+  "tb.exitFullscreen": "退出全屏",
   "tb.fullscreen": "全屏",
   "tb.collapse": "收起工具栏",
   "tb.expand": "展开工具栏",
@@ -189,6 +190,7 @@ export const ZH: Record<TKey, string> = {
 
   // 录制
   "rec.start": "录制",
+  "nav.recording": "录制中",
   "rec.stop": "停止",
   "rec.live": "正在录制屏幕",
 

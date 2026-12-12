@@ -8,7 +8,7 @@ import {
   ThemeToggle,
 } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { CHIP_ACCENT_SOFT_SM, cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CHIP_OUTLINE, cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Activity, Info } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -80,9 +80,12 @@ export function Navigation() {
             {/* project-specific items ride left of the shared family group
                 (install → theme → language always anchors the right edge) */}
             {recording && (
-              <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("rec.stop")}>
+              <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("nav.recording")}>
                 <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
-                REC <span aria-hidden="true">{formatDuration(duration * 1000)}</span>
+                REC{" "}
+                <span aria-hidden="true" className="hidden sm:inline">
+                  {formatDuration(duration * 1000)}
+                </span>
               </span>
             )}
 
@@ -129,7 +132,7 @@ export function Navigation() {
                     {demo && (
                       <button
                         type="button"
-                        className={cn(CHIP_ACCENT_SOFT_SM, "gap-1.5")}
+                        className={cn(CHIP_OUTLINE, "gap-1.5 border-accent text-accent")}
                         title={t("status.demoStop")}
                         onClick={() => stopDemoMode()}
                       >

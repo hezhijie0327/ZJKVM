@@ -1,5 +1,5 @@
 import { toast as pushToast, Spinner } from "@hezhijie0327/zjdesign";
-import { cn, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { CANVAS_PILL, cn } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
 import { Toolbar } from "@/components/toolbar";
@@ -175,7 +175,9 @@ export function Stage() {
 
       {stream && signal === "pending" && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <span className={cn(MONO_CHIP, "border-line/80 bg-bg/85 px-3 py-1 text-ink-2 backdrop-blur-md")}>
+          <span
+            className={cn(CANVAS_PILL, "inline-flex items-center gap-1.5 border-line/80 px-3 py-1 text-xs text-ink-2")}
+          >
             <Spinner size={3} />
             {t("stage.waiting")}
           </span>

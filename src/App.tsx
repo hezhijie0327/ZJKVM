@@ -96,28 +96,32 @@ export function App() {
       <PhysicalKeyboard />
       <MouseInput />
       {virtualKeyboardOpen && (
-        <VirtualKeyboard
-          onReport={(report) => void requireLink().sendKeyboardData(report)}
-          position={keyboardPos}
-          onPositionChange={(pos) => {
-            setKeyboardPos(pos);
-            storage.setKeyboardPos(pos);
-          }}
-          labels={{ title: t("vk.title"), close: t("common.close") }}
-          onClose={() => setVirtualKeyboardOpen(false)}
-        />
+        <div className="animate-fade-up">
+          <VirtualKeyboard
+            onReport={(report) => void requireLink().sendKeyboardData(report)}
+            position={keyboardPos}
+            onPositionChange={(pos) => {
+              setKeyboardPos(pos);
+              storage.setKeyboardPos(pos);
+            }}
+            labels={{ title: t("vk.title"), close: t("common.close") }}
+            onClose={() => setVirtualKeyboardOpen(false)}
+          />
+        </div>
       )}
       {virtualTouchpadOpen && (
-        <FloatingTouchpad
-          onMouse={handleTouchpadEvent}
-          position={touchpadPos}
-          onPositionChange={(pos) => {
-            setTouchpadPos(pos);
-            storage.setTouchpadPos(pos);
-          }}
-          labels={{ title: t("tp.title"), close: t("common.close") }}
-          onClose={() => setVirtualTouchpadOpen(false)}
-        />
+        <div className="animate-fade-up">
+          <FloatingTouchpad
+            onMouse={handleTouchpadEvent}
+            position={touchpadPos}
+            onPositionChange={(pos) => {
+              setTouchpadPos(pos);
+              storage.setTouchpadPos(pos);
+            }}
+            labels={{ title: t("tp.title"), close: t("common.close") }}
+            onClose={() => setVirtualTouchpadOpen(false)}
+          />
+        </div>
       )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />

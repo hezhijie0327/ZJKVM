@@ -7,7 +7,8 @@ import {
   ChevronDown,
   ChevronUp,
   Keyboard as KeyboardIcon,
-  Maximize,
+  Maximize2,
+  Minimize2,
   MousePointer2,
   PictureInPicture2,
   Square,
@@ -27,6 +28,12 @@ import { useRecording } from "./useRecording";
  *  panel open at a time (anchored popovers). Mobile: a fixed bottom dock —
  *  one scrollable button row (safe-area aware) with the open panel rendered
  *  as a sheet above the dock, so the status bar never gets covered. */
+/** True while ANY package Modal (portaled to body) is open — its clicks must
+ *  not dismiss the toolbar panel (the paste preview lives inside it). */
+function anyModalOpen(): boolean {
+  return document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+}
+
 export function Toolbar() {
   const { t } = useI18n();
   const activePanel = useAtomValue(activePanelAtom);
@@ -43,6 +50,7 @@ export function Toolbar() {
   const mouseButtonRef = useRef<HTMLButtonElement>(null);
 
   const [dragging, setDragging] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const lastPanelRef = useRef<ConsolePanel | null>(activePanel);
   if (activePanel !== null) {
@@ -59,6 +67,9 @@ export function Toolbar() {
     }
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
+      if (anyModalOpen()) {
+        return;
+      }
       if (panelRef.current?.contains(target) || toolbarRef.current?.contains(target)) {
         return;
       }
@@ -79,9 +90,15 @@ export function Toolbar() {
   const isMobile = useIsMobile();
   const togglePanel = useCallback(
     (panel: ConsolePanel) => {
+      // the mobile sheet anchors under the pill; a pill dragged to the
+      // stage bottom would open it past the clipped stage, so the pill
+      // returns to its home row first
+      if (isMobile && activePanel !== panel && pos.y > 48) {
+        setPos({ ...pos, y: 48 });
+      }
       setActivePanel(activePanel === panel ? null : panel);
     },
-    [activePanel, setActivePanel],
+    [activePanel, setActivePanel, isMobile, pos, setPos],
   );
   // Stable onClose: the Popover re-subscribes document listeners whenever the
   // identity changes, and this component's parents re-render at 1 Hz.
@@ -167,6 +184,13 @@ export function Toolbar() {
     ? (navigator as Navigator & { keyboard: KeyboardLock }).keyboard
     : undefined;
 
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
   const toggleFullscreen = async () => {
     try {
       if (document.fullscreenElement) {
@@ -202,7 +226,9 @@ export function Toolbar() {
         {withPopovers ? (
           <Popover
             open={activePanel === key}
-            onClose={closePanel}
+            onClose={() => {
+              if (!anyModalOpen()) closePanel();
+            }}
             anchorRef={ref}
             className={key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80"}
           >
@@ -241,8 +267,16 @@ export function Toolbar() {
 
       <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
 
-      <IconButton label={t("tb.fullscreen")} onClick={toggleFullscreen} className="shrink-0">
-        <Maximize aria-hidden="true" className="size-4" />
+      <IconButton
+        label={t(isFullscreen ? "tb.exitFullscreen" : "tb.fullscreen")}
+        onClick={toggleFullscreen}
+        className="shrink-0"
+      >
+        {isFullscreen ? (
+          <Minimize2 aria-hidden="true" className="size-4" />
+        ) : (
+          <Maximize2 aria-hidden="true" className="size-4" />
+        )}
       </IconButton>
       <IconButton label={t("tb.collapse")} onClick={() => setCollapsed(true)} className="shrink-0">
         <ChevronUp aria-hidden="true" className="size-4" />
@@ -322,7 +356,7 @@ export function Toolbar() {
               aria-hidden="true"
               tabIndex={-1}
               onPointerDown={onHandlePointerDown}
-              className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-full text-ink-3 active:text-ink"
+              className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-full text-ink-3 transition-colors active:text-ink"
             >
               <GripDots />
             </button>
@@ -372,7 +406,7 @@ export function Toolbar() {
           tabIndex={-1}
           onPointerDown={onHandlePointerDown}
           className={cn(
-            "grid size-8 cursor-grab touch-none place-items-center rounded-full text-ink-3 hover:text-ink",
+            "grid size-8 cursor-grab touch-none place-items-center rounded-full text-ink-3 transition-colors hover:text-ink",
             dragging && "cursor-grabbing",
           )}
         >

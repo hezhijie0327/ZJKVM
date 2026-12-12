@@ -86,6 +86,7 @@ export const EN = {
   "tb.mouse": "Mouse",
   "tb.screenshot": "Screenshot",
   "tb.pip": "Picture in picture",
+  "tb.exitFullscreen": "Exit fullscreen",
   "tb.fullscreen": "Fullscreen",
   "tb.collapse": "Collapse toolbar",
   "tb.expand": "Expand toolbar",
@@ -192,6 +193,7 @@ export const EN = {
 
   // 录制
   "rec.start": "Record",
+  "nav.recording": "Recording",
   "rec.stop": "Stop",
   "rec.live": "Recording the screen",
 

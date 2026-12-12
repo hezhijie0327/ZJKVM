@@ -1,5 +1,6 @@
 import { Button, Meter, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
 import {
+  CARD_FLAT,
   cn,
   DIVIDE_LIST,
   EYEBROW,
@@ -7,7 +8,6 @@ import {
   META,
   PANEL_COL,
   PANEL_ROW,
-  READ_PANE,
   STATUS_CHIP,
 } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
@@ -119,7 +119,7 @@ export function KeyboardPanel() {
 
       {/* Paste box */}
       <div className={PANEL_COL}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="kvm-paste-text" className={ROW_LABEL}>
             {t("kb.paste")}
           </label>
@@ -136,10 +136,7 @@ export function KeyboardPanel() {
           onChange={(event) => setText(event.target.value)}
           placeholder={t("paste.placeholder")}
           rows={3}
-          className={cn(
-            INPUT,
-            "kvm-input w-full resize-none rounded-xl py-2 text-ink placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-accent",
-          )}
+          className={cn(INPUT, "kvm-input w-full resize-none py-2 text-ink placeholder:text-ink-3")}
         />
         <div className="flex items-center justify-between gap-3">
           <span className={META}>{lastSkip !== null ? t("paste.nonAscii", { n: lastSkip }) : ""}</span>
@@ -164,7 +161,9 @@ export function KeyboardPanel() {
           <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-ink">{t("paste.previewTitle")}</h2>
         </div>
         <div className="px-5 py-4">
-          <div className={cn(READ_PANE, "max-h-32 overflow-y-auto rounded-xl text-sm text-ink")}>{text || "—"}</div>
+          <div className={cn(CARD_FLAT, "max-h-32 overflow-y-auto rounded-xl px-3 py-2 text-sm text-ink")}>
+            {text || "—"}
+          </div>
           <div className="mt-2 flex items-center justify-between">
             <span className={META}>{t("paste.charCount", { n: text.length })}</span>
             {typing && (

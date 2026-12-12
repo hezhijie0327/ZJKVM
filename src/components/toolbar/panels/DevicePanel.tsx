@@ -120,9 +120,7 @@ export function DevicePanel() {
   return (
     <div className={DIVIDE_LIST}>
       {/* ── HID 串口:键鼠注入链路 ── */}
-      <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
-        SERIAL
-      </p>
+      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>SERIAL</p>
       <StatusRow
         label={t("status.serial")}
         tone={demo ? "demo" : serialState === "connected" ? "ok" : serialState === "connecting" ? "pending" : "idle"}
@@ -148,9 +146,7 @@ export function DevicePanel() {
       </StatusRow>
 
       {/* ── 音频:输出音量 ── */}
-      <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
-        AUDIO
-      </p>
+      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>AUDIO</p>
       <div className={cn(PANEL_COL, "gap-2 py-3")}>
         <div className="flex items-center justify-between">
           <span className={ROW_LABEL}>{t("audio.volume")}</span>
@@ -171,9 +167,7 @@ export function DevicePanel() {
         />
       </div>
       {/* ── 采集卡:设备选择 + 连接状态 + 显示设置 ── */}
-      <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
-        VIDEO
-      </p>
+      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>VIDEO</p>
       <div className={PANEL_ROW}>
         <label className={ROW_LABEL} htmlFor="panel-video-device">
           {t("video.device")}
@@ -244,7 +238,7 @@ export function DevicePanel() {
               setCustomWidth(event.target.value);
               setCustomNote(null);
             }}
-            className={cn(INPUT, "kvm-input h-9 w-24 rounded-xl text-center text-[13px]")}
+            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-[13px]")}
             min={160}
             max={7680}
           />
@@ -261,7 +255,7 @@ export function DevicePanel() {
               setCustomHeight(event.target.value);
               setCustomNote(null);
             }}
-            className={cn(INPUT, "kvm-input h-9 w-24 rounded-xl text-center text-[13px]")}
+            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-[13px]")}
             min={120}
             max={4320}
           />
@@ -305,9 +299,7 @@ export function DevicePanel() {
       {/* 统计芯片跟随视频流常驻(状态胶囊),不再提供开关 */}
 
       {/* ── 浏览器权限:相机 + 麦克风授权 ── */}
-      <p aria-hidden="true" className={cn(EYEBROW, "px-4 pt-3 pb-1")}>
-        PERMISSIONS
-      </p>
+      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>PERMISSIONS</p>
       {cameraGranted !== null && (
         <StatusRow
           label={t("video.camera")}
