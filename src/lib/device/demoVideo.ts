@@ -34,14 +34,16 @@ const BAR_COLORS = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00
 
 // The fake desktop always paints the dark palette — a documented snapshot of
 // the package's dark-theme token values (ZJDesign src/tokens/tokens.css):
-// bg / ink / ink-2 / accent-strong / danger. A canvas painter needs literal
-// strings; re-sync by hand when the family tokens change.
+// bg / ink / ink-2 / accent-strong / danger / line (the ruled-paper grid).
+// A canvas painter needs literal strings; re-sync by hand when the family
+// tokens change.
 const CANVAS = {
   bg: "#1b1a18",
   ink: "#eceae4",
   ink2: "#a8a399",
   accent: "#fec843",
   danger: "#f87171",
+  line: "rgba(56, 52, 47, 0.6)",
 } as const;
 
 /* ── Key name decode: usage → localized keycap name ──────────────────────── */
@@ -150,7 +152,7 @@ export function createDemoStream(): DemoStream {
     ctx.fillRect(0, 0, W, H);
 
     // Ruled paper grid
-    ctx.strokeStyle = "rgba(56, 52, 47, 0.6)";
+    ctx.strokeStyle = CANVAS.line;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 0; x <= W; x += 64) {
