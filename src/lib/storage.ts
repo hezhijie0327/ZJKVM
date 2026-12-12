@@ -13,6 +13,7 @@ const KEYS = {
   videoScale: `${PREFIX}video-scale`,
   videoRotation: `${PREFIX}video-rotation`,
   mouseStyle: `${PREFIX}mouse-style`,
+  targetMac: `${PREFIX}target-mac`,
   mouseMode: `${PREFIX}mouse-mode`,
   wheelDirection: `${PREFIX}wheel-direction`,
   wheelInterval: `${PREFIX}wheel-interval`,
@@ -87,6 +88,8 @@ export const setVideoRotation = (v: Rotation) => set(KEYS.videoRotation, String(
 
 /* Mouse */
 export const getMouseStyle = () => get(KEYS.mouseStyle);
+export const getTargetMac = () => get(KEYS.targetMac) === "1";
+export const setTargetMac = (v: boolean) => set(KEYS.targetMac, v ? "1" : "0");
 export const setMouseStyle = (v: string) => set(KEYS.mouseStyle, v);
 
 export const getMouseMode = () => get(KEYS.mouseMode);

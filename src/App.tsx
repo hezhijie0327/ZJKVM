@@ -18,7 +18,7 @@ import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
-import { aboutOpenAtom, virtualKeyboardOpenAtom, virtualTouchpadOpenAtom } from "@/state/atoms";
+import { aboutOpenAtom, targetMacAtom, virtualKeyboardOpenAtom, virtualTouchpadOpenAtom } from "@/state/atoms";
 import { checkCamera, checkMic, sendMouseReport, watchVideoHotplug } from "@/state/connection";
 import { usePersistedSettings } from "@/state/persist";
 
@@ -64,6 +64,7 @@ export function App() {
 
   /* Floating-window positions: storage-backed, handed to the package
      components as controlled props (persistence stays app-side). */
+  const targetMac = useAtomValue(targetMacAtom);
   const [keyboardPos, setKeyboardPos] = useState<DragPos | null>(() => storage.getKeyboardPos());
   const [touchpadPos, setTouchpadPos] = useState<DragPos | null>(() => storage.getTouchpadPos());
 
@@ -120,6 +121,7 @@ export function App() {
               setKeyboardPos(pos);
               persistSoon("vk", () => storage.setKeyboardPos(pos));
             }}
+            isMac={targetMac}
             labels={{ title: t("vk.title"), close: t("common.close") }}
             onClose={() => setVirtualKeyboardOpen(false)}
           />

@@ -76,3 +76,4 @@ export const videoRefAtom = atom<HTMLVideoElement | null>(null);
 export const toolbarCollapsedAtom = atom(storage.getToolbarCollapsed());
 export const toolbarPosAtom = atom(storage.getToolbarPos() ?? { x: 0, y: 0 });
 export const aboutOpenAtom = atom(false);
+export const targetMacAtom = atom(storage.getTargetMac());

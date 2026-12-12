@@ -24,7 +24,7 @@ cross-fade (0.3s) + 350ms stand-down, the `<head>` anti-flicker script
 (`THEME_BOOTSTRAP`, injected by `vite.config.ts`), theme-color dual-meta
 convergence; the app drives it with the package hooks
 (`applyThemeStyle` / `readThemeStyle` / `watchSystemTheme`). **Difference**: KVM
-adds a manual three-state cycle (auto→light→dark), because users watching a
+adds a manual four-step cycle (auto→light→dark→black, the family default), because users watching a
 monitor feed need to force light mode.
 
 ## 2. Layout: from "page" to "stage"
@@ -35,7 +35,7 @@ footer** here, composed directly with `@hezhijie0327/zjdesign/layout`'s `AppShel
 ```
 Navigation   h-14 sticky frosted glass, serif wordmark ZJKVM + gold period (family signature, verbatim)
   └─ Status info menu  Activity icon button → popover: stats (resolution/frame rate) · demo (stoppable)
-                  · HID · LED · firmware chips; the REC timer bar lives on the navigation's right as a danger chip
+                  · HID · LED · firmware chips; the REC chip lives on the navigation's right (duration folds below sm)
 Stage        AppShell <main id="stage"> (flex-1, horizontal ruled-line paper texture ground)
   └─ Monitor     the stream rides in a MediaEmbed-style hairline card (a local <video>, not the iframe embed
                 rounded card: inset-2/3 rounded-xl border-line bg-surface-2 shadow-card),
@@ -53,7 +53,7 @@ Footer       the single family Footer from @hezhijie0327/zjdesign/layout via App
 **Feedback and actions separated (registered)**: device **readback** feedback is
 gathered into the navigation's status info menu; connection actions are gathered
 into the toolbar's **device panel** (capture-card connection and display settings
-/ HID serial / microphone permission and volume); the device panel auto-expands
+/ HID serial / microphone permission and volume); the device panel opens on demand
 on cold start / no signal (the connection gate has been retired). The earlier
 "bottom chip pill" and "in-video REC badge" have moved to the navigation and the
 navigation REC bar respectively (851cd67 / 9581589), and the `pictureRectAtom`
@@ -169,7 +169,7 @@ reduced-motion. Theme switching reuses the stand-down window.
 
 | Breakpoint | Layout |
 | --- | --- |
-| `md` (768) | Toolbar: top pill ⇄ bottom fixed bar (panels spring up from below); navigation title subtitle shows/hides |
+| coarse pointer | Toolbar: floating pill + panel sheet (both widths keep the pill) |
 | `650px` | Touch-gesture enable/disable threshold (inherited from the original) |
 | Virtual-keyboard control cluster | Hidden below `md` (mobile keeps only the main key area + arrow keys) |
 

@@ -113,6 +113,8 @@ export const ZH: Record<TKey, string> = {
   "audio.noAudio": "当前视频流没有音轨。",
 
   // 键盘
+  "kb.targetMac": "目标机为 macOS",
+  "kb.targetMacHint": "键位图例跟随目标机器，而不是本机操作系统的识别结果。",
   "kb.enable": "转发物理键盘",
   "kb.virtual": "虚拟键盘",
   "kb.paste": "剪贴板粘贴",

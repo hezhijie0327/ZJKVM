@@ -15,11 +15,13 @@ import { useRef, useState } from "react";
 import { getActiveLink } from "@/lib/device/device";
 import { typeText } from "@/lib/hid";
 import { useI18n } from "@/lib/i18n";
+import * as storage from "@/lib/storage";
 import {
   activePanelAtom,
   demoModeAtom,
   keyboardEnabledAtom,
   serialStateAtom,
+  targetMacAtom,
   virtualKeyboardOpenAtom,
 } from "@/state/atoms";
 
@@ -33,6 +35,7 @@ export function KeyboardPanel() {
   const { t } = useI18n();
   const [enabled, setEnabled] = useAtom(keyboardEnabledAtom);
   const [virtualOpen, setVirtualOpen] = useAtom(virtualKeyboardOpenAtom);
+  const [targetMac, setTargetMac] = useAtom(targetMacAtom);
   const setActivePanel = useSetAtom(activePanelAtom);
   const serialState = useAtomValue(serialStateAtom);
   const demo = useAtomValue(demoModeAtom);
@@ -111,6 +114,21 @@ export function KeyboardPanel() {
       </div>
 
       {/* The serial link itself is managed in the unified DevicePanel. */}
+
+      <div className={cn(PANEL_ROW, "flex-wrap")}>
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{t("kb.targetMac")}</p>
+          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.targetMacHint")}</p>
+        </div>
+        <Switch
+          checked={targetMac}
+          onChange={(next) => {
+            setTargetMac(next);
+            storage.setTargetMac(next);
+          }}
+          label={t("kb.targetMac")}
+        />
+      </div>
 
       <div className={cn(PANEL_ROW, "flex-wrap")}>
         <div className="min-w-0">

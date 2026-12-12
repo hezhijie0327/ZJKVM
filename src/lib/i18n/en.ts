@@ -115,6 +115,8 @@ export const EN = {
   "audio.noAudio": "The current stream carries no audio track.",
 
   // 键盘
+  "kb.targetMac": "Target is macOS",
+  "kb.targetMacHint": "Key legends follow the target machine, not this browser's OS.",
   "kb.enable": "Forward physical keyboard",
   "kb.virtual": "Virtual keyboard",
   "kb.paste": "Clipboard paste",

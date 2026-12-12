@@ -79,13 +79,13 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 |---|---|---|
 | Cold start | Load `/` (no hardware) | No-signal state: serif heading + wiring diagram (WiringDiagram) + connect button; no console errors |
 | Demo mode | About page "试用演示模式" (Try demo mode) | Test pattern on screen, a single demo toast, status chips lit; `window.__zjkvmDemo` ready |
-| Device panel | Toolbar device button | Three sections VIDEO · SERIAL · AUDIO; permission chips read-only; auto-expanded on cold start; button states honest when no hardware |
+| Device panel | Toolbar device button | Four sections SERIAL · AUDIO · VIDEO · PERMISSIONS; permission chips read-only; opens on demand; button states honest when no hardware |
 | Virtual keyboard | Toolbar keyboard button | Float/drawer rises; after clicking a key, `__zjkvmDemo.state` echoes the corresponding HID report; modifier keys sticky; both Esc and the close button dismiss it |
 | Physical keyboard forwarding | Type keys with the page focused | Keystrokes land in `__zjkvmDemo.state`; auto-paused while an input is focused; not forwarded during IME composition |
 | Mouse absolute mode | Move/click on the video | Coordinates mapped through videoRect (letterbox + rotation + scale inverse solve); demo echoes absolute-coordinate reports |
 | Mouse relative mode / trackpad | Switch to relative, then drag | ±127 delta reports; touch: one finger = cursor, two fingers = wheel |
 | Scroll wheel | Scroll over the video | Direction invertible, interval adjustable (mouse panel); demo echoes wheel reports |
-| Shortcuts / macros | Keyboard panel chips | Combos sent instantly; sequence macros key-by-key at the interval; BIOS-class keys reachable |
+| Shortcuts | Keyboard panel chips | Combos sent instantly; BIOS-class keys reachable |
 | Clipboard paste | Paste preview | Key-by-key typing at adjustable speed, preview panel, cancel button usable even before typing starts, cancellable mid-way |
 | Screenshot / recording | Toolbar | PNG download + copy; WebM recording with REC timer; a disk-write failure stops the session immediately; a lost save stream also stops it |
 | Picture-in-picture | PiP button | Monitor mini-window floats out (when supported); the button does not appear when unsupported |
