@@ -10,7 +10,7 @@ export function WiringDiagram() {
   return (
     // below ~38rem the 620-unit schematic would squeeze its 9-12px labels
     // under the legibility floor — scroll the diagram instead
-    <div className="mt-1 max-w-2xl overflow-x-auto">
+    <div className="mt-1 max-w-2xl overflow-x-auto [mask-image:linear-gradient(90deg,black_88%,transparent)]">
       <svg
         viewBox="0 0 620 204"
         role="img"
