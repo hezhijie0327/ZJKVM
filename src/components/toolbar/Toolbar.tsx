@@ -401,7 +401,12 @@ export function Toolbar() {
     >
       <div
         ref={toolbarRef}
-        className={cn(TOOLBAR, "pointer-events-auto select-none", dragging && "cursor-grabbing")}
+        className={cn(
+          TOOLBAR,
+          SCROLLBAR_NONE,
+          "pointer-events-auto max-w-[calc(100vw-1rem)] select-none overflow-x-auto",
+          dragging && "cursor-grabbing",
+        )}
         style={{ transform: `translateX(${pos.x}px)` }}
         role="toolbar"
         aria-label="KVM"
