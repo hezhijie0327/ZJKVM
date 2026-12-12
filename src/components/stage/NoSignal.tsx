@@ -18,7 +18,7 @@ export function StageNotice({ title, onConnect, inert = false }: StageNoticeProp
   return (
     <div
       className={cn(
-        "absolute inset-0 z-20 flex items-center justify-center overflow-x-clip",
+        "absolute inset-0 z-20 flex items-center justify-center overflow-x-clip overflow-y-auto py-6",
         inert && "pointer-events-none",
       )}
     >
@@ -28,7 +28,7 @@ export function StageNotice({ title, onConnect, inert = false }: StageNoticeProp
         <span aria-hidden="true" className={cn(GHOST_TEXT, "-mb-4 -mt-10 text-[6rem] text-ink-3/25 sm:text-[7rem]")}>
           KVM
         </span>
-        <h2 className="relative font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h2>
+        <h1 className="relative font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h1>
         <WiringDiagram />
         {onConnect ? (
           <button
