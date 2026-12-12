@@ -67,6 +67,7 @@ export function MousePanel() {
             { value: "cursor-cell", label: t("mouse.styleCross") },
             { value: "cursor-none", label: t("mouse.styleHidden") },
           ]}
+          className="w-full [&>button]:flex-1 [&>button]:min-w-0"
         />
       </div>
 

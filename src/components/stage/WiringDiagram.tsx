@@ -8,14 +8,14 @@ import { useI18n } from "@/lib/i18n";
 export function WiringDiagram() {
   const { t } = useI18n();
   return (
-    // below ~38rem the 620-unit schematic would squeeze its 9-12px labels
-    // under the legibility floor — scroll the diagram instead
-    <div className="mt-1 max-w-2xl overflow-x-auto [mask-image:linear-gradient(90deg,black_88%,transparent)]">
+    // the schematic scales with the notice column: on phones the labels get
+    // small, but the whole map stays visible — no horizontal panning
+    <div className="mt-1 w-full min-w-0 max-w-2xl">
       <svg
         viewBox="0 0 620 204"
         role="img"
         aria-label={t("stage.wiring.title")}
-        className="w-full min-w-[40rem]"
+        className="w-full"
         style={{ fontFamily: "var(--font-mono)" }}
       >
         <defs>

@@ -230,7 +230,7 @@ export function Toolbar() {
               if (!anyModalOpen()) closePanel();
             }}
             anchorRef={ref}
-            className={key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80"}
+            className={key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80 max-w-[calc(100vw-1.5rem)]"}
           >
             {PANELS[key]}
           </Popover>

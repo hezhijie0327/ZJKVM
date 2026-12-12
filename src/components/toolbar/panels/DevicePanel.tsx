@@ -277,7 +277,7 @@ export function DevicePanel() {
             { value: 180, label: "180°" },
             { value: 270, label: "270°" },
           ]}
-          className="w-full [&>button]:flex-1"
+          className="w-full [&>button]:flex-1 [&>button]:min-w-0"
         />
       </div>
       <div className={PANEL_COL}>
@@ -293,7 +293,7 @@ export function DevicePanel() {
             { value: "1.5", label: "150%" },
             { value: "2", label: "200%" },
           ]}
-          className="w-full [&>button]:flex-1"
+          className="w-full [&>button]:flex-1 [&>button]:min-w-0 [&>button]:px-2"
         />
       </div>
       {/* 统计芯片跟随视频流常驻(状态胶囊),不再提供开关 */}
