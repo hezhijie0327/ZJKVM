@@ -31,11 +31,7 @@ export function StageNotice({ title, onConnect, inert = false }: StageNoticeProp
         <h1 className="relative font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h1>
         <WiringDiagram />
         {onConnect ? (
-          <button
-            type="button"
-            onClick={onConnect}
-            className={cn(BTN_PRIMARY, "mt-2 shadow-card hover:shadow-pop")}
-          >
+          <button type="button" onClick={onConnect} className={cn(BTN_PRIMARY, "mt-2 shadow-card hover:shadow-pop")}>
             {t("connect.title")}
           </button>
         ) : null}
