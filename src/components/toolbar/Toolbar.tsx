@@ -385,7 +385,7 @@ export function Toolbar() {
               "absolute inset-x-2 z-40 max-h-[60dvh] overflow-y-auto overscroll-contain shadow-pop",
               panelClosing ? "animate-fade-out" : "animate-fade-up",
             )}
-            style={{ top: `calc(0.5rem + ${pos.y}px + 2.875rem)` }}
+            style={{ top: `calc(0.5rem + ${pos.y}px + 3.375rem)` }}
           >
             {PANELS[panelKey]}
           </div>
