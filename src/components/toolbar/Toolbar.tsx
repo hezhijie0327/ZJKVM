@@ -76,6 +76,13 @@ export function Toolbar() {
       if (panelRef.current?.contains(target) || toolbarRef.current?.contains(target)) {
         return;
       }
+      // the desktop Popover portals its panel to body — outside both refs
+      // above; the marker class is the only way to recognize panel clicks
+      // (a missed click reads as "outside" and the closing panel goes inert
+      // under the pointer, so the control never receives it)
+      if (target instanceof Element && target.closest(".kvm-toolbar-panel")) {
+        return;
+      }
       setActivePanel(null);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -233,7 +240,11 @@ export function Toolbar() {
               if (!anyModalOpen()) closePanel();
             }}
             anchorRef={ref}
-            className={key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80 max-w-[calc(100vw-1.5rem)]"}
+            className={cn(
+              // dismiss guard's marker — see the onDown effect above
+              "kvm-toolbar-panel",
+              key === "keyboard" ? "w-96 max-w-[calc(100vw-1.5rem)]" : "w-80 max-w-[calc(100vw-1.5rem)]",
+            )}
           >
             {PANELS[key]}
           </Popover>
