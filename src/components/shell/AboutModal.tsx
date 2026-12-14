@@ -1,6 +1,6 @@
 import { IconButton, Modal } from "@hezhijie0327/zjdesign";
 import { Tape } from "@hezhijie0327/zjdesign/paper";
-import { cn, EYEBROW, META, MONO_CHIP, PAPER_STRIP, STRIP_PRIMARY } from "@hezhijie0327/zjdesign/styles";
+import { BTN_PRIMARY, cn, EYEBROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue } from "jotai";
 import { MonitorPlay, X } from "lucide-react";
 import { supportsSerial } from "@/lib/browser";
@@ -64,12 +64,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
           <button
             type="button"
             onClick={toggleDemo}
-            className={cn(
-              PAPER_STRIP,
-              STRIP_PRIMARY,
-              "flex w-full items-center justify-center gap-2",
-              demo && "opacity-70",
-            )}
+            className={cn(BTN_PRIMARY, "flex w-full items-center justify-center gap-2", demo && "opacity-70")}
           >
             <MonitorPlay aria-hidden="true" className="size-4" />
             {demo ? t("about.demoStop") : t("about.demoButton")}
