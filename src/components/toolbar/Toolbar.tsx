@@ -30,8 +30,11 @@ import { useRecording } from "./useRecording";
  *  as a sheet above the dock, so the status bar never gets covered. */
 /** True while ANY package Modal (portaled to body) is open — its clicks must
  *  not dismiss the toolbar panel (the paste preview lives inside it). */
-function anyModalOpen(): boolean {
-  return document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+function anyModalOpen(exclude?: Element | null): boolean {
+  // the panel sheet is a dialog too — callers pass it so the sheet's own
+  // dismiss guards don't see the sheet as "another modal" (which would
+  // dead-lock outside-tap and Escape dismissal entirely)
+  return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some((el) => el !== exclude);
 }
 
 export function Toolbar() {
@@ -67,7 +70,7 @@ export function Toolbar() {
     }
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (anyModalOpen()) {
+      if (anyModalOpen(panelRef.current)) {
         return;
       }
       if (panelRef.current?.contains(target) || toolbarRef.current?.contains(target)) {
@@ -76,7 +79,7 @@ export function Toolbar() {
       setActivePanel(null);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !anyModalOpen()) {
+      if (event.key === "Escape" && !anyModalOpen(panelRef.current)) {
         setActivePanel(null);
       }
     };
@@ -321,7 +324,9 @@ export function Toolbar() {
     return (
       // absolute like the expanded pill (not fixed): a viewport-fixed top-2
       // would sit under the sticky navigation (z-50) and become unreachable.
-      <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-center px-2">
+      // justify-end: Chrome paints its native picture-in-picture placeholder
+      // at the video's top CENTER — a centered chevron lands right on it.
+      <div className="pointer-events-none absolute inset-x-0 top-2 z-40 flex justify-end px-2">
         <div className="pointer-events-auto">
           <IconButton label={t("tb.expand")} active onClick={() => setCollapsed(false)} className="shadow-pop">
             <ChevronDown aria-hidden="true" className="size-4" />

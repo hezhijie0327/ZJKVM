@@ -105,7 +105,10 @@ export function App() {
       <PhysicalKeyboard />
       <MouseInput />
       {virtualKeyboardOpen && (
-        <div className="animate-fade-in">
+        // relative z-30: the fade wrapper is a stacking context (opacity
+        // animation), which demotes the fixed float inside — state the layer
+        // here so the stage's z-20 overlays can't pierce the sheet
+        <div className="animate-fade-in relative z-30">
           <VirtualKeyboard
             onReport={(report) => {
               try {
@@ -128,7 +131,7 @@ export function App() {
         </div>
       )}
       {virtualTouchpadOpen && (
-        <div className="animate-fade-in">
+        <div className="animate-fade-in relative z-30">
           <FloatingTouchpad
             onMouse={handleTouchpadEvent}
             position={touchpadPos}
