@@ -19,23 +19,23 @@
   "dependencies": {
     "@hezhijie0327/zjdesign": "latest",
     "jotai": "^3.1.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/w3c-web-serial": "^1.0.9",
     "@vitejs/plugin-react": "^6.3.1",
     "chrome-launcher": "^1.2.3",
-    "lighthouse": "^13.8.0",
+    "lighthouse": "^13.9.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.2",
-    "wrangler": "^4.173.1"
+    "typescript": "~7.1.2",
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
   },
   "packageManager": "pnpm@12.6.0"
 }
