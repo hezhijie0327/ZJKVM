@@ -37,5 +37,5 @@
     "vite": "^8.4.4",
     "wrangler": "^4.176.0"
   },
-  "packageManager": "pnpm@12.6.0"
+  "packageManager": "pnpm@12.29.0"
 }
