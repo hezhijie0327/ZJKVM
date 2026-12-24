@@ -1,4 +1,4 @@
-import { THEME_BOOTSTRAP } from "@hezhijie0327/zjdesign/hooks";
+import { THEME_BOOTSTRAP, THEME_COLOR_DARK, THEME_COLOR_LIGHT } from "@hezhijie0327/zjdesign/hooks";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
@@ -10,7 +10,16 @@ export default defineConfig({
     {
       name: "zjdesign-theme-bootstrap",
       transformIndexHtml(html) {
-        return html.replace("<!-- zjdesign:theme-bootstrap -->", `<script>${THEME_BOOTSTRAP}</script>`);
+        return html
+          .replace("<!-- zjdesign:theme-bootstrap -->", `<script>${THEME_BOOTSTRAP}</script>`)
+          .replace(
+            /(<meta name="theme-color" media="\(prefers-color-scheme: light\)" content=")[^"]*(")/,
+            (_match, open: string, close: string) => `${open}${THEME_COLOR_LIGHT}${close}`,
+          )
+          .replace(
+            /(<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content=")[^"]*(")/,
+            (_match, open: string, close: string) => `${open}${THEME_COLOR_DARK}${close}`,
+          );
       },
     },
     react(),

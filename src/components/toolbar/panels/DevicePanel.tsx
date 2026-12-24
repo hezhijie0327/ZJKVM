@@ -238,7 +238,7 @@ export function DevicePanel() {
               setCustomWidth(event.target.value);
               setCustomNote(null);
             }}
-            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-[13px]")}
+            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-control")}
             min={160}
             max={7680}
           />
@@ -255,7 +255,7 @@ export function DevicePanel() {
               setCustomHeight(event.target.value);
               setCustomNote(null);
             }}
-            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-[13px]")}
+            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-control")}
             min={120}
             max={4320}
           />

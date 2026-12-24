@@ -4,6 +4,7 @@ import {
   type DragPos,
   localStorageThemeStorage,
   nextThemeStyle,
+  useExitPresence,
   watchSystemTheme,
 } from "@hezhijie0327/zjdesign/hooks";
 import { VirtualKeyboard } from "@hezhijie0327/zjdesign/keyboard";
@@ -18,7 +19,14 @@ import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
-import { aboutOpenAtom, targetMacAtom, virtualKeyboardOpenAtom, virtualTouchpadOpenAtom } from "@/state/atoms";
+import {
+  aboutOpenAtom,
+  targetMacAtom,
+  virtualKeyboardOpenAtom,
+  virtualTouchpadOpenAtom,
+  wheelDirectionAtom,
+  wheelIntervalAtom,
+} from "@/state/atoms";
 import { checkCamera, checkMic, sendMouseReport, watchVideoHotplug } from "@/state/connection";
 import { usePersistedSettings } from "@/state/persist";
 
@@ -61,6 +69,10 @@ export function App() {
   const setVirtualKeyboardOpen = useSetAtom(virtualKeyboardOpenAtom);
   const virtualTouchpadOpen = useAtomValue(virtualTouchpadOpenAtom);
   const setVirtualTouchpadOpen = useSetAtom(virtualTouchpadOpenAtom);
+  const wheelDirection = useAtomValue(wheelDirectionAtom);
+  const wheelInterval = useAtomValue(wheelIntervalAtom);
+  const keyboardPresence = useExitPresence(virtualKeyboardOpen);
+  const touchpadPresence = useExitPresence(virtualTouchpadOpen);
 
   /* Floating-window positions: storage-backed, handed to the package
      components as controlled props (persistence stays app-side). */
@@ -104,11 +116,10 @@ export function App() {
 
       <PhysicalKeyboard />
       <MouseInput />
-      {virtualKeyboardOpen && (
-        // relative z-30: the fade wrapper is a stacking context (opacity
-        // animation), which demotes the fixed float inside — state the layer
-        // here so the stage's z-20 overlays can't pierce the sheet
-        <div className="animate-fade-in relative z-30">
+      {keyboardPresence.render && (
+        // relative z-30: keep the fixed float above the stage's z-20 overlays
+        // (the package keyboard runs its own glass-in / glass-out motion)
+        <div className="relative z-30">
           <VirtualKeyboard
             onReport={(report) => {
               try {
@@ -126,12 +137,13 @@ export function App() {
             }}
             isMac={targetMac}
             labels={{ title: t("vk.title"), close: t("common.close") }}
+            closing={keyboardPresence.closing}
             onClose={() => setVirtualKeyboardOpen(false)}
           />
         </div>
       )}
-      {virtualTouchpadOpen && (
-        <div className="animate-fade-in relative z-30">
+      {touchpadPresence.render && (
+        <div className="relative z-30">
           <FloatingTouchpad
             onMouse={handleTouchpadEvent}
             position={touchpadPos}
@@ -139,7 +151,13 @@ export function App() {
               setTouchpadPos(pos);
               persistSoon("tp", () => storage.setTouchpadPos(pos));
             }}
+            wheelDirection={wheelDirection}
+            // wheelIntervalAtom's 0 sentinel is slider speed 100 (300 - speed * 3);
+            // map it to the touchpad's 50 ms default throttle rather than 0 ms
+            // (unthrottled) so fresh-install wheel pacing stays unchanged.
+            wheelInterval={wheelInterval > 0 ? wheelInterval : 50}
             labels={{ title: t("tp.title"), close: t("common.close") }}
+            closing={touchpadPresence.closing}
             onClose={() => setVirtualTouchpadOpen(false)}
           />
         </div>

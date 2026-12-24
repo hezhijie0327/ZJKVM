@@ -1,8 +1,7 @@
-import { IconButton, Modal } from "@hezhijie0327/zjdesign";
-import { Tape } from "@hezhijie0327/zjdesign/paper";
+import { Modal } from "@hezhijie0327/zjdesign";
 import { BTN_PRIMARY, cn, EYEBROW, META, MONO_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue } from "jotai";
-import { MonitorPlay, X } from "lucide-react";
+import { MonitorPlay } from "lucide-react";
 import { supportsSerial } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { demoModeAtom, firmwareAtom, serialStateAtom } from "@/state/atoms";
@@ -28,12 +27,8 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
   };
 
   return (
-    <Modal open={open} onClose={onClose} label={t("about.title")}>
-      <div className="relative border-b border-line/70 px-6 pt-6 pb-5">
-        <Tape className="-top-2 left-8 w-20 -rotate-6 bg-accent-soft/80" />
-        <IconButton className="absolute top-3 right-3 size-8" label={t("common.close")} onClick={onClose}>
-          <X aria-hidden="true" className="size-4" />
-        </IconButton>
+    <Modal open={open} onClose={onClose} label={t("about.title")} closeLabel={t("common.close")} showClose>
+      <div className="relative border-b border-line/70 px-6 pt-5 pe-12 pb-5">
         <p className={EYEBROW}>ZJKVM 1.0</p>
         <h2 className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-ink">{t("about.title")}</h2>
       </div>

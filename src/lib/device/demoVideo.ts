@@ -38,12 +38,12 @@ const BAR_COLORS = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00
 // A canvas painter needs literal strings; re-sync by hand when the family
 // tokens change.
 const CANVAS = {
-  bg: "#1b1a18",
-  ink: "#eceae4",
-  ink2: "#a8a399",
-  accent: "#fec843",
-  danger: "#f87171",
-  line: "rgba(56, 52, 47, 0.6)",
+  bg: "#161512",
+  ink: "#eee9de",
+  ink2: "#b4aea1",
+  accent: "#e6b94a",
+  danger: "#ee8575",
+  line: "rgba(60, 55, 46, 0.6)",
 } as const;
 
 /* ── Key name decode: usage → localized keycap name ──────────────────────── */

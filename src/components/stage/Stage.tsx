@@ -152,7 +152,7 @@ export function Stage() {
           reads inside the frame instead of as bare ruled paper. */}
       <div
         className={cn(
-          "absolute inset-2 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-card md:inset-3",
+          "absolute inset-2 overflow-hidden rounded-xl border border-line bg-paper shadow-card md:inset-3",
           !stream && "invisible",
         )}
       >
@@ -164,7 +164,7 @@ export function Stage() {
           playsInline
           disablePictureInPicture={false}
           aria-label={t("stage.title")}
-          className={cn("absolute inset-0 size-full touch-none object-contain select-none", mouseStyle)}
+          className={cn("absolute inset-0 size-full touch-none bg-black object-contain select-none", mouseStyle)}
           style={{ transform: [transform, zoom].filter(Boolean).join(" ") || undefined }}
         />
       </div>

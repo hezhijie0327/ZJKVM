@@ -1,6 +1,6 @@
 import { GripDots, IconButton, Popover, toast as pushToast } from "@hezhijie0327/zjdesign";
 import { useDragPosition, useExitPresence, useIsMobile } from "@hezhijie0327/zjdesign/hooks";
-import { CANVAS_PANEL, cn, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
+import { cn, GLASS_STRONG, SCROLLBAR_NONE, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   Camera,
@@ -263,7 +263,7 @@ export function Toolbar() {
         className={cn("shrink-0", recording && "text-danger hover:text-danger")}
       >
         {recording ? (
-          // live: the stop glyph blinks with the same 1.2 s rhythm as the
+          // live: the stop glyph blinks with the same 2.4 s rhythm as the
           // picture-badge REC dot
           <Square aria-hidden="true" className="kvm-rec-dot size-4 fill-current" />
         ) : (
@@ -366,7 +366,7 @@ export function Toolbar() {
             className={cn(
               TOOLBAR,
               SCROLLBAR_NONE,
-              "pointer-events-auto max-w-full select-none overflow-x-auto bg-bg/85",
+              "pointer-events-auto max-w-full select-none overflow-x-auto",
               dragging && "cursor-grabbing",
             )}
             style={{ transform: `translateX(${pos.x}px)` }}
@@ -397,9 +397,10 @@ export function Toolbar() {
             role="dialog"
             inert={panelClosing || undefined}
             className={cn(
-              CANVAS_PANEL,
-              "absolute inset-x-2 z-40 max-h-[60dvh] overflow-y-auto overscroll-contain shadow-pop",
-              panelClosing ? "animate-fade-out" : "animate-fade-up",
+              "rounded-panel",
+              GLASS_STRONG,
+              "absolute inset-x-2 z-40 max-h-[60dvh] overflow-y-auto overscroll-contain",
+              panelClosing ? "animate-glass-out" : "animate-glass-in",
             )}
             style={{ top: `calc(0.5rem + ${pos.y}px + 3.375rem)` }}
           >

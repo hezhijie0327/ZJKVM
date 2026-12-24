@@ -13,11 +13,10 @@
     var(--surface-2);
 }
 
-/* ── Recording pulse: the family pulse-soft keyframes (tokens.css) at the
-   recording dot's faster cadence ── */
+/* ── Recording pulse: the family zj-pulse keyframes (tokens.css) ── */
 
 .kvm-rec-dot {
-  animation: pulse-soft 1.2s ease-in-out infinite;
+  animation: zj-pulse 2.4s ease-in-out infinite;
 }
 
 /* ── Input quirk the utilities cannot reach: native number spinners off —
