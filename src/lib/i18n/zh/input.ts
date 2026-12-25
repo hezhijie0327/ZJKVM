@@ -1,0 +1,50 @@
+import type { TKey } from "@/lib/i18n/en";
+
+// Domain wordbook module: input. Composed in zh.ts; mirrors en/input.ts.
+export const zhInput = {
+  // 键盘
+  "kb.targetMac": "目标机为 macOS",
+  "kb.targetMacHint": "键位图例跟随目标机器，而不是本机操作系统的识别结果。",
+  "kb.enable": "转发物理键盘",
+  "kb.virtual": "虚拟键盘",
+  "kb.paste": "剪贴板粘贴",
+  "kb.captureHint": "输入框获得焦点,键盘转发已暂停。",
+  // 剪贴板粘贴
+  "paste.placeholder": "输入或粘贴文本(仅支持 ASCII)…",
+  "paste.send": "预览并输入",
+  "paste.previewTitle": "粘贴预览",
+  "paste.charCount": "{n} 个字符",
+  "paste.progress": "已输入 {typed}/{n}",
+  "paste.cancel": "取消",
+  "paste.confirm": "开始输入",
+  "paste.sending": "发送中…",
+  "paste.speed": "输入速度",
+  "paste.slow": "慢",
+  "paste.normal": "标准",
+  "paste.fast": "快",
+  "paste.nonAscii": "已跳过 {n} 个非 ASCII 字符(HID 无法映射)。",
+  "paste.sent": "已输入 {n} 个字符",
+  // 虚拟键盘与触控板
+  "vk.title": "虚拟键盘",
+  "tp.title": "虚拟触控板",
+  "kb.physicalHint": "宿主机敲键同步注入被控机；输入框聚焦时自动暂停。",
+  "kb.virtualHint": "屏幕上的点按键盘，与物理键盘转发互不干扰，可同时开启。",
+  // 鼠标面板
+  "mouse.mode": "模式",
+  "mouse.absolute": "绝对",
+  "mouse.relative": "相对",
+  "mouse.style": "光标",
+  "mouse.styleDefault": "默认",
+  "mouse.styleGrab": "抓取",
+  "mouse.styleCross": "十字",
+  "mouse.styleHidden": "隐藏",
+  "mouse.wheelDir": "滚轮方向",
+  "mouse.forward": "正向",
+  "mouse.reverse": "反向",
+  "mouse.wheelSpeed": "滚轮速度",
+  "mouse.virtual": "虚拟触控板",
+  "mouse.virtualHint": "笔记本式手势触控面:拖动移指针、点按左键、双指滚动、长按右键。",
+  "mouse.jiggler": "鼠标晃动器",
+  "mouse.jigglerHint": "空闲 15 秒后自动轻微移动光标,防止目标机休眠。",
+  "mouse.relativeHint": "点击画面锁定指针,按 Esc 退出。",
+} satisfies Partial<Record<TKey, string>>;

@@ -1,0 +1,40 @@
+// Domain wordbook module: stage. Composed in en.ts — add keys here and in the matching zh module.
+export const enStage = {
+  // 舞台
+  "stage.title": "Remote video",
+  "stage.noSignal": "Waiting for video",
+  "stage.waiting": "Waiting for the video signal…",
+  "stage.noHdmi": "No HDMI signal",
+  "stage.wiring.title": "Wiring guide",
+  "stage.wiring.target": "Target",
+  "stage.wiring.host": "Host · browser",
+  "stage.wiring.monitor": "Monitor (optional)",
+  "stage.wiring.hid": "USB HID",
+  "stage.wiring.usb": "USB video/HID",
+  "stage.wiring.usbSwitch": "Switch to T",
+  "stage.wiring.loop": "HDMI loop out",
+  // 视频面板
+  "video.resolution": "Resolution",
+  "video.rotation": "Rotation",
+  "video.scale": "Zoom",
+  "video.device": "Capture device",
+  "video.camera": "Camera",
+  "video.cameraGranted": "Granted",
+  "video.cameraRequest": "Grant camera",
+  "video.customAdd": "Add custom resolution",
+  "video.width": "Width",
+  "video.height": "Height",
+  "video.customExists": "Already exists",
+  // 音频面板
+  "audio.volume": "Volume",
+  "audio.sound": "Sound",
+  "audio.mic": "Microphone",
+  "audio.micRequest": "Grant microphone",
+  "audio.micGranted": "Granted",
+  "audio.micFail": "Microphone permission denied — check the browser site settings.",
+  "audio.noAudio": "The current stream carries no audio track.",
+  // 录制
+  "rec.start": "Record",
+  "rec.stop": "Stop",
+  "rec.live": "Recording the screen",
+} as const;
