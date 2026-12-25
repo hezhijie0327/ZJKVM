@@ -142,20 +142,57 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   Never wrap package `z-90` floats in a positioned `z-30` / `z-40` wrapper — the
   wrapper's stacking context traps the float below chrome (retired bug).
 
-- **Window-mode adaptive display well**: `Stage` passes `aspectRatio` through
-  `Toolbar` to package `MonitorFrame` — source `videoWidth / videoHeight` once
-  metadata resolves (tracked via `<video>` `loadedmetadata`/`resize` events only,
-  never a 1 Hz atom subscription), `16 / 9` when there is no stream or no
-  dimensions yet. `MonitorFrame` sizes the MEDIA WELL (`MONITOR_WELL`) to exact
-  integer `wellW × wellH` inside its measured flex box via `ResizeObserver`
-  (chrome strip heights and card border deducted from the budget), so an
-  `object-contain` video fills the well with **zero internal letterbox** in
-  window mode and a tall window never stretches a width-capped card into a
-  near-square black slab. BIOS (`640×480` → 4:3) ↔ OS (`1920×1080` → 16:9)
-  switches adapt automatically on the element's `resize` event. Chrome strips
-  stay on the frame seams outside the well; frame sits centred on the `MEASURE`
-  track inside the family `Footer` page (`AppShell fullBleed={false}` in window
-  mode; header + main + footer = `100dvh`, `docScrollH === innerHeight`).
+- **Window-mode display sizing (desktop vs phone)**:
+  - **Desktop / non-`useIsMobile()`**: `Stage` passes `aspectRatio` through
+    `Toolbar` to package `MonitorFrame` — source `videoWidth / videoHeight` once
+    metadata resolves (tracked via `<video>` `loadedmetadata`/`resize` events
+    only, never a 1 Hz atom subscription), `16 / 9` when there is no stream or
+    dimensions. `MonitorFrame` sizes the MEDIA WELL (`MONITOR_WELL`) to exact
+    integer `wellW × wellH` inside its measured flex box via `ResizeObserver`
+    (chrome heights and border deducted), so an `object-contain` video fills the
+    well with **zero internal letterbox** and tall windows never stretch a
+    width-capped card into a near-square black slab. Chrome strips stay on seams
+    outside the well, centred on the `MEASURE` track above the family `Footer`.
+  - **Phone portrait (`useIsMobile()` and not `immersive`)**: NO `aspectRatio`
+    lock on the outer card and NO `MEASURE` paper margins — monitor is a flush
+    full-width card (`rounded-none border-0`) where the media well `flex-1` fills
+    **all** height between the status strip and bottom `ActionDock` (`w =
+    innerWidth`, `bg-black` cinema stage). `<video>` (`object-contain`) renders
+    at full screen width on pure black (letterbox is black cinema ground, never
+    beige void around a tiny floating box). Family `Footer` stays below dock.
+  - **Compact landscape phone (`useLandscapeCompact()`, `src/lib/useLandscapeCompact.ts`)**:
+    `(pointer: coarse) and (max-height: 500px) and (orientation: landscape)` —
+    four horizontal chrome bands would leave only ~131px picture height at
+    `812×375`. This hook (`useSyncExternalStore` + `matchMedia`, SSR snapshot
+    `false`) flips the console into the **same immersive stage as native
+    fullscreen** (`immersive = fullscreen || compactLandscape` in `Toolbar`,
+    `bleedShell = fullscreen || compactLandscape` in `App` for `fullBleed` and
+    hiding header/Footer): media well fills `100vw × 100dvh` (`667×375` picture
+    for 16:9 instead of `233×131`), floating `TOOLBAR` pill governs. Rotating
+    back to portrait (or any resize out of the query) restores header, `Footer`,
+    status strip and `ActionDock` automatically. Unlike native-fullscreen touch
+    (pill pinned visible), compact-landscape touch auto-hides the pill on idle
+    too so the landscape screen is pure picture; its right button offers native
+    `画面全屏` (`Maximize2`) when not already in native fullscreen.
+
+- **Touch injection & scroll lock (console law)**:
+  - Touch handlers attach at **every viewport width** — the inherited `650px`
+    width floor (`TOUCH_MIN_WIDTH`) is **retired** (it disabled touch injection
+    on portrait phones, so finger drags never reached the target cursor). Gate
+    stays `matchMedia`-reactive on `(any-pointer: coarse)` plus `maxTouchPoints` /
+    `ontouchstart` capability check.
+  - `input/touchpad.ts` `getCoordinate` returns `{x, y} | null`: gestures starting
+    outside the letterbox-corrected rendered picture (`state.outsideTarget`)
+    still `preventDefault` (browser never scrolls/zooms) but emit **zero** mouse
+    reports and never fall back to a `{0.5, 0.5}` centre jump/click; moving out
+    of the picture holds the last valid coordinate. Blur/cancel paths release.
+  - Scroll lock: `kvm.css` sets `html, body { overscroll-behavior: none; }`;
+    `<video>` carries `touch-none` (it is `size-full` covering the entire media
+    well including letterbox bands). `MonitorFrame` `mediaClassName` is only
+    `select-none` (NOT `touch-none`) so an interactive `NoSignal` `PaperSheet`
+    overlay can still touch-scroll on short viewports. Verified: touch tap/drag
+    on picture updates `__zjkvmDemo.state` mouse coords with `buttons === 0`
+    after release, `window.scrollY === 0` and `docScrollH === innerHeight`.
 
 - **Immersive picture-fullscreen contract (`画面全屏`)**: `tb.fullscreen` is
   labelled `画面全屏` / `Picture fullscreen` and `tb.exitFullscreen` is
@@ -173,10 +210,13 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   pill inside the `z-20` overlay slot (round `IconButton`s, `LinkStatusChip` on
   `sm+`, shared panel triggers with strong-glass titled `Popover`s on desktop or
   `MobileSheet` on touch, REC, screenshot, capability-gated PiP and exit button):
-  - Wakes on `pointermove` / `pointerdown` / `keydown` via passive window listeners
-    (never `preventDefault` — physical keys still forward to the remote machine).
-  - Auto-hides after **2.5 s** idle ONLY on non-touch (`!isMobile`) and ONLY while
-    `activePanel === null` (never hides while a panel is in use). When hidden it
+  - Wakes on `pointermove` (mouse/pen only — finger `pointermove` drags on touch
+    do not pop chrome over the picture while dragging) and on `pointerdown` /
+    `keydown` (all pointers) via passive window listeners (never `preventDefault`
+    — physical keys still forward to the remote machine).
+  - Auto-hides after **2.5 s** idle when `!isMobile || compactLandscape` (native
+    fullscreen touch keeps it pinned; portrait fullscreen touch keeps it pinned)
+    and ONLY while `activePanel === null` (never hides while a panel is in use). When hidden it
     carries `inert` + `pointer-events-none` + `opacity-0` (`transition-opacity dur-base`)
     so neither pointer nor Tab can land on invisible chrome.
   - Touch (`isMobile`) keeps the pill visible at all times (no hover to wake it).
@@ -295,9 +335,10 @@ All motion voices come from package tokens and hooks:
 
 | Condition | Layout |
 | --- | --- |
-| Package `useIsMobile()` (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`)) | Monitor top status strip (`LinkStatusChip` + compact stats `min-[380px]:inline` + REC + Record/Fullscreen square `IconButton`s), no middle control bar, bottom `ActionDock` + `MobileSheet` sheets; `ConsolePanel` `"tools"` holds screenshot / PiP / demo actions |
-| Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+) | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s |
-| Viewport height / aspect | Media well flexes (`min-h-0 flex-1`) and `<video>` letterboxes via `object-contain` (geometry in `stage/videoRect.ts` is unchanged); `WiringDiagram` scales to its container width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
+| Package `useIsMobile()` portrait / non-compact (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`), not `useLandscapeCompact()`) | Flush full-width monitor (`rounded-none border-0`): status strip on top, black cinema media well `flex-1` filling all middle height (`touch-none` on `<video>`, full-width `object-contain` picture), bottom `ActionDock` + `MobileSheet` sheets; family `Footer` below with `docScrollH === innerHeight`; `ConsolePanel` `"tools"` holds screenshot / PiP / demo actions |
+| Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`) | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); `MobileSheet` opens panels |
+| Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+) | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s + measured `aspectRatio` well on `MEASURE` desk |
+| Viewport height / aspect | Desktop well exact-fits source/16:9 (`aspectRatio`); phone portrait well `flex-1` fills cinema stage; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
 | Narrow floor `320px` | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed |
 
 ## 8. Performance, bundle & audit contract
@@ -316,9 +357,9 @@ All motion voices come from package tokens and hooks:
   lucide SVG; `WiringDiagram` inline SVG; `PaperSheet` pure CSS). `public/robots.txt`,
   `llms.txt`, `.well-known/ard.json` stay shipped.
 - **Bundle snapshot** (published ZJDesign `0.10.0-a1094a1` with media-well `aspectRatio` + `immersive`):
-  JS `≈490 kB` (`≈158 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
+  JS `≈491 kB` (`≈158 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
 - **Lighthouse gate** (`pnpm run audit`, plus `LH_FORM_FACTOR=mobile`):
-  measured desktop `100 / 100 / 100 / 100`, mobile `90 / 100 / 100 / 100`
+  measured desktop `100 / 100 / 100 / 100`, mobile `100 / 100 / 100 / 100`
   (clean traces; transient host non-script stalls on a shared Windows machine
   are handled by the AUDIT.md §2 / §7 re-run rule, never threshold changes)
   (Performance ≥ 90, A11y / BP / SEO = 100). Fifth category `agentic-browsing`

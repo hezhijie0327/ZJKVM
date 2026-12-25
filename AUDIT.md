@@ -100,7 +100,8 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 | Picture fullscreen (`画面全屏`) | Click `画面全屏` (trusted click on headed desktop for OS transition + `keyboard.lock`) | Native fullscreen on `document.documentElement`: Navigation and Footer hidden (`fullBleed=true`), `MonitorFrame immersive` renders NO status/control/dock bars and media well fills viewport (`data-fullscreen`, radius/border/shadow zero); floating `TOOLBAR` pill visible on entry, hides after 2.5s idle on non-touch (`inert` + `opacity-0`), wakes on `pointermove`, never hides while a panel Popover is open; Popovers from the pill are body-portaled inside fullscreen and receive pointer hits; exit (`退出画面全屏` / Esc on headed) restores bars, adaptive media well, header, Footer with no page scroll |
 | Nested Modal | Keyboard panel → type ASCII → `预览并输入` → press Escape | Paste preview Modal opens with focus inside; first Escape closes ONLY the Modal (panel stays open via `anyModalOpen()` guard); second Escape closes the panel |
 | No-signal retry | Connect a capture card with no HDMI | After a 3s grace period it escalates to the inert wiring guide (clicks pass through); on stream loss it auto-reconnects twice (400ms/2500ms), then gives up with a toast |
-| Mobile | 375×812 and 320×720 | `docScrollH === innerHeight`, no horizontal overflow, zero buttons outside viewport; bottom ActionDock + MobileSheet (scrim blur, focus on close button on open, Tab trap, Esc closes and returns focus to the dock trigger via real click); family Footer band sits below the monitor card flush at viewport bottom (`footer.bottom === innerHeight`, dock never overlaps it); virtual keyboard full-width glass sheet; touch gestures usable |
+| Mobile portrait | 375×812 and 320×720 with touch emulation on | Full-width black stage (`well.w === innerWidth`, `flex-1` between status strip and dock), `<video>` `touch-action: none`, root `overscroll-behavior: none`; `docScrollH === innerHeight`, `scrollY === 0` after finger drags on picture AND letterbox; touch tap/drag on picture updates `__zjkvmDemo` cursor (`buttons === 0` after release), letterbox-origin touch emits 0 new reports, two-finger wheel forwards wheel delta; bottom ActionDock hit-testable above Footer (`dock` centre `elementFromPoint` hits dock button after toast expiry; `footer.bottom === innerHeight`); MobileSheet focus trap/return via real tap |
+| Mobile compact landscape | Rotate touch phone to 812×375 (`pointer: coarse`, height ≤500px) | `useLandscapeCompact()` hides header & Footer and switches to full-viewport immersive well (`well` 812×375, 16:9 picture ≈ 667×375, floating `TOOLBAR` pill present and wakeable by tap `pointerdown`, auto-hides on 2.5s idle when no panel open); rotate back to portrait restores header, Footer, dock and status strip; zero page scroll throughout |
 
 ### 4.0 Overlay and focus contract (every item is an assertion)
 
@@ -169,9 +170,11 @@ the check is fixed on its own:
 - **Clipboard confirmation panel**: paste preview + cancellable even before typing
   starts — more conservative than noVNC's browser-permission-dependent path — kept.
 - **Touch gestures**: the gesture state machine disambiguates (one-finger
-  tap/drag, two-finger wheel, long-press right-click); the 650px threshold must
-  mount/unmount reactively on `matchMedia` change — a one-shot matchMedia read is
-  left stranded after a viewport reshape.
+  tap/drag, two-finger wheel, long-press right-click) and must be active at
+  EVERY width on touch devices (the old 650px width floor is retired — phones
+  under 650px need injection most). Handler gate stays `matchMedia`-reactive on
+  `(any-pointer: coarse)` / touch capability, never a one-shot read; touches
+  starting in letterbox outside the rendered picture emit zero reports.
 - **Connection state machine** (core): connecting/connected/disconnected one-way;
   disconnect distinguishes "never connected" from "connection interrupted";
   videoState/serialState are isomorphic.
@@ -296,7 +299,7 @@ Dispatch parallel read-only Explore agents + self-review, covering:
    virtual-key pointerdown/up come in pairs (layer-switch keys press-and-release
    immediately); both blur release-all-keys paths are present; absolute
    coordinates always go through the `videoRect.ts` inverse solve; the touch
-   threshold is matchMedia-reactive.
+   handler gate and compact-landscape gate are matchMedia-reactive (no width floor on touch injection).
 7. **Capability gating**: Chromium-only APIs (serial/keyboard.lock/
    showSaveFilePicker/PiP) all go through `lib/browser.ts` checks; unsupported
    browsers get an honest degradation (capability banner + hidden buttons), never
