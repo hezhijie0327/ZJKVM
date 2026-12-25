@@ -52,7 +52,7 @@ AppShell fullBleed={fullscreen} (outer flex col min-h-dvh bg-bg; family Footer s
 ├── CapabilityBanner (package Alert tone="warning" rounded-none hairline band, only when APIs missing)
 ├── <main id="stage"> (AppShell mainId="stage", flex-1 min-h-0 relative overflow-hidden bg-bg)
     └── Track wrapper: MEASURE + absolute inset-0 flex col py-2 sm:py-3 (fullscreen: absolute inset-0, no MEASURE)
-        └── MonitorFrame (package: MONITOR_FRAME rounded-card border-line bg-surface shadow-card flex col)
+        └── MonitorFrame (package: MONITOR_FRAME rounded-card border-line bg-surface shadow-card flex col; window aspectRatio fits media well to source/16:9; fullscreen immersive hides all bars)
             ├── Status strip (MONITOR_BAR min-h-9)
             │   ├── status: LinkStatusChip (StatusChip size="compact") + StatsReadout (mono tabular-nums)
             │   └── statusActions: RecBadge (when recording) · LedReadout (NUM/CAPS/SCRL, lg+) [mobile: + Record & Fullscreen square IconButtons]
@@ -142,22 +142,46 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   Never wrap package `z-90` floats in a positioned `z-30` / `z-40` wrapper — the
   wrapper's stacking context traps the float below chrome (retired bug).
 
-- **Native fullscreen contract**: `Toolbar` requests fullscreen on
-  **`document.documentElement`** (never `<main>` or a stage subtree) and calls
-  `navigator.keyboard.lock` only after `requestFullscreen()` resolves. Fullscreening
-  the document root keeps every `body`-portaled package surface (`Popover`,
-  `Modal`, `MobileSheet`, `Toaster`) and App-level `VirtualKeyboard` /
-  `FloatingTouchpad` inside the fullscreen subtree, so panels and paste preview
-  remain clickable under OS-key lock. App listens to `fullscreenchange` to unmount
-  `Navigation`/`CapabilityBanner` and pass `fullscreen` to `MonitorFrame` (which
-  flattens radius/border/shadow via `data-[fullscreen]` variants). Exit via Esc or
-  the same button (`Minimize2` ↔ `Maximize2` family icon rule). Window mode keeps
-  the family `Footer` band below `<main>` (family §9 isomorphic footer, package's
-  single `py-8` density — no footer density override); because `<main>` is
-  `flex-1 min-h-0` with an absolutely positioned track inside, header + main +
-  footer total exactly `100dvh` with zero page scroll and `<video>` letterboxes
-  cleanly inside the smaller media well. `fullBleed={fullscreen}` drops both
-  Footer and nav in fullscreen for maximum remote pixels.
+- **Window-mode adaptive display well**: `Stage` passes `aspectRatio` through
+  `Toolbar` to package `MonitorFrame` — source `videoWidth / videoHeight` once
+  metadata resolves (tracked via `<video>` `loadedmetadata`/`resize` events only,
+  never a 1 Hz atom subscription), `16 / 9` when there is no stream or no
+  dimensions yet. `MonitorFrame` sizes the MEDIA WELL (`MONITOR_WELL`) to exact
+  integer `wellW × wellH` inside its measured flex box via `ResizeObserver`
+  (chrome strip heights and card border deducted from the budget), so an
+  `object-contain` video fills the well with **zero internal letterbox** in
+  window mode and a tall window never stretches a width-capped card into a
+  near-square black slab. BIOS (`640×480` → 4:3) ↔ OS (`1920×1080` → 16:9)
+  switches adapt automatically on the element's `resize` event. Chrome strips
+  stay on the frame seams outside the well; frame sits centred on the `MEASURE`
+  track inside the family `Footer` page (`AppShell fullBleed={false}` in window
+  mode; header + main + footer = `100dvh`, `docScrollH === innerHeight`).
+
+- **Immersive picture-fullscreen contract (`画面全屏`)**: `tb.fullscreen` is
+  labelled `画面全屏` / `Picture fullscreen` and `tb.exitFullscreen` is
+  `退出画面全屏` / `Exit picture fullscreen` (`Minimize2` ↔ `Maximize2` family
+  icon rule). `Toolbar` requests native fullscreen on **`document.documentElement`**
+  (never `<main>` or a stage subtree) and calls `navigator.keyboard.lock` only
+  after `requestFullscreen()` resolves. Fullscreening the document root keeps
+  every `body`-portaled package surface (`Popover`, `Modal`, `MobileSheet`,
+  `Toaster`) and App-level `VirtualKeyboard` / `FloatingTouchpad` inside the
+  fullscreen subtree. App unmounts `Navigation`/`CapabilityBanner` and flips
+  `AppShell fullBleed` to `true` (Footer hidden). `MonitorFrame` receives
+  `fullscreen immersive`: every status/control/dock bar and radius/border/shadow
+  is removed — the `bg-black` media well alone fills the viewport (letterbox on
+  black is invisible). Controls come from ONE floating **`TOOLBAR`** optical-glass
+  pill inside the `z-20` overlay slot (round `IconButton`s, `LinkStatusChip` on
+  `sm+`, shared panel triggers with strong-glass titled `Popover`s on desktop or
+  `MobileSheet` on touch, REC, screenshot, capability-gated PiP and exit button):
+  - Wakes on `pointermove` / `pointerdown` / `keydown` via passive window listeners
+    (never `preventDefault` — physical keys still forward to the remote machine).
+  - Auto-hides after **2.5 s** idle ONLY on non-touch (`!isMobile`) and ONLY while
+    `activePanel === null` (never hides while a panel is in use). When hidden it
+    carries `inert` + `pointer-events-none` + `opacity-0` (`transition-opacity dur-base`)
+    so neither pointer nor Tab can land on invisible chrome.
+  - Touch (`isMobile`) keeps the pill visible at all times (no hover to wake it).
+  - Exit via browser-native Esc (native fullscreen) or the pill's exit button;
+    exiting restores window-mode bars, adaptive media well and verbatim `Footer`.
 
 - **Touch targets**: `IconButton` default `size-9` (36px), panel triggers `h-9`
   (36px), `Button` default `h-10` (40px; compact panel row action buttons `h-9`
@@ -291,10 +315,10 @@ All motion voices come from package tokens and hooks:
 - **Assets & fonts**: zero webfonts, zero raster illustrations in UI (icons inline
   lucide SVG; `WiringDiagram` inline SVG; `PaperSheet` pure CSS). `public/robots.txt`,
   `llms.txt`, `.well-known/ard.json` stay shipped.
-- **Bundle snapshot** (published ZJDesign `0.10.0-7e0cbc6` with MonitorFrame/ActionDock/PanelHeader):
-  JS `≈486 kB` (`≈157 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
+- **Bundle snapshot** (published ZJDesign `0.10.0-a1094a1` with media-well `aspectRatio` + `immersive`):
+  JS `≈490 kB` (`≈158 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
 - **Lighthouse gate** (`pnpm run audit`, plus `LH_FORM_FACTOR=mobile`):
-  measured desktop `100 / 100 / 100 / 100`, mobile `99 / 100 / 100 / 100`
+  measured desktop `100 / 100 / 100 / 100`, mobile `90 / 100 / 100 / 100`
   (clean traces; transient host non-script stalls on a shared Windows machine
   are handled by the AUDIT.md §2 / §7 re-run rule, never threshold changes)
   (Performance ≥ 90, A11y / BP / SEO = 100). Fifth category `agentic-browsing`
