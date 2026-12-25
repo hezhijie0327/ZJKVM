@@ -110,7 +110,7 @@ export function App() {
   return (
     <>
       <AppShell
-        fullBleed
+        fullBleed={fullscreen}
         className="relative min-h-0 flex-1 overflow-hidden bg-bg"
         header={
           fullscreen ? (
