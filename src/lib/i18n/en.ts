@@ -34,6 +34,10 @@ export const EN = {
   "device.connected": "Connected",
   "device.disconnected": "Disconnected",
   "device.resRange": "Valid range 160×120 – 7680×4320",
+  "device.tabLinks": "Links",
+  "device.tabDisplay": "Video & audio",
+  "device.permissions": "Permissions",
+  "tools.title": "Tools",
 
   // 导航与关于
   "nav.help": "About",
@@ -59,7 +63,6 @@ export const EN = {
   "status.hid": "HID",
   "status.disconnectVideo": "Disconnect video",
   "status.disconnectSerial": "Disconnect serial",
-  "status.demoStop": "Stop demo mode",
   "status.info": "Status",
   "status.hidHint": "USB enumeration on the controlled machine — dim means key/mouse injections have no receiver",
   "status.serial": "Serial link",
@@ -77,8 +80,8 @@ export const EN = {
   "stage.wiring.host": "Host · browser",
   "stage.wiring.monitor": "Monitor (optional)",
   "stage.wiring.hid": "USB HID",
-  "stage.wiring.usb": "USB · video / HID",
-  "stage.wiring.usbSwitch": "USB-A port · the switch maps it to target / host",
+  "stage.wiring.usb": "USB video/HID",
+  "stage.wiring.usbSwitch": "Switch to T",
   "stage.wiring.loop": "HDMI loop out",
 
   // 工具栏
@@ -88,8 +91,6 @@ export const EN = {
   "tb.pip": "Picture in picture",
   "tb.exitFullscreen": "Exit fullscreen",
   "tb.fullscreen": "Fullscreen",
-  "tb.collapse": "Collapse toolbar",
-  "tb.expand": "Expand toolbar",
 
   // 视频面板
   "video.resolution": "Resolution",

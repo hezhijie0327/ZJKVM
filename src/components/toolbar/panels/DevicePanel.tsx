@@ -1,15 +1,27 @@
-import { Button, Dropdown, IconButton, ROW_LABEL, Segmented, Slider, StatusRow, Switch } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, EYEBROW, INPUT, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
-import { useAtom, useAtomValue } from "jotai";
+import {
+  Button,
+  Dropdown,
+  IconButton,
+  ROW_LABEL,
+  SectionLabel,
+  Segmented,
+  Slider,
+  StatusRow,
+  Switch,
+} from "@hezhijie0327/zjdesign";
+import { cn, DIVIDE_LIST, INPUT, INPUT_IDLE, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { isCaptureLike } from "@/lib/media/camera";
 import * as storage from "@/lib/storage";
 import {
+  activePanelAtom,
   cameraGrantedAtom,
   customResolutionsAtom,
   demoModeAtom,
+  firmwareAtom,
   micGrantedAtom,
   mutedAtom,
   resolutionAtom,
@@ -30,6 +42,8 @@ import {
   grantMic,
   openSerial,
   probeVideoDevices,
+  startDemo,
+  stopDemoMode,
 } from "@/state/connection";
 import type { Resolution, Rotation } from "@/types";
 
@@ -44,10 +58,12 @@ const PRESETS: Resolution[] = [
 
 const RES_KEY = (r: Resolution) => `${r.width}x${r.height}`;
 
-/** Unified device panel: every hardware link (capture card, HID serial, mic)
- *  with its connect/disconnect action, plus the video display tweaks that
- *  ride on the capture card. Feedback-only state stays in the statusbar
- *  pill; this panel is where links are managed. */
+const ACTION_BTN = "h-9 px-3 text-control";
+
+/** Unified device panel split into two short tabs so neither desktop Popover
+ *  nor mobile MobileSheet becomes an 800px laundry list:
+ *  - links: serial, capture device + open/disconnect, demo switch, permissions;
+ *  - display: resolution/custom/rotation/zoom and audio volume. */
 export function DevicePanel() {
   const { t } = useI18n();
   const allDevices = useAtomValue(videoDevicesAtom);
@@ -59,10 +75,13 @@ export function DevicePanel() {
   const videoState = useAtomValue(videoStateAtom);
   const serialState = useAtomValue(serialStateAtom);
   const demo = useAtomValue(demoModeAtom);
+  const firmware = useAtomValue(firmwareAtom);
   const micGranted = useAtomValue(micGrantedAtom);
   const cameraGranted = useAtomValue(cameraGrantedAtom);
   const [volume, setVolume] = useAtom(volumeAtom);
   const [muted, setMuted] = useAtom(mutedAtom);
+  const setActivePanel = useSetAtom(activePanelAtom);
+  const [tab, setTab] = useState<"links" | "display">("links");
 
   const [customWidth, setCustomWidth] = useState("");
   const [customHeight, setCustomHeight] = useState("");
@@ -117,214 +136,264 @@ export function DevicePanel() {
     setCustomNote(null);
   };
 
+  const toggleDemo = () => {
+    if (demo) stopDemoMode();
+    else startDemo();
+    // Hand the stage back to the user once demo starts or stops.
+    setActivePanel(null);
+  };
+
   return (
-    <div className={DIVIDE_LIST}>
-      {/* ── HID 串口:键鼠注入链路 ── */}
-      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>SERIAL</p>
-      <StatusRow
-        label={t("status.serial")}
-        tone={demo ? "demo" : serialState === "connected" ? "ok" : serialState === "connecting" ? "pending" : "idle"}
-        text={
-          demo
-            ? t("status.demo")
-            : serialState === "connected"
-              ? t("device.connected")
-              : serialState === "connecting"
-                ? t("connect.connecting")
-                : t("device.disconnected")
-        }
-      >
-        {demo ? null : serialState === "connected" ? (
-          <Button className="h-8 px-3" onClick={() => void disconnectSerial()}>
-            {t("status.disconnectSerial")}
-          </Button>
-        ) : serialState !== "connecting" ? (
-          <Button variant="primary" className="h-8 px-3" onClick={() => void openSerial()}>
-            {t("connect.serialButton")}
-          </Button>
-        ) : null}
-      </StatusRow>
-
-      {/* ── 音频:输出音量 ── */}
-      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>AUDIO</p>
-      <div className={cn(PANEL_COL, "gap-2 py-3")}>
-        <div className="flex items-center justify-between">
-          <span className={ROW_LABEL}>{t("audio.volume")}</span>
-          {/* switch = sound audible (NOT mute) — the inverted semantics read
-              like the toggle kept switching itself off */}
-          <Switch checked={!muted} onChange={(next) => setMuted(!next)} label={t("audio.sound")} />
-        </div>
-        <Slider
-          value={Math.round(volume * 100)}
-          min={0}
-          max={100}
-          onChange={(value) => {
-            setVolume(value / 100);
-            setMuted(false);
-          }}
-          label={t("audio.volume")}
-          display={`${Math.round(volume * 100)}%`}
-        />
-      </div>
-      {/* ── 采集卡:设备选择 + 连接状态 + 显示设置 ── */}
-      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>VIDEO</p>
-      <div className={PANEL_ROW}>
-        <label className={ROW_LABEL} htmlFor="panel-video-device">
-          {t("video.device")}
-        </label>
-        <Dropdown
-          id="panel-video-device"
-          label={t("video.device")}
-          value={videoState === "disconnected" ? "" : deviceId}
-          onChange={handleDevice}
-          onOpen={() => void probeVideoDevices()}
-          options={devices.map((device) => ({
-            value: device.deviceId,
-            label: device.label || t("connect.videoAuto"),
-          }))}
-          className="w-40"
-        />
-      </div>
-      {/* Cold start: no capture device in the list yet — the first connect
-          attempt is what triggers the camera permission prompt. */}
-      {videoState === "disconnected" && !demo && devices.length === 0 && (
-        <div className={cn(PANEL_COL, "gap-2")}>
-          <Button variant="primary" className="h-9" onClick={() => void connectVideo()}>
-            {t("connect.openVideo")}
-          </Button>
-          <p className={META}>{t("connect.authHint")}</p>
-        </div>
-      )}
-      <StatusRow
-        label={t("device.state")}
-        tone={demo ? "demo" : videoState === "connected" ? "ok" : "idle"}
-        text={demo ? t("status.demo") : videoState === "connected" ? t("device.connected") : t("device.disconnected")}
-      >
-        {videoState === "connected" && (
-          <Button className="h-8 px-3" onClick={() => disconnectVideo()}>
-            {t("status.disconnectVideo")}
-          </Button>
-        )}
-      </StatusRow>
-      <div className={PANEL_ROW}>
-        <span className={ROW_LABEL}>{t("video.resolution")}</span>
-        <Dropdown
-          label={t("video.resolution")}
-          value={RES_KEY(resolution)}
-          onChange={handleResolution}
-          options={allResolutions.map((r) => ({
-            value: RES_KEY(r),
-            label: `${RES_KEY(r)}${customs.some((c) => RES_KEY(c) === RES_KEY(r)) ? " ★" : ""}`,
-          }))}
-          className="w-40"
-        />
-      </div>
-      <div className={PANEL_COL}>
-        <span className={ROW_LABEL}>{t("video.customAdd")}</span>
-        <form
-          className="flex items-center gap-1.5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            addCustom();
-          }}
-        >
-          <input
-            type="number"
-            inputMode="numeric"
-            aria-label={t("video.width")}
-            placeholder={t("video.width")}
-            value={customWidth}
-            onChange={(event) => {
-              setCustomWidth(event.target.value);
-              setCustomNote(null);
-            }}
-            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-control")}
-            min={160}
-            max={7680}
-          />
-          <span aria-hidden="true" className={META}>
-            ×
-          </span>
-          <input
-            type="number"
-            inputMode="numeric"
-            aria-label={t("video.height")}
-            placeholder={t("video.height")}
-            value={customHeight}
-            onChange={(event) => {
-              setCustomHeight(event.target.value);
-              setCustomNote(null);
-            }}
-            className={cn(INPUT, "kvm-input h-9 w-24 text-center text-control")}
-            min={120}
-            max={4320}
-          />
-          <IconButton className="size-9 shrink-0 border border-line bg-surface" label={t("common.add")} type="submit">
-            <Plus aria-hidden="true" className="size-4" />
-          </IconButton>
-        </form>
-        {customNote && <p className={cn(META, "text-warning")}>{customNote}</p>}
-      </div>
-      <div className={PANEL_COL}>
-        <span className={ROW_LABEL}>{t("video.rotation")}</span>
+    <div>
+      <div className="px-3 pt-2.5 pb-2">
         <Segmented
-          label={t("video.rotation")}
-          value={rotation}
-          onChange={(value) => setRotation(value as Rotation)}
+          label={t("tb.devices")}
+          value={tab}
+          onChange={(next) => setTab(next as "links" | "display")}
           options={[
-            { value: 0, label: "0°" },
-            { value: 90, label: "90°" },
-            { value: 180, label: "180°" },
-            { value: 270, label: "270°" },
+            { value: "links", label: t("device.tabLinks") },
+            { value: "display", label: t("device.tabDisplay") },
           ]}
-          className="w-full [&>button]:flex-1 [&>button]:min-w-0"
+          size="sm"
+          className="w-full [&>button]:min-w-0 [&>button]:flex-1"
         />
       </div>
-      <div className={PANEL_COL}>
-        <span className={ROW_LABEL}>{t("video.scale")}</span>
-        <Segmented
-          label={t("video.scale")}
-          value={String(scale)}
-          onChange={(value) => setScale(value === "auto" ? "auto" : Number(value))}
-          options={[
-            { value: "auto", label: t("common.auto") },
-            { value: "0.75", label: "75%" },
-            { value: "1", label: "100%" },
-            { value: "1.5", label: "150%" },
-            { value: "2", label: "200%" },
-          ]}
-          className="w-full [&>button]:flex-1 [&>button]:min-w-0 [&>button]:px-2"
-        />
-      </div>
-      {/* 统计芯片跟随视频流常驻(状态胶囊),不再提供开关 */}
 
-      {/* ── 浏览器权限:相机 + 麦克风授权 ── */}
-      <p className={cn(EYEBROW, "px-4 pt-3 pb-1")}>PERMISSIONS</p>
-      {cameraGranted !== null && (
-        <StatusRow
-          label={t("video.camera")}
-          tone={cameraGranted ? "ok" : "idle"}
-          text={cameraGranted ? t("video.cameraGranted") : t("device.disconnected")}
-        >
-          {!cameraGranted && (
-            <Button variant="primary" className="h-8 px-3" onClick={() => void grantCamera()}>
-              {t("video.cameraRequest")}
+      {tab === "links" ? (
+        <div className={cn(DIVIDE_LIST, "border-t border-line")}>
+          <div>
+            <StatusRow
+              label={t("status.serial")}
+              tone={
+                demo ? "demo" : serialState === "connected" ? "ok" : serialState === "connecting" ? "pending" : "idle"
+              }
+              text={
+                demo
+                  ? t("status.demo")
+                  : serialState === "connected"
+                    ? t("device.connected")
+                    : serialState === "connecting"
+                      ? t("connect.connecting")
+                      : t("device.disconnected")
+              }
+            >
+              {!demo && serialState === "connected" ? (
+                <Button variant="outline" className={ACTION_BTN} onClick={() => void disconnectSerial()}>
+                  {t("status.disconnectSerial")}
+                </Button>
+              ) : !demo && serialState !== "connecting" ? (
+                <Button variant="outline" className={ACTION_BTN} onClick={() => void openSerial()}>
+                  {t("connect.serialButton")}
+                </Button>
+              ) : null}
+            </StatusRow>
+            {firmware && <p className={cn(META, "px-4 pb-2.5 -mt-1")}>{t("status.fw", { v: firmware })} · CH9329</p>}
+          </div>
+
+          <div className="py-1">
+            <div className={PANEL_ROW}>
+              <label className={ROW_LABEL} htmlFor="panel-video-device">
+                {t("video.device")}
+              </label>
+              <Dropdown
+                id="panel-video-device"
+                label={t("video.device")}
+                value={videoState === "disconnected" ? "" : deviceId}
+                onChange={handleDevice}
+                onOpen={() => void probeVideoDevices()}
+                options={devices.map((device) => ({
+                  value: device.deviceId,
+                  label: device.label || t("connect.videoAuto"),
+                }))}
+                className="w-40"
+              />
+            </div>
+            <StatusRow
+              label={t("device.state")}
+              tone={
+                demo ? "demo" : videoState === "connected" ? "ok" : videoState === "connecting" ? "pending" : "idle"
+              }
+              text={
+                demo
+                  ? t("status.demo")
+                  : videoState === "connected"
+                    ? t("device.connected")
+                    : videoState === "connecting"
+                      ? t("connect.connecting")
+                      : t("device.disconnected")
+              }
+            >
+              {!demo && videoState === "connected" ? (
+                <Button variant="outline" className={ACTION_BTN} onClick={() => disconnectVideo()}>
+                  {t("status.disconnectVideo")}
+                </Button>
+              ) : !demo && videoState === "disconnected" ? (
+                <Button variant="primary" className={ACTION_BTN} onClick={() => void connectVideo()}>
+                  {t("connect.openVideo")}
+                </Button>
+              ) : null}
+            </StatusRow>
+            {videoState === "disconnected" && !demo && devices.length === 0 && (
+              <p className={cn(META, "px-4 pt-1 pb-2 leading-relaxed")}>{t("connect.authHint")}</p>
+            )}
+          </div>
+
+          <div className={cn(PANEL_ROW, "py-3")}>
+            <div className="min-w-0">
+              <p className={ROW_LABEL}>{t("status.demo")}</p>
+              <p className={cn(META, "mt-1 leading-relaxed")}>{t("about.demoNote")}</p>
+            </div>
+            <Button variant="outline" className={cn(ACTION_BTN, "shrink-0")} onClick={toggleDemo}>
+              {demo ? t("about.demoStop") : t("about.demoButton")}
             </Button>
-          )}
-        </StatusRow>
-      )}
-      {micGranted !== null && (
-        <StatusRow
-          label={t("audio.mic")}
-          tone={micGranted ? "ok" : "idle"}
-          text={micGranted ? t("audio.micGranted") : t("device.disconnected")}
-        >
-          {!micGranted && (
-            <Button variant="primary" className="h-8 px-3" onClick={() => void grantMic()}>
-              {t("audio.micRequest")}
-            </Button>
-          )}
-        </StatusRow>
+          </div>
+
+          <div>
+            <SectionLabel label={t("device.permissions")} />
+            {cameraGranted !== null && (
+              <StatusRow
+                label={t("video.camera")}
+                tone={cameraGranted ? "ok" : "idle"}
+                text={cameraGranted ? t("video.cameraGranted") : t("device.disconnected")}
+              >
+                {!cameraGranted && (
+                  <Button variant="outline" className={ACTION_BTN} onClick={() => void grantCamera()}>
+                    {t("video.cameraRequest")}
+                  </Button>
+                )}
+              </StatusRow>
+            )}
+            {micGranted !== null && (
+              <StatusRow
+                label={t("audio.mic")}
+                tone={micGranted ? "ok" : "idle"}
+                text={micGranted ? t("audio.micGranted") : t("device.disconnected")}
+              >
+                {!micGranted && (
+                  <Button variant="outline" className={ACTION_BTN} onClick={() => void grantMic()}>
+                    {t("audio.micRequest")}
+                  </Button>
+                )}
+              </StatusRow>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className={cn(DIVIDE_LIST, "border-t border-line")}>
+          <div className={PANEL_ROW}>
+            <span className={ROW_LABEL}>{t("video.resolution")}</span>
+            <Dropdown
+              label={t("video.resolution")}
+              value={RES_KEY(resolution)}
+              onChange={handleResolution}
+              options={allResolutions.map((r) => ({
+                value: RES_KEY(r),
+                label: `${RES_KEY(r)}${customs.some((c) => RES_KEY(c) === RES_KEY(r)) ? " ★" : ""}`,
+              }))}
+              className="w-40"
+            />
+          </div>
+          <div className={PANEL_COL}>
+            <span className={ROW_LABEL}>{t("video.customAdd")}</span>
+            <form
+              className="flex items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addCustom();
+              }}
+            >
+              <input
+                type="number"
+                inputMode="numeric"
+                aria-label={t("video.width")}
+                placeholder={t("video.width")}
+                value={customWidth}
+                onChange={(event) => {
+                  setCustomWidth(event.target.value);
+                  setCustomNote(null);
+                }}
+                className={cn(INPUT, INPUT_IDLE, "kvm-input h-9 min-w-0 flex-1 text-center text-control")}
+                min={160}
+                max={7680}
+              />
+              <span aria-hidden="true" className={META}>
+                ×
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                aria-label={t("video.height")}
+                placeholder={t("video.height")}
+                value={customHeight}
+                onChange={(event) => {
+                  setCustomHeight(event.target.value);
+                  setCustomNote(null);
+                }}
+                className={cn(INPUT, INPUT_IDLE, "kvm-input h-9 min-w-0 flex-1 text-center text-control")}
+                min={120}
+                max={4320}
+              />
+              <IconButton className="shrink-0" label={t("common.add")} type="submit">
+                <Plus aria-hidden="true" className="size-4" />
+              </IconButton>
+            </form>
+            {customNote && <p className={cn(META, "text-warning")}>{customNote}</p>}
+          </div>
+          <div className={PANEL_COL}>
+            <span className={ROW_LABEL}>{t("video.rotation")}</span>
+            <Segmented
+              label={t("video.rotation")}
+              value={rotation}
+              onChange={(value) => setRotation(value as Rotation)}
+              options={[
+                { value: 0, label: "0°" },
+                { value: 90, label: "90°" },
+                { value: 180, label: "180°" },
+                { value: 270, label: "270°" },
+              ]}
+              className="w-full [&>button]:flex-1 [&>button]:min-w-0"
+            />
+          </div>
+          <div className={PANEL_COL}>
+            <span className={ROW_LABEL}>{t("video.scale")}</span>
+            <Segmented
+              label={t("video.scale")}
+              value={String(scale)}
+              onChange={(value) => setScale(value === "auto" ? "auto" : Number(value))}
+              options={[
+                { value: "auto", label: t("common.auto") },
+                { value: "0.75", label: "75%" },
+                { value: "1", label: "100%" },
+                { value: "1.5", label: "150%" },
+                { value: "2", label: "200%" },
+              ]}
+              className="w-full [&>button]:flex-1 [&>button]:min-w-0 [&>button]:px-2"
+            />
+          </div>
+
+          <div>
+            <SectionLabel label={t("audio.sound")} />
+            <div className={cn(PANEL_COL, "gap-2 py-3")}>
+              <div className="flex items-center justify-between">
+                <span className={ROW_LABEL}>{t("audio.volume")}</span>
+                {/* switch = sound audible (NOT mute) — the inverted semantics read
+                    like the toggle kept switching itself off */}
+                <Switch checked={!muted} onChange={(next) => setMuted(!next)} label={t("audio.sound")} />
+              </div>
+              <Slider
+                value={Math.round(volume * 100)}
+                min={0}
+                max={100}
+                onChange={(value) => {
+                  setVolume(value / 100);
+                  setMuted(false);
+                }}
+                label={t("audio.volume")}
+                display={`${Math.round(volume * 100)}%`}
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

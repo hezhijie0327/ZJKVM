@@ -73,6 +73,7 @@ export function App() {
   const wheelInterval = useAtomValue(wheelIntervalAtom);
   const keyboardPresence = useExitPresence(virtualKeyboardOpen);
   const touchpadPresence = useExitPresence(virtualTouchpadOpen);
+  const [fullscreen, setFullscreen] = useState(false);
 
   /* Floating-window positions: storage-backed, handed to the package
      components as controlled props (persistence stays app-side). */
@@ -94,73 +95,82 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
   /* Video never connects on its own — every getUserMedia is behind a click.
-     The saved device id is a prefill for the device panel, not an autoplay
-     permission; the cold-start effect opens that panel instead. */
+     Fullscreen is requested on document.documentElement (see Toolbar) so
+     every body-portaled overlay (Popover / MobileSheet / Modal / keyboard)
+     stays inside the fullscreen subtree and reachable under keyboard.lock. */
 
   return (
     <>
       <AppShell
-        className="kvm-stage relative min-h-0 overflow-hidden"
+        fullBleed
+        className="relative min-h-0 flex-1 overflow-hidden bg-bg"
         header={
-          <>
-            <Navigation />
-            <CapabilityBanner />
-          </>
+          fullscreen ? (
+            false
+          ) : (
+            <>
+              <Navigation />
+              <CapabilityBanner />
+            </>
+          )
         }
         mainId="stage"
         skipLabel={t("nav.skipVideo")}
       >
-        <Stage />
+        <Stage fullscreen={fullscreen} />
       </AppShell>
 
       <PhysicalKeyboard />
       <MouseInput />
       {keyboardPresence.render && (
-        // relative z-30: keep the fixed float above the stage's z-20 overlays
-        // (the package keyboard runs its own glass-in / glass-out motion)
-        <div className="relative z-30">
-          <VirtualKeyboard
-            onReport={(report) => {
-              try {
-                void requireLink()
-                  .sendKeyboardData(report)
-                  .catch(() => {});
-              } catch {
-                // no link: the keyboard stays open, the tap is simply lost
-              }
-            }}
-            position={keyboardPos}
-            onPositionChange={(pos) => {
-              setKeyboardPos(pos);
-              persistSoon("vk", () => storage.setKeyboardPos(pos));
-            }}
-            isMac={targetMac}
-            labels={{ title: t("vk.title"), close: t("common.close") }}
-            closing={keyboardPresence.closing}
-            onClose={() => setVirtualKeyboardOpen(false)}
-          />
-        </div>
+        // Package floats carry their own z-90 tier — no wrapper stacking
+        // context here (a positioned z-* wrapper would trap z-90 below bars).
+        <VirtualKeyboard
+          onReport={(report) => {
+            try {
+              void requireLink()
+                .sendKeyboardData(report)
+                .catch(() => {});
+            } catch {
+              // no link: the keyboard stays open, the tap is simply lost
+            }
+          }}
+          position={keyboardPos}
+          onPositionChange={(pos) => {
+            setKeyboardPos(pos);
+            persistSoon("vk", () => storage.setKeyboardPos(pos));
+          }}
+          isMac={targetMac}
+          labels={{ title: t("vk.title"), close: t("common.close") }}
+          closing={keyboardPresence.closing}
+          onClose={() => setVirtualKeyboardOpen(false)}
+        />
       )}
       {touchpadPresence.render && (
-        <div className="relative z-30">
-          <FloatingTouchpad
-            onMouse={handleTouchpadEvent}
-            position={touchpadPos}
-            onPositionChange={(pos) => {
-              setTouchpadPos(pos);
-              persistSoon("tp", () => storage.setTouchpadPos(pos));
-            }}
-            wheelDirection={wheelDirection}
-            // wheelIntervalAtom's 0 sentinel is slider speed 100 (300 - speed * 3);
-            // map it to the touchpad's 50 ms default throttle rather than 0 ms
-            // (unthrottled) so fresh-install wheel pacing stays unchanged.
-            wheelInterval={wheelInterval > 0 ? wheelInterval : 50}
-            labels={{ title: t("tp.title"), close: t("common.close") }}
-            closing={touchpadPresence.closing}
-            onClose={() => setVirtualTouchpadOpen(false)}
-          />
-        </div>
+        <FloatingTouchpad
+          onMouse={handleTouchpadEvent}
+          position={touchpadPos}
+          onPositionChange={(pos) => {
+            setTouchpadPos(pos);
+            persistSoon("tp", () => storage.setTouchpadPos(pos));
+          }}
+          wheelDirection={wheelDirection}
+          // wheelIntervalAtom's 0 sentinel is slider speed 100 (300 - speed * 3);
+          // map it to the touchpad's 50 ms default throttle rather than 0 ms
+          // (unthrottled) so fresh-install wheel pacing stays unchanged.
+          wheelInterval={wheelInterval > 0 ? wheelInterval : 50}
+          labels={{ title: t("tp.title"), close: t("common.close") }}
+          closing={touchpadPresence.closing}
+          onClose={() => setVirtualTouchpadOpen(false)}
+        />
       )}
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />

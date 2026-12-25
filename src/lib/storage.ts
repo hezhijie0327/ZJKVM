@@ -18,8 +18,6 @@ const KEYS = {
   wheelDirection: `${PREFIX}wheel-direction`,
   wheelInterval: `${PREFIX}wheel-interval`,
   jiggler: `${PREFIX}mouse-jiggler`,
-  toolbarCollapsed: `${PREFIX}toolbar-collapsed`,
-  toolbarPos: `${PREFIX}toolbar-pos`,
   keyboardPos: `${PREFIX}keyboard-pos`,
   touchpadPos: `${PREFIX}touchpad-pos`,
 } as const;
@@ -111,12 +109,6 @@ export const getJiggler = () => get(KEYS.jiggler);
 export const setJiggler = (v: "enable" | "disable") => set(KEYS.jiggler, v);
 
 /* UI */
-export const getToolbarCollapsed = () => get(KEYS.toolbarCollapsed) === "true";
-export const setToolbarCollapsed = (v: boolean) => set(KEYS.toolbarCollapsed, String(v));
-
-export const getToolbarPos = () => getJSON<{ x: number; y: number }>(KEYS.toolbarPos);
-export const setToolbarPos = (v: { x: number; y: number }) => set(KEYS.toolbarPos, JSON.stringify(v));
-
 export const getKeyboardPos = () => getJSON<{ x: number; y: number }>(KEYS.keyboardPos);
 export const setKeyboardPos = (v: { x: number; y: number }) => set(KEYS.keyboardPos, JSON.stringify(v));
 

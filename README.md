@@ -11,21 +11,22 @@
 
 ## 特性
 
-- **设备统一管理**:顶部设备面板一处连接采集卡 / HID 串口 / 麦克风与音量;状态芯片只读回读(链路 · 统计 · HID · LED · 固件)
+- **一体监视器控制台**:平面 `MonitorFrame` 框沿承载状态条与控制条,chrome 不遮挡远端画面;桌面强玻璃标题弹层、移动端底部四格动作坞(`设备 / 键盘 / 鼠标 / 工具`)+ 原生 `MobileSheet`;HID / 演示链路、分辨率帧率、NUM/CAPS/SCRL 锁定灯与 REC 计时直接显示在状态条上
+- **设备统一管理**:设备面板「连接 / 画面与声音」双分页集中管理采集卡、HID 串口、演示模式、权限与显示/音量设置;无信号首屏为平直双角胶带 `PaperSheet` 纸面接线引导单
 - **采集即插即用**:自动识别与热插拔监听,断流自动重连;预设与自定义分辨率实时切换(最高 4K),旋转(0°/90°/180°/270°)与缩放(75%–200%)
 - **完整键鼠注入**:物理键盘安全转发(IME / AltGr / 省电策略适配)、虚拟键盘(含小键盘)、绝对 / 相对双模式鼠标与触屏手势
 - **剪贴板与快捷键**:剪贴板逐键输入(可调速度、预览与中途取消)、组合键直通转发(适配 BIOS 按键场景)
 - **LED 与遥测回读**:NUM / CAPS / SCRL 锁定状态、固件版本、实时分辨率与实测帧率
 - **效率工具**:PNG 截图(下载 + 复制)、WebM 录制(边录边写盘)、画中画监视小窗
-- **演示模式**:无硬件体验完整控制台(虚拟采集卡 + 指令可视化回显)
-- **简体中文 / English** 界面,亮 / 暗 / 跟随系统主题(`@property` 整页交叉淡化,首帧防闪烁)
+- **演示模式**:无硬件体验完整控制台(虚拟采集卡 + 指令可视化回显,可从设备面板「连接」页、「工具」动作坞或「关于」一键开启)
+- **简体中文 / English** 界面,亮 / 暗 / OLED 黑 / 跟随系统四档主题(`@property` 整页交叉淡化,首帧防闪烁)
 - **Lighthouse 双端门禁**:桌面 + 移动端四项 100 分(Performance ≥ 90),零 webfont、零图片资源
 
 ## 快速开始
 
 ```bash
 pnpm install        # 安装依赖(包管理器:pnpm)
-pnpm dev            # 开发服务器 http://localhost:3010(无硬件?在「关于」里点「试用演示模式」)
+pnpm dev            # 开发服务器 http://localhost:3010(无硬件?点纸面「连接设备」或「关于」开启演示模式)
 pnpm build          # tsc --noEmit + vite build(两者都必须通过)
 pnpm lint           # Biome(格式化 + Lint)
 pnpm audit          # Lighthouse 门禁(先 build;LH_FORM_FACTOR=mobile 跑移动端)
@@ -53,13 +54,11 @@ ZJKVM 与 NanoKVM-USB 通过两条本机通道通信:
 src/
 ├── main.tsx / App.tsx   # 启动引导 + AppShell 布局组合
 ├── components/
-│   ├── stage/           # 舞台:视频 letterbox / 信号判定 / 无信号与接线图 / videoRect 几何
-│   ├── toolbar/         # 工具栏(录制 / 截图 / 画中画)与面板(设备 / 键盘 / 鼠标)
+│   ├── stage/           # 舞台:MonitorFrame 里的 <video> letterbox / 信号判定 / PaperSheet 引导单与接线图 / videoRect 几何
+│   ├── toolbar/         # 监视器控制条组装(录制 / 截图 / 画中画 / 全屏)、状态叶组件与面板(设备 / 键盘 / 鼠标 / 工具)
 │   ├── input/           # 鼠标入口与绝对 / 相对模式、物理键盘转发、触屏手势
-│   ├── keyboard/        # 虚拟键盘:键位数据 / 键帽 / 修饰键锁存(皮肤在 styles/kvm.css)
-│   ├── shell/           # 导航(含状态信息菜单)/ 能力横幅 / 关于弹窗
-│   └── shared/          # app 层共享原子(状态行 / 拖拽点),由包 fragments 组装
-├── （浮窗拖拽来自 @hezhijie0327/zjdesign/hooks 的 useDragPosition）
+│   └── shell/           # 全局导航(关于 / 安装 / 主题 / 语言)/ 能力横幅 / 关于弹窗
+├── （虚拟键盘 ./keyboard、虚拟触控板 ./touchpad、MonitorFrame / ActionDock / MobileSheet 均来自 @hezhijie0327/zjdesign）
 ├── lib/
 │   ├── device/          # 字节级协议层:CH9329 帧序 + HID 键表(勿动,见 AGENTS.md)
 │   ├── i18n/            # 词库(EN 基准,zh 镜像)

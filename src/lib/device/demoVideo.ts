@@ -1,3 +1,4 @@
+import { tokenValue } from "@hezhijie0327/zjdesign/hooks";
 import { KeycodeMap } from "@hezhijie0327/zjdesign/keyboard";
 import type { TKey } from "@/lib/i18n/en";
 import { t } from "@/state/t";
@@ -32,19 +33,21 @@ const H = 720;
 
 const BAR_COLORS = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"];
 
-// The fake desktop always paints the dark palette — a documented snapshot of
-// the package's dark-theme token values (ZJDesign src/tokens/tokens.css):
-// bg / ink / ink-2 / accent-strong / danger / line (the ruled-paper grid).
-// A canvas painter needs literal strings; re-sync by hand when the family
-// tokens change.
-const CANVAS = {
-  bg: "#161512",
-  ink: "#eee9de",
-  ink2: "#b4aea1",
-  accent: "#e6b94a",
-  danger: "#ee8575",
-  line: "rgba(60, 55, 46, 0.6)",
-} as const;
+// The fake desktop paints a fixed dark studio backdrop in every UI theme, so
+// colors come from the package's dark token RULES via tokenValue (never mid-
+// crossfade computed styles). Refreshed at most once per second — tokenValue
+// scans stylesheets, so never call it per 24fps frame. Fallbacks cover only
+// the pre-stylesheet edge; BAR_COLORS above are fixed test-signal bars.
+function readPalette() {
+  return {
+    bg: tokenValue("--bg", true) || "#161512",
+    line: tokenValue("--surface-2", true) || "#2a2722",
+    ink: tokenValue("--ink", true) || "#eee9de",
+    ink2: tokenValue("--ink-2", true) || "#b4aea1",
+    accent: tokenValue("--accent-strong", true) || "#e6b94a",
+    danger: tokenValue("--danger", true) || "#ee8575",
+  };
+}
 
 /* ── Key name decode: usage → localized keycap name ──────────────────────── */
 
@@ -142,17 +145,24 @@ export function createDemoStream(): DemoStream {
 
   let raf = 0;
   let sweep = 0;
+  let palette = readPalette();
+  let paletteAt = -Infinity;
 
   function draw(): void {
     const now = new Date();
+    const nowMs = now.getTime();
+    if (nowMs - paletteAt >= 1000) {
+      palette = readPalette();
+      paletteAt = nowMs;
+    }
     sweep = (sweep + 1.7) % (W + 200);
 
     // Warm dark studio backdrop (family dark palette)
-    ctx.fillStyle = CANVAS.bg;
+    ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Ruled paper grid
-    ctx.strokeStyle = CANVAS.line;
+    // Subtle grid on the recessed surface-2 tone
+    ctx.strokeStyle = palette.line;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 0; x <= W; x += 64) {
@@ -175,7 +185,7 @@ export function createDemoStream(): DemoStream {
     ctx.globalAlpha = 1;
 
     // Liveness sweep line
-    ctx.strokeStyle = CANVAS.accent;
+    ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(sweep - 100, 120);
@@ -183,29 +193,29 @@ export function createDemoStream(): DemoStream {
     ctx.stroke();
 
     // Title
-    ctx.fillStyle = CANVAS.ink;
+    ctx.fillStyle = palette.ink;
     ctx.font = "600 44px ui-sans-serif, system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`ZJKVM ${t("demo.title")}`, 48, 200);
 
-    ctx.fillStyle = CANVAS.ink2;
+    ctx.fillStyle = palette.ink2;
     ctx.font = "24px ui-monospace, Menlo, monospace";
     ctx.fillText(`${W}×${H} · 24fps · ${t("demo.uvc")}`, 48, 236);
 
     // Clock
     const clock = now.toLocaleTimeString("en-GB");
-    ctx.fillStyle = CANVAS.accent;
+    ctx.fillStyle = palette.accent;
     ctx.font = "700 72px ui-monospace, Menlo, monospace";
     ctx.textAlign = "right";
     ctx.fillText(clock, W - 48, 220);
 
     // Keyboard report echo (holds the last non-zero report so typing is visible)
     ctx.textAlign = "left";
-    ctx.fillStyle = CANVAS.ink2;
+    ctx.fillStyle = palette.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     const released = state.keys.every((b) => b === 0);
     ctx.fillText(`${t("demo.hidLabel")} — ${released ? t("demo.hidReleased") : t("demo.hidHeld")}`, 48, 320);
-    ctx.fillStyle = CANVAS.ink;
+    ctx.fillStyle = palette.ink;
     ctx.font = "700 30px ui-monospace, Menlo, monospace";
     const echo = released ? state.keysEcho : state.keys;
     const hex = echo.map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
@@ -220,17 +230,17 @@ export function createDemoStream(): DemoStream {
         .filter((b) => b !== 0)
         .map(keyName),
     ].join(" + ");
-    ctx.fillStyle = CANVAS.accent;
+    ctx.fillStyle = palette.accent;
     ctx.font = "24px ui-monospace, Menlo, monospace";
     ctx.fillText(names ? `${t("demo.keysLabel")} ${names}` : t("demo.keysNone"), 48, 404);
 
     // Mouse echo
-    ctx.fillStyle = CANVAS.ink2;
+    ctx.fillStyle = palette.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     ctx.fillText(t("demo.mouseLabel"), 48, 470);
     const btnNames = ["L", "R", "M", "B4", "B5"];
     const activeBtns = btnNames.filter((_, i) => (state.buttons >> i) & 1);
-    ctx.fillStyle = CANVAS.ink;
+    ctx.fillStyle = palette.ink;
     ctx.font = "700 26px ui-monospace, Menlo, monospace";
     ctx.fillText(
       `x ${(state.mouseX * W).toFixed(0)}  y ${(state.mouseY * H).toFixed(0)}  [${activeBtns.join("+") || "—"}]  wheel ${state.wheel > 0 ? "+" : ""}${state.wheel}`,
@@ -238,7 +248,7 @@ export function createDemoStream(): DemoStream {
       506,
     );
 
-    ctx.fillStyle = CANVAS.ink2;
+    ctx.fillStyle = palette.ink2;
     ctx.font = "20px ui-monospace, Menlo, monospace";
     ctx.fillText(`${t("demo.reports")}: ${state.reportCount}`, 48, 652);
 
@@ -246,7 +256,7 @@ export function createDemoStream(): DemoStream {
     const cx = state.mouseX * W;
     const cy = state.mouseY * H;
     const pressed = state.buttons !== 0;
-    ctx.strokeStyle = pressed ? CANVAS.danger : CANVAS.accent;
+    ctx.strokeStyle = pressed ? palette.danger : palette.accent;
     ctx.lineWidth = pressed ? 4 : 2;
     ctx.beginPath();
     ctx.arc(cx, cy, pressed ? 22 : 16, 0, Math.PI * 2);

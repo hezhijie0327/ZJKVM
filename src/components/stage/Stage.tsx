@@ -1,5 +1,5 @@
 import { toast as pushToast, Spinner } from "@hezhijie0327/zjdesign";
-import { CANVAS_PILL, cn } from "@hezhijie0327/zjdesign/styles";
+import { CANVAS_PILL, cn, MEASURE } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
 import { Toolbar } from "@/components/toolbar";
@@ -19,10 +19,11 @@ import { connectVideo, videoRetrySuppressed } from "@/state/connection";
 import { NoSignal, StageNotice } from "./NoSignal";
 import { useVideoStats } from "./useVideoStats";
 
-/** The KVM stage: full-bleed ruled-paper surface, capture stream letterboxed
- *  in the middle, toolbar + REC floating above; video stats live in the
- *  statusbar pill (Statusbar) so the picture content stays clean. */
-export function Stage() {
+/** The KVM stage: warm paper desk (`--bg`) holding ONE MonitorFrame on the
+ *  same MEASURE track as NavBar; chrome rides the frame seams, the capture
+ *  stream letterboxes inside the fixed-dark media well, and chrome never
+ *  floats over the picture. Fullscreen expands the frame flush to viewport. */
+export function Stage({ fullscreen }: { fullscreen: boolean }) {
   const { t } = useI18n();
   const stream = useAtomValue(videoStreamAtom);
   const rotation = useAtomValue(rotationAtom);
@@ -122,9 +123,6 @@ export function Stage() {
     };
     videoEl?.addEventListener("loadedmetadata", onMeta);
     videoEl?.addEventListener("resize", onMeta);
-    // The poll is a grace fallback, not a monitor: once the source judged
-    // live it stops (a transient re-buffer on a live picture must not flip
-    // the stage to "silent" three seconds later).
     const timer = window.setInterval(() => {
       if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
         setSignal("live");
@@ -145,17 +143,28 @@ export function Stage() {
   const transform = rotation === 0 ? undefined : `rotate(${rotation}deg)`;
   const zoom = scale === "auto" ? undefined : `scale(${scale})`;
 
-  return (
+  const overlay = (
     <>
-      {/* The monitor: the video rides in the family media shell (MediaEmbed's
-          hairline rounded card) lifted off the paper desk, so the letterbox
-          reads inside the frame instead of as bare ruled paper. */}
-      <div
-        className={cn(
-          "absolute inset-2 overflow-hidden rounded-xl border border-line bg-paper shadow-card md:inset-3",
-          !stream && "invisible",
-        )}
-      >
+      {stream && signal === "pending" && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className={cn(CANVAS_PILL, "inline-flex items-center gap-1.5 px-3 py-1 text-xs text-ink-2")}>
+            <Spinner size={3} />
+            {t("stage.waiting")}
+          </span>
+        </div>
+      )}
+      {stream && signal === "silent" && <StageNotice inert title={t("stage.noHdmi")} />}
+      {!stream && <NoSignal onConnect={() => setActivePanel("devices")} />}
+    </>
+  );
+
+  return (
+    <div
+      className={
+        fullscreen ? "absolute inset-0 flex flex-col" : cn(MEASURE, "absolute inset-0 flex flex-col py-2 sm:py-3")
+      }
+    >
+      <Toolbar fullscreen={fullscreen} overlay={overlay}>
         {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
         <video
           id="video"
@@ -164,37 +173,22 @@ export function Stage() {
           playsInline
           disablePictureInPicture={false}
           aria-label={t("stage.title")}
-          className={cn("absolute inset-0 size-full touch-none bg-black object-contain select-none", mouseStyle)}
+          className={cn(
+            "absolute inset-0 size-full touch-none bg-black object-contain select-none",
+            mouseStyle,
+            !stream && "invisible",
+          )}
           style={{ transform: [transform, zoom].filter(Boolean).join(" ") || undefined }}
         />
-      </div>
-
-      {/* Stats live in their own subscriber so the 1 Hz readout never
-          re-renders the stage tree. */}
-      <VideoStatsBridge videoEl={videoEl} />
-
-      {stream && signal === "pending" && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <span
-            className={cn(CANVAS_PILL, "inline-flex items-center gap-1.5 border-line/80 px-3 py-1 text-xs text-ink-2")}
-          >
-            <Spinner size={3} />
-            {t("stage.waiting")}
-          </span>
-        </div>
-      )}
-
-      {stream && signal === "silent" && <StageNotice inert title={t("stage.noHdmi")} />}
-
-      {!stream && <NoSignal onConnect={() => setActivePanel("devices")} />}
-
-      <Toolbar />
-    </>
+        {/* 1 Hz stats publish in their own subscriber so Stage never re-renders. */}
+        <VideoStatsBridge videoEl={videoEl} />
+      </Toolbar>
+    </div>
   );
 }
 
 /** Publishes the 1 Hz fps/size readout into the global atom consumed by the
- *  navigation info menu. Isolated so the whole Stage does not re-render. */
+ *  monitor status strip. Isolated so the whole Stage does not re-render. */
 function VideoStatsBridge({ videoEl }: { videoEl: HTMLVideoElement | null }) {
   const setStats = useSetAtom(videoStatsAtom);
   const stats = useVideoStats(videoEl);

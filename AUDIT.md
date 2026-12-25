@@ -77,9 +77,9 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 
 | Surface | Action | Expected |
 |---|---|---|
-| Cold start | Load `/` (no hardware) | No-signal state: serif heading + wiring diagram (WiringDiagram) + connect button; no console errors |
+| Cold start | Load `/` (no hardware) | Inside MonitorFrame: straight two-tape PaperSheet (icon disc + serif h1 + WiringDiagram + ONE gold connect Button, no watermark overlap, no ruled stage texture, no footer); no console errors |
 | Demo mode | About page "试用演示模式" (Try demo mode) | Test pattern on screen, a single demo toast, status chips lit; `window.__zjkvmDemo` ready |
-| Device panel | Toolbar device button | Four sections SERIAL · AUDIO · VIDEO · PERMISSIONS; permission chips read-only; opens on demand; button states honest when no hardware |
+| Device panel | Monitor frame device button (or paper CTA) | Titled Popover (desktop) / MobileSheet (mobile); two tabs 连接 (serial, capture device/open/disconnect, demo row, permissions; open-video and open-serial both visible without scrolling) and 画面与声音 (resolution, custom size with INPUT_IDLE hairline borders, rotation, scale, volume); button states honest when no hardware |
 | Virtual keyboard | Toolbar keyboard button | Float/drawer rises; after clicking a key, `__zjkvmDemo.state` echoes the corresponding HID report; modifier keys sticky; both Esc and the close button dismiss it |
 | Physical keyboard forwarding | Type keys with the page focused | Keystrokes land in `__zjkvmDemo.state`; auto-paused while an input is focused; not forwarded during IME composition |
 | Mouse absolute mode | Move/click on the video | Coordinates mapped through videoRect (letterbox + rotation + scale inverse solve); demo echoes absolute-coordinate reports |
@@ -90,14 +90,16 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 | Screenshot / recording | Toolbar | PNG download + copy; WebM recording with REC timer; a disk-write failure stops the session immediately; a lost save stream also stops it |
 | Picture-in-picture | PiP button | Monitor mini-window floats out (when supported); the button does not appear when unsupported |
 | LED / firmware readback | After connecting | NUM/CAPS/SCRL three lights track real state; firmware-version chip; 3s polling, transient failures silent |
-| Theme | Cycle button auto→light→dark | Whole-page cross-fade; persists across reload; button label and icon update with the state |
+| Theme | Cycle button auto→light→dark→black (T shortcut too) | Whole-page cross-fade incl. OLED .black; persists across reload; button label and icon update with the state |
 | Language | zh↔en | All UI copy flips, `html.lang` stays in sync, persisted |
-| Settings persistence | Change any setting, then reload | `zjkvm-*` keys restored item by item (resolution/rotation/scale/mouse mode/toolbar position/keyboard position) |
-| Toolbar drag | Drag the toolbar | Free drag on both form factors + remembered position; clamp uses the actual pill width |
-| Status info menu | Navigation activity button | Stats (resolution/frame rate), demo (stoppable), HID, LED, firmware chips; with no signal the stats chip shows the "No HDMI signal" copy |
+| Settings persistence | Change any setting, then reload | `zjkvm-*` keys restored item by item (resolution/rotation/scale/mouse mode/keyboard position/touchpad position) |
+| Monitor chrome layout | Resize desktop ↔ mobile / landscape phone | Desktop controls sit on MonitorFrame seams (zero overlay on remote pixels); no floating draggable pill (retired); package `useIsMobile()` switches to bottom ActionDock + MobileSheet only for coarse pointers with phone-sized width or height |
+| Monitor status strip | Read the MonitorFrame top strip | LinkStatusChip (HID on/off, demo, connecting), mono resolution/fps readout (`md+` on desktop), NUM/CAPS/SCRL LED chips (`lg+`), REC badge while recording; firmware in DevicePanel `连接` and About; demo stoppable from DevicePanel / Tools / About |
 | Overlay focus | Open/close each overlay | Every item of the §4.0 contract holds |
-| No-signal retry | Connect a capture card with no HDMI | After a 3s grace period it escalates to the wiring guide; on stream loss it auto-reconnects twice (400ms/2500ms), then gives up with a toast |
-| Mobile | 375×812 | No horizontal overflow; virtual-keyboard control cluster hidden; touch gestures usable; footer copyright line |
+| Fullscreen | Click Fullscreen (trusted click on headed desktop for OS transition) | Native fullscreen on `document.documentElement`: Navigation unmounted, `main` and MonitorFrame fill viewport with `data-fullscreen` (radius/border/shadow zero), body-portaled Popover/Modal/MobileSheet/keyboard open and receive pointer hits; exit restores header and MEASURE |
+| Nested Modal | Keyboard panel → type ASCII → `预览并输入` → press Escape | Paste preview Modal opens with focus inside; first Escape closes ONLY the Modal (panel stays open via `anyModalOpen()` guard); second Escape closes the panel |
+| No-signal retry | Connect a capture card with no HDMI | After a 3s grace period it escalates to the inert wiring guide (clicks pass through); on stream loss it auto-reconnects twice (400ms/2500ms), then gives up with a toast |
+| Mobile | 375×812 and 320×720 | `docScrollH === innerHeight`, no horizontal overflow, zero buttons outside viewport; bottom ActionDock + MobileSheet (scrim blur, focus on close button on open, Tab trap, Esc closes and returns focus to the dock trigger via real click); virtual keyboard full-width glass sheet; touch gestures usable; no footer |
 
 ### 4.0 Overlay and focus contract (every item is an assertion)
 
@@ -107,6 +109,15 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 - **Popover**: on close, focus returns to the trigger button (except when closed
   by an outside pointerdown — focus stays where the user clicked, disclosure
   pattern); assert that after close `activeElement` is the trigger button.
+- **MobileSheet**: on open focus lands on the `PanelHeader` close button
+  (`[data-dialog-close]`); Tab is trapped inside the sheet; scrim / Escape close
+  and focus returns to the trigger (`previouslyFocused` — assert with a real
+  mouse/CDP click or keyboard activation, because synthetic `el.click()` does
+  not focus the trigger first).
+- **Stacked Modal guard**: `Toolbar`'s `closePanel` checks `anyModalOpen()`
+  (`[role="dialog"][aria-modal="true"]:not(.kvm-sheet)`); never bypass it with a
+  raw `() => setActivePanel(null)` `onClose`, or modal clicks/Escape will dismiss
+  both the dialog and the underlying panel.
 - **Disclosure buttons always use `aria-expanded`** (IconButton `expanded` prop),
   never aria-pressed; the record button is the exception — it is a state button
   and uses aria-pressed.
@@ -167,8 +178,10 @@ the check is fixed on its own:
   `supportsKeyboardLock()`; a failed fullscreen request does not lock keys; the
   mobile branch's target element must be truly mounted (the lesson from a missing
   ref disabling the whole keyboard is already in the §6 race/mount review).
-- **Registered deviations (deliberately not adopted)**: side-docked toolbar (the
-  floating pill is family syntax), idle auto-fade (a persistent toolbar is KVM
+- **Registered deviations (deliberately not adopted)**: side-docked toolbar (chrome
+  rides the MonitorFrame's own control bar, never a side rail), floating overlay
+  toolbar pill over the picture (retired in the MonitorFrame refresh — chrome on
+  seams never covers remote pixels), idle auto-fade (a persistent toolbar is KVM
   semantics), Wake Lock (no need), beforeunload session warning (no volatile
   remote session).
 
@@ -218,7 +231,7 @@ Headless essentials:
 
 ```js
 // 1. Horizontal-overflow scan (375/320 viewports): elements with scrollWidth > innerWidth should be 0
-//    (registered exception: at 320px the toolbar dock is an overflow-x-auto scroll row; clipping is by design)
+//    and no monitor/dock button bounding box extends past the viewport (no scrolling toolbar exception)
 // 2. a11y quick scan: button[aria-label] coverage 100% (icon-only buttons);
 //    role="switch" toggles keep aria-checked in sync; disclosure buttons aria-expanded
 // 3. Demo command echo: assert __zjkvmDemo.state after virtual keyboard/mouse operations
@@ -240,9 +253,10 @@ Headless essentials:
 
 ### 5.2 Screenshot walkthrough
 
-Fixed viewport + stepped scroll: four sizes 320 / 375 / 768 / 1440 × both
-light/dark themes; interaction states (virtual keyboard open, device panel open,
-info menu open, About modal, demo banner). fullPage is forbidden.
+Fixed viewport + stepped scroll: four sizes 320 / 375 / 768 / 1440 ×
+light/dark/black themes; interaction states (virtual keyboard open, device panel
+both tabs open, paste preview Modal over panel, About modal, demo running,
+fullscreen frame, mobile sheet open). fullPage is forbidden.
 
 ## 6. Code audit dimensions (scan checklist)
 

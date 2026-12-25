@@ -1,185 +1,31 @@
-import {
-  formatDuration,
-  IconButton,
-  InstallAppButton,
-  LanguageToggle,
-  NavBar,
-  Popover,
-  ThemeToggle,
-} from "@hezhijie0327/zjdesign";
+import { IconButton, InstallAppButton, LanguageToggle, NavBar, ThemeToggle } from "@hezhijie0327/zjdesign";
 import { Wordmark } from "@hezhijie0327/zjdesign/brand";
-import { CHIP_OUTLINE, cn, EYEBROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
-import { useAtomValue, useSetAtom } from "jotai";
-import { Activity, Info } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useSetAtom } from "jotai";
+import { Info } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import {
-  aboutOpenAtom,
-  demoModeAtom,
-  firmwareAtom,
-  ledsAtom,
-  recordingAtom,
-  recordingDurationAtom,
-  usbConnectedAtom,
-  videoStatsAtom,
-  videoStreamAtom,
-} from "@/state/atoms";
-import { stopDemoMode } from "@/state/connection";
-import type { LedState } from "@/types";
+import { aboutOpenAtom } from "@/state/atoms";
 
-function LedChip({ label, on, hint }: { label: string; on: boolean; hint: string }) {
-  const { t } = useI18n();
-  return (
-    <span
-      role="img"
-      className={cn(STATUS_CHIP, on && "border-accent text-accent")}
-      title={hint}
-      aria-label={`${label} ${on ? t("common.on") : t("common.off")}`}
-    >
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", on ? "bg-accent-strong" : "bg-line")} />
-      {label}
-    </span>
-  );
-}
-
-function LedRow({ leds }: { leds: LedState }) {
-  const { t } = useI18n();
-  const hint = t("led.hint");
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1">
-      <LedChip label={t("led.num")} on={leds.num} hint={hint} />
-      <LedChip label={t("led.caps")} on={leds.caps} hint={hint} />
-      <LedChip label={t("led.scroll")} on={leds.scroll} hint={hint} />
-    </span>
-  );
-}
-
-/** Navigation bar: sticky glass, serif wordmark with the family golden period. */
+/** Global chrome only: wordmark left, family action quartet right (help ·
+ *  install · theme · language). Link/telemetry/LED readback lives directly on
+ *  the monitor frame's status strip, not hidden behind an info popover. */
 export function Navigation() {
   const { t, lang, setLang } = useI18n();
   const setAboutOpen = useSetAtom(aboutOpenAtom);
-  const demo = useAtomValue(demoModeAtom);
-  const leds = useAtomValue(ledsAtom);
-  const usb = useAtomValue(usbConnectedAtom);
-  const firmware = useAtomValue(firmwareAtom);
-  const stream = useAtomValue(videoStreamAtom);
-  const stats = useAtomValue(videoStatsAtom);
-  const recording = useAtomValue(recordingAtom);
-  const duration = useAtomValue(recordingDurationAtom);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const infoAnchorRef = useRef<HTMLButtonElement>(null);
-  // Stable popover closes: this bar re-renders at 1 Hz while stats/recording
-  // tick, and the Popover re-subscribes its document listeners per identity.
-  const closeInfo = useCallback(() => setInfoOpen(false), []);
 
   return (
-    <>
-      <NavBar
-        actions={
-          <>
-            {/* project-specific items ride left of the shared family group
-                (install → theme → language always anchors the right edge) */}
-            {recording && (
-              <span className={cn(STATUS_CHIP, "border-danger/60 text-danger")} title={t("nav.recording")}>
-                <span aria-hidden="true" className="kvm-rec-dot size-1.5 rounded-full bg-danger" />
-                REC{" "}
-                <span aria-hidden="true" className="hidden sm:inline">
-                  {formatDuration(duration * 1000)}
-                </span>
-              </span>
-            )}
-
-            <div className="relative">
-              <IconButton
-                ref={infoAnchorRef}
-                label={t("status.info")}
-                active={infoOpen}
-                expanded={infoOpen}
-                onClick={() => setInfoOpen((open) => !open)}
-              >
-                <Activity aria-hidden="true" className="size-4" />
-              </IconButton>
-              <Popover
-                open={infoOpen}
-                onClose={closeInfo}
-                side="bottom"
-                align="end"
-                anchorRef={infoAnchorRef}
-                className="w-72"
-              >
-                <div className="p-3">
-                  <p aria-hidden="true" className={cn(EYEBROW, "pb-2")}>
-                    STATUS
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {stream &&
-                      (stats.width > 0 ? (
-                        <>
-                          <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                            {stats.width}×{stats.height}
-                          </span>
-                          {stats.fps !== null && stats.fps > 0 && (
-                            <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                              {stats.fps} fps
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className={STATUS_CHIP} title={t("status.statsHint")}>
-                          {t("stage.noHdmi")}
-                        </span>
-                      ))}
-                    {demo && (
-                      <button
-                        type="button"
-                        className={cn(CHIP_OUTLINE, "gap-1.5 border-accent text-accent")}
-                        title={t("status.demoStop")}
-                        onClick={() => stopDemoMode()}
-                      >
-                        <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-strong" />
-                        {t("status.demo")}
-                      </button>
-                    )}
-                    {usb !== null && (
-                      <span
-                        role="img"
-                        aria-label={`${t("status.hid")} ${usb ? t("common.on") : t("common.off")}`}
-                        className={cn(STATUS_CHIP, usb ? "border-ok/60 text-ok" : "border-warning/60 text-warning")}
-                        title={t("status.hidHint")}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={cn("size-1.5 rounded-full", usb ? "bg-ok" : "bg-warning")}
-                        />
-                        {t("status.hid")}
-                      </span>
-                    )}
-                    <LedRow leds={leds} />
-                    {firmware && <span className={STATUS_CHIP}>{t("status.fw", { v: firmware })}</span>}
-                  </div>
-                </div>
-              </Popover>
-            </div>
-
-            <IconButton label={t("nav.help")} onClick={() => setAboutOpen(true)}>
-              <Info aria-hidden="true" className="size-4" />
-            </IconButton>
-
-            <InstallAppButton />
-
-            <ThemeToggle variant="tri" />
-
-            <LanguageToggle onClick={() => setLang(lang === "zh" ? "en" : "zh")} />
-          </>
-        }
-      >
-        <Wordmark>ZJKVM</Wordmark>
-      </NavBar>
-      {/* Recording transitions announced once — the visible REC chip keeps its
-          timer silent (aria-hidden) so screen readers get events, not ticks. */}
-      <span className="sr-only" role="status">
-        {recording ? t("rec.live") : ""}
-      </span>
-    </>
+    <NavBar
+      actions={
+        <>
+          <IconButton label={t("nav.help")} onClick={() => setAboutOpen(true)}>
+            <Info aria-hidden="true" className="size-4" />
+          </IconButton>
+          <InstallAppButton />
+          <ThemeToggle variant="tri" />
+          <LanguageToggle onClick={() => setLang(lang === "zh" ? "en" : "zh")} />
+        </>
+      }
+    >
+      <Wordmark>ZJKVM</Wordmark>
+    </NavBar>
   );
 }

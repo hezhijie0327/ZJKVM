@@ -1,204 +1,313 @@
 # DESIGN.md — ZJKVM design language (ZJ family app-form extension)
 
-ZJKVM is the first **app-form** member of the ZJ design family (see zjblog
-`DESIGN.md`): the blog defines the family syntax; this document validates its
-extension to a real-time control interface. The six family principles are
-unchanged (warm-paper / ink / amber-gold, content first, paper physics, zero
-webfont, fast, restraint); this document records only KVM-specific extensions and
-deviations, all registered.
+ZJKVM is the app-form **console** member of the ZJ design family. The family
+syntax lives in ZJBlog `DESIGN.md` (§1–18) and is packaged in
+`@hezhijie0327/zjdesign` (`DESIGN.md`); this file records only the KVM-domain
+extensions, compositions, and registered deviations. The family principles are
+unchanged: warm paper / carbon ink / burnished amber, **material trinity**
+(Paper = content, Glass = floating chrome above content, Ink = solid stamp
+controls), physical paper torque & light, editorial typography, φ perception
+scales on a 4px ergonomic grid, zero webfont, and a settled page with zero
+perpetual loops.
 
 ## 1. Tokens: inherited from `@hezhijie0327/zjdesign/tokens`, zero changes
 
-`src/styles/global.css` imports `@hezhijie0327/zjdesign/tokens` directly (31 `@property`-registered color tokens, two levels of warm shadows, three-track system fonts, 10 keyframes, paper language, behaviors). KVM adds no new color tokens — all state semantics land on existing tokens:
+`src/styles/global.css` imports `@hezhijie0327/zjdesign/tokens` directly and
+registers `@source` on the package `dist` (so fragment classes inside shipped JS
+are generated) plus `src/`. KVM defines **no** color tokens — semantics land on
+existing tokens and package fragments:
 
-| Semantics | token |
+| Semantics | Token / brick |
 | --- | --- |
-| Connected | `--ok` (status-bar VIDEO/SERIAL/DEMO dots and outlines) |
-| Connecting | `--warning` |
-| Recording | `--danger` (pulsing dot + REC timer) |
-| Lit / emphasis | `--accent-strong` + `--accent-contrast` (LED lights, selected segment, primary button) |
-| Stage ground | `--surface-2` + horizontal ruled-line paper texture (32px rhythm, same language as the blog's 31px ruled lines) |
+| Desk ground (stage behind the monitor) | `--bg` (`bg-bg`) — clean warm rag paper, **no ruled-line texture** |
+| Monitor frame shell & seam strips | `--surface` (`bg-surface`) + `border-line` + `shadow-card` (`MONITOR_FRAME` / `MONITOR_BAR`) |
+| Recessed tracks / hover / section bands | `--surface-2` (`Segmented` track, `SectionLabel` band, icon hover) |
+| Media well & letterbox | Fixed `bg-black` inside `MONITOR_WELL` (family §3 fixed-dark letterbox exemption — stays black in light / dark / OLED) |
+| No-signal guide surface | `--paper` cotton sheet via package `PaperSheet` (`bg-paper`, contour drop-shadow, sibling `Tape`) |
+| Floating chrome (NavBar, Popover, MobileSheet, keyboard, touchpad, toast) | Optical glass `--glass` / `--glass-strong` (`border-glass-line`, `shadow-glass`, `backdrop-blur-glass backdrop-saturate-125`), never on reading content sheets |
+| Connected / HID on | `StatusChip` tone `ok` (celadon `--ok` dot); LED on chip `STATUS_CHIP` + `border-accent bg-accent-soft text-accent` |
+| Connecting / HID pending | `StatusChip` tone `pending` (`--warning` dot) |
+| Demo mode | `StatusChip` tone `demo` (`--accent-strong` dot + accent border) |
+| Recording | `Badge` `tone="danger" variant="soft"` (`bg-danger-soft text-danger`) + `.kvm-rec-dot` pulse dot + `aria-hidden` mono timer |
+| Lit / primary action | `Button` `variant="primary"` (`bg-accent-strong text-accent-contrast`) — ONE gold primary per surface |
 
-The theme mechanism ships from the package: the `.dark` class, whole-page token
-cross-fade (0.3s) + 350ms stand-down, the `<head>` anti-flicker script
-(`THEME_BOOTSTRAP`, injected by `vite.config.ts`), theme-color dual-meta
-convergence; the app drives it with the package hooks
-(`applyThemeStyle` / `readThemeStyle` / `watchSystemTheme`). **Difference**: KVM
-adds a manual four-step cycle (auto→light→dark→black, the family default), because users watching a
-monitor feed need to force light mode.
+Theme mechanism ships verbatim from the package: `.dark` + `.black` OLED tier,
+`@property` whole-page color cross-fade, `THEME_BOOTSTRAP` injected by
+`vite.config.ts` (no hand-maintained fork), dual `theme-color` metas converged by
+package hooks, and the **four-step cycle `auto → light → dark → black`** driven
+by package `ThemeToggle` (`variant="tri"`) and `ShortcutLayer` (`T` shortcut using
+`nextThemeStyle`). KVM adds no theme fork and needs no forced-light deviation.
 
-## 2. Layout: from "page" to "stage"
+## 2. Layout: ONE flat MonitorFrame, chrome on seams, never over pixels
 
-The blog's `AppShell` (navigation / body / footer) becomes **navigation / stage /
-footer** here, composed directly with `@hezhijie0327/zjdesign/layout`'s `AppShell`:
+KVM composes package `AppShell` (`./layout`) with **`fullBleed`** and package
+`MonitorFrame` (`.`, `./media`):
 
+```text
+AppShell fullBleed (outer flex col min-h-dvh bg-bg; footer & BackToTop omitted)
+├── Navigation (package NavBar, optical glass, h-14, inner MEASURE track)
+│   ├── Left: Wordmark "ZJKVM" + brand period (verbatim family signature, no separate logo)
+│   └── Right: About IconButton · InstallAppButton · ThemeToggle (tri) · LanguageToggle
+│   (Navigation + CapabilityBanner unmount while document.fullscreenElement is set)
+├── CapabilityBanner (package Alert tone="warning" rounded-none hairline band, only when APIs missing)
+└── <main id="stage"> (AppShell mainId="stage", flex-1 min-h-0 relative overflow-hidden bg-bg)
+    └── Track wrapper: MEASURE + absolute inset-0 flex col py-2 sm:py-3 (fullscreen: absolute inset-0, no MEASURE)
+        └── MonitorFrame (package: MONITOR_FRAME rounded-card border-line bg-surface shadow-card flex col)
+            ├── Status strip (MONITOR_BAR min-h-9)
+            │   ├── status: LinkStatusChip (StatusChip size="compact") + StatsReadout (mono tabular-nums)
+            │   └── statusActions: RecBadge (when recording) · LedReadout (NUM/CAPS/SCRL, lg+) [mobile: + Record & Fullscreen square IconButtons]
+            ├── Control bar (MONITOR_BAR min-h-12 — desktop / non-coarse branch only)
+            │   ├── controls: 3 Button ghost triggers (Cable 设备 / Keyboard 键盘 / Mouse 鼠标, h-9 rounded-field, label sm:inline)
+            │   │   └── each anchored to strong-glass Popover variant="strong" title={label} (sticky PanelHeader) w-88 (keyboard w-96)
+            │   └── controlActions: Record · Snapshot · PiP (capability-gated) · Fullscreen (IconButton shape="square")
+            ├── Media well (MONITOR_WELL relative min-h-0 flex-1 bg-black)
+            │   ├── <video id="video"> absolute inset-0 size-full object-contain (invisible when no stream, never unmounted)
+            │   └── overlay slot (package wrapper: z-20 pointer-events-none)
+            │       ├── pending: CANVAS_PILL waiting chip + Spinner
+            │       ├── silent HDMI (>3s live track without dimensions): inert StageNotice (pointer-events pass-through)
+            │       └── no stream: NoSignal interactive PaperSheet guide + ONE primary Button -> opens DevicePanel
+            └── Bottom dock (phone-class branch only): dock seam -> ActionDock (设备 · 键盘 · 鼠标 · 工具)
+                └── Native MobileSheet (title -> sticky PanelHeader, strong-glass SHEET, bg-scrim-modal scrim)
+
+App-owned package floats & globals (no positioned z-* wrapper divs around them):
+├── VirtualKeyboard (@hezhijie0327/zjdesign/keyboard) — optical glass, own z-90, controlled position (zjkvm-keyboard-pos)
+├── FloatingTouchpad (@hezhijie0327/zjdesign/touchpad) — optical glass, own z-90, controlled position (zjkvm-touchpad-pos)
+├── AboutModal (package Modal on bg-paper, paper-in / paper-out)
+├── MobileSheet from Toolbar when phone-class (one active ConsolePanel at a time; "tools" panel is phone-dock only)
+└── ShortcutLayer + Toaster (package)
 ```
-Navigation   h-14 sticky frosted glass, serif wordmark ZJKVM + gold period (family signature, verbatim)
-  └─ Status info menu  Activity icon button → popover: stats (resolution/frame rate) · demo (stoppable)
-                  · HID · LED · firmware chips; the REC chip lives on the navigation's right (duration folds below sm)
-Stage        AppShell <main id="stage"> (flex-1, horizontal ruled-line paper texture ground)
-  └─ Monitor     the stream rides in a MediaEmbed-style hairline card (a local <video>, not the iframe embed
-                rounded card: inset-2/3 rounded-xl border-line bg-surface-2 shadow-card),
-                letterboxing inside the frame — a physical monitor on the paper desk,
-                not a full-bleed crop
-  ├─ Toolbar     top floating glass pill (free drag + collapse, identical on both form factors);
-  │             Devices (device panel: capture card / serial / audio managed together, plus video settings) · Keyboard · Mouse
-  ├─ No-signal state   serif heading + wiring diagram (WiringDiagram) + paper-strip connect button
-  ├─ Waiting chip   pending hint when the stream is attached but has no dimensions
-  └─ No-HDMI state  escalates to the wiring guide after a 3s grace period
-Footer       the single family Footer from @hezhijie0327/zjdesign/layout via AppShell
-             (the family Footer: FRAME width, py-8)
-```
 
-**Feedback and actions separated (registered)**: device **readback** feedback is
-gathered into the navigation's status info menu; connection actions are gathered
-into the toolbar's **device panel** (capture-card connection and display settings
-/ HID serial / microphone permission and volume); the device panel opens on demand
-on cold start / no signal (the connection gate has been retired). The earlier
-"bottom chip pill" and "in-video REC badge" have moved to the navigation and the
-navigation REC bar respectively (851cd67 / 9581589), and the `pictureRectAtom`
-publication chain retired with them (removed in the 2026-11 audit).
+**Feedback and actions (registered)**:
+- **Readback is direct on the monitor status strip** — HID/demo link state, live
+  resolution/fps, NUM/CAPS/SCRL lock LEDs, and REC timer need zero clicks. The old
+  navigation `Activity` status popover and bottom/statusbar chip pills are retired.
+- **Actions live by task**: hardware link management (serial, capture device,
+  open/disconnect, demo switch, camera/mic permissions) in DevicePanel `连接`;
+  resolution/custom size/rotation/zoom/volume in DevicePanel `画面与声音`;
+  keyboard settings & paste in KeyboardPanel; mouse mode/cursor/touchpad/wheel/
+  jiggler in MousePanel; one-shot Screenshot/PiP/Demo rows in the phone `工具` sheet
+  (desktop has them directly on the control bar). Demo can also be toggled from
+  AboutModal (without a duplicate toast) and DevicePanel's `演示` row.
+- **Cold start is an honest invitation**: the no-stream `PaperSheet` shows the
+  wiring guide and one gold `连接设备` CTA that opens DevicePanel's `连接` tab
+  (both `打开视频` and `打开串口` are visible above the fold). Nothing calls
+  `getUserMedia` or `requestPort` without a user click.
 
-### Space and hierarchy guidelines (the app-form version of family §6)
+### Space, material and z-index rules
 
-- **Spacing scale**: Tailwind's default 4px base; no homemade scale. The only
-  exception is **derived alignment**: the virtual keyboard's numpad
-  `mt-[2.625rem]` = key height 36px (`.Keycap 2.25rem) + 6px gutter, shifted
-  down one row to align with the main block — the value follows the keyboard
-  geometry, it is not a fourth scale; recompute it whenever the keyboard row
-  spacing changes.
-- **Content column**: family §6's `container mx-auto` yields to the **full-bleed
-  stage** in app form (registered deviation): navigation/stage/footer are
-  full-width; floating layers and the video OSD use 12px-class edge insets
-  (`left-3` class), and the video content area insets 10px.
-- **Corner-radius vocabulary**: buttons/pills `rounded-full`, cards/drawers
-  `rounded-2xl`, small pieces `rounded-lg/xl` — three tiers, no arbitrary-value
-  radii.
-- **Surface hierarchy**: `--bg` (page) → `--surface` (cards/chips) →
-  `--surface-2` (hover/stage ground), three levels, no more; stage ground =
-  `--surface-2` + horizontal ruled-line paper texture (32px rhythm) is a
-  registered surface repurposing.
-- **Two elevation tiers**: `shadow-card` (static) → `shadow-pop`
-  (floating/popover); bare box-shadows are forbidden.
-- **z-index ladder (registered; new overlay layers take a seat before getting
-  styles)**:
+- **4px grid + φ tokens**: spacing utilities on Tailwind's 4px grid; type/radius/
+  motion/duration roles from tokens (`tracking-editorial` on serif titles,
+  `text-control` 13px on interactive labels, `text-xs` 12px meta floor,
+  `text-chip` 11px on `STATUS_CHIP` only). Interactive controls never wear
+  `text-xs` labels.
+- **One track for chrome and frame**: both package `NavBar` and the stage wrapper
+  use `MEASURE` (`max-w-7xl px-4`), so the wordmark's left edge and the action
+  group's right edge equal the MonitorFrame's left/right edges on every viewport
+  (verified at 1440px: both x=96..1344; at 375px and 320px: x=16). Fullscreen
+  drops the `MEASURE` cap so the frame fills the viewport edge-to-edge.
+- **Material boundaries (normative family trinity)**:
+  - `Paper` (`--paper`) is only for static content sheets: the `PaperSheet` wiring
+    guide and package `Modal`. Torn edges and `Tape` never touch a button, menu,
+    Popover, MobileSheet, monitor strip, keyboard shell, or touchpad.
+  - `Glass` is only for floating chrome above content (`NavBar`, `Popover` strong
+    glass menus, `MobileSheet` menu `SHEET`, `CANVAS_PILL` status hint,
+    `VirtualKeyboard`, `FloatingTouchpad`, `Toaster`). The monitor frame itself is
+    opaque `--surface` card stock, not glass; content never sits on translucent glass.
+  - `Ink` is package `Button` / `IconButton` / `Chip` / `Switch` controls with
+    shared `PRESS` physics; torn-strip `PAPER_STRIP` buttons are retired.
+- **Surface hierarchy**: `--bg` desk → `--surface` monitor card / frame strips →
+  `--surface-2` recessed tracks and `SectionLabel` bands. Never three stacked
+  bordered shadowed cards; separate inner groups with hairlines (`DIVIDE_LIST`)
+  and `SectionLabel` bands.
+- **Radius vocabulary**: `rounded-full` ink buttons & round `IconButton`; `rounded-card`
+  monitor card & modal; `rounded-menu` / `rounded-panel` menus and sheets; `rounded-field`
+  square ghost buttons (`IconButton shape="square"`), panel triggers, text fields and
+  `ActionDock` cells. Concentric inner radii only where inset media is used (video is
+  flush inside the clipped card). No arbitrary `rounded-[Npx]`.
+- **Elevation**: `shadow-card` static frame, `shadow-glass` optical glass chrome,
+  `shadow-pop` lifted modal/menu surfaces (package fragments carry these). No bare
+  or arbitrary `shadow-[...]` strings.
+- **z-index ladder (named numeric classes only)**:
 
-  | Value | Layer | Contents |
+  | Tier | Layer | Contents |
   | --- | --- | --- |
-  | 20 | Stage info | No-signal state / HDMI warning (in-video hints) |
-  | 30 | Video OSD + keyboard drawer | REC badge; the virtual keyboard sits **deliberately** below the toolbar tree (toolbar and popovers stay usable) |
-  | 40 | Floating pills | Toolbar tree / chip pill and demo banner / video panel |
-  | 50 | Shell | Navigation bar |
-  | 90 | Popovers | Toolbar popovers |
-  | 100 | Modal scrim | `MODAL_SCRIM` (About / paste preview) |
-  | 110 | toast | Global notifications |
-- **Touch targets**: the baseline follows the family rules (buttons `h-10`, icon
-  buttons `size-9`, navigation `h-14`); inside the chip pill it is dense OSD
-  syntax — `STATUS_CHIP` (h-6) and the collapse/expand round buttons (size-9 default IconButton)
-  run at the family §9 registered 24px floor, with hit margin carried by the
-  pill's `py-1.5`, scroll rows, and adjacent spacing — a refinement of the above,
-  not a relaxation.
+  | `z-20` | Monitor overlay | `MonitorFrame` overlay slot (`pointer-events-none` shell; interactive `NoSignal` opts into `pointer-events-auto`), overlay cursor marks |
+  | `z-50` | Shell chrome | Package `NavBar` (unmounted in fullscreen) |
+  | `z-60` | Sheet scrim | Package `MobileSheet` modal scrim (`bg-scrim-modal`) |
+  | `z-90` | Floating chrome | Package `Popover` (`MENU`), `MobileSheet` (`SHEET`), `VirtualKeyboard`, `FloatingTouchpad` |
+  | `z-100` | Modal scrim | Package `Modal` (paste preview, About, shortcut help) |
+  | `z-110` | Notifications | Package `Toaster` |
 
-## 3. Fragment library: `@hezhijie0327/zjdesign/styles`
+  Never wrap package `z-90` floats in a positioned `z-30` / `z-40` wrapper — the
+  wrapper's stacking context traps the float below chrome (retired bug).
 
-Fragments live in the package (synced verbatim with zjblog) — `ICON_BTN / CARD /
-BTN_PRIMARY / PAPER_STRIP / CHIP / META / EYEBROW / TAPE…` plus the KVM-origin
-ones below, all imported from `@hezhijie0327/zjdesign/styles` with `cn()`. The
-app never keeps a fragment copy; recurring *assemblies* of fragments become app
-atoms from the package instead (e.g. `StatusRow` composes `PANEL_ROW`
-+ `ROW_LABEL` + `PANEL_STATE_CHIP` once for the device-panel and permission
-status rows).
+- **Native fullscreen contract**: `Toolbar` requests fullscreen on
+  **`document.documentElement`** (never `<main>` or a stage subtree) and calls
+  `navigator.keyboard.lock` only after `requestFullscreen()` resolves. Fullscreening
+  the document root keeps every `body`-portaled package surface (`Popover`,
+  `Modal`, `MobileSheet`, `Toaster`) and App-level `VirtualKeyboard` /
+  `FloatingTouchpad` inside the fullscreen subtree, so panels and paste preview
+  remain clickable under OS-key lock. App listens to `fullscreenchange` to unmount
+  `Navigation`/`CapabilityBanner` and pass `fullscreen` to `MonitorFrame` (which
+  flattens radius/border/shadow via `data-[fullscreen]` variants). Exit via Esc or
+  the same button (`Minimize2` ↔ `Maximize2` family icon rule).
 
-| Fragment (package) | Purpose |
+- **Touch targets**: `IconButton` default `size-9` (36px), panel triggers `h-9`
+  (36px), `Button` default `h-10` (40px; compact panel row action buttons `h-9`
+  36px), `ActionDock` cells `min-h-12` (48px), `ToolsPanel` `MENU_ROW` actions
+  `min-h-10` (40px), nav `h-14` (56px). Baseline floor follows the family 36–40px
+  rules; `STATUS_CHIP` is read-only (`h-6`, 11px mono registered exception).
+
+## 3. Package bricks and fragments (`@hezhijie0327/zjdesign`)
+
+All generic UI bricks, shells, rows, chips and fragments ship from the package;
+ZJKVM assembles them with `cn(FRAGMENT, override)` (never template-string
+fragment concatenation, never `!` important overrides, never local copies of
+package fragments or shell strings).
+
+| Brick / fragment (package) | KVM use |
 | --- | --- |
-| `PANEL_ROW` / `PANEL_COL` | Panel row: label left, control right (wide controls use the column variant); the compact sibling of LIST_ROW |
-| `SEGMENT` / `SEGMENT_ITEM_ON/OFF` | Segmented control: surface-2 track + accent-strong selected pill (family tab language) |
-| `PANEL_STATE_CHIP` | In-panel status chip: same scale as the h-8 row buttons |
-| `TOOLBAR` / `TOOLBAR_DIVIDER` | Floating glass-pill toolbar (bg-bg/80 + backdrop-blur-md, same material as the navigation) |
-| `STATUS_CHIP` | Status-info-menu chip: h-6 mono rounded outline |
-| `MODAL_SCRIM` | Family modal scrim (physical black scrim/30 + blur; the panel is self-assembled by Modal from CARD, fade in/out + 240ms unmount fallback) |
+| `MonitorFrame` (`MONITOR_FRAME` / `MONITOR_BAR` / `MONITOR_WELL`) | Flat monitor card: status strip, desktop control bar, fixed-black media well, overlay slot, bottom dock seam, `fullscreen` visual flag |
+| `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`) | Phone bottom dock (`设备` / `键盘` / `鼠标` / `工具`), `aria-expanded` disclosure items |
+| `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title` | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`) |
+| `IconButton` `shape="square"` (`ICON_BTN_SQUARE`) | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`) |
+| `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`) | Primary gold CTA (`打开视频`, `连接设备`, demo start), outline secondary, ghost panel triggers |
+| `StatusChip` (`STATUS_CHIP`), `Badge` | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` |
+| `Alert` | `CapabilityBanner` (`tone="warning"` solid `bg-warning-soft` band, never `bg-warning/10`) |
+| `PaperSheet` (`Tape` sibling physics) | Two-tape straight no-signal / HDMI-silent guide sheet |
+| `SectionLabel`, `StatusRow`, `ROW_LABEL`, `PANEL_ROW`, `PANEL_COL`, `DIVIDE_LIST`, `CARD_FLAT` | Group bands and row rhythm inside Device / Keyboard / Mouse panels |
+| `Segmented`, `Switch`, `Slider`, `Dropdown`, `Button`, `IconButton` | Settings controls (package `Segmented` gold selected pill) |
+| `INPUT` + `INPUT_IDLE` (`kvm-input` spinner-off), `Textarea`, `Meter` | Custom resolution fields and paste textarea — **`INPUT_IDLE` is mandatory with `INPUT`** on native `<input>` (supplies `border-line` and the focus ring; bare `INPUT` falls back to currentColor border). Paste uses package `Textarea`. |
+| `Modal` | About, paste preview (cotton paper `bg-paper`, `useDialogFocus`, `paper-in/out`) |
+| `MENU_ROW` | Full-width action rows inside the phone `ToolsPanel` sheet |
+| `CANVAS_PILL`, `Spinner` | Pending-stream floating glass waiting chip |
+| `MEASURE` | Shared chrome/content horizontal track |
+| `ICON_TILE_SOFT`, `EYEBROW`, `CARD_TITLE` | No-signal guide icon disc, `ZJKVM` eyebrow and serif heading recipe on `PaperSheet` |
 
-## 4. Where paper physics lands in the app
+**Domain-only compositions kept in ZJKVM** (not family-generic, never pushed into
+the package): `WiringDiagram` (NanoKVM-USB T/H switch topology SVG on family
+tokens, labels with `paint-order: stroke` paper halo so strokes never cross
+glyphs), `LinkStatusChip` / `LedReadout` / `StatsReadout` / `RecBadge` (small
+atom-subscribing readout leaves in `Toolbar.tsx`), and `ToolsPanel` (wires
+Screenshot / PiP / Demo actions to KVM state). Everything inside them is built
+from package bricks/fragments.
 
-The family principle of restraint tightens on a real-time interface: tape, torn
-paper, and slight tilt appear only on **one-off paper surfaces** (macro
-management, the top edge of the virtual keyboard) and never enter the video layer
-that repaints every second:
+## 4. Where paper physics lands
 
-- **Macro management**: two-corner tape at the top right; keys use `MONO_CHIP`
-- **Virtual keyboard**: bottom drawer + single tape at the top left; keys
-  `.kvm-key` (surface face, mono 11px, pressed state accent-strong +
-  translateY(1px) physical sink)
-- **No signal**: `hollow-text` ghost watermark + paper-strip button
-- **Not used**: paper-note ruled paper (clashes with the stage paper texture),
-  postmark, marker-strip
+Exactly **two** paper carriers exist in the app:
+
+1. **No-signal / HDMI-silent guide (`PaperSheet`)**: `tapes` at `corner: "start"`
+   and `corner: "end"` with deterministic content seeds (`zjkvm-wiring-start` /
+   `zjkvm-wiring-end`) and `tilt="none"` — two opposed corner presses cancel
+   torque, so the sheet lies straight (0°), and tape + clipped face are siblings
+   inside one outer group (package implementation). The outer scroll container is
+   `overflow-y-auto` with an inner `m-auto` wrapper so the guide centers when tall
+   enough and scrolls from the top (never top-clipped) on short viewports, with
+   vertical padding reserved for the tape overhang. `GHOST_TEXT` hollow watermarks
+   are **not** used (the old watermark collided with the title glyphs).
+2. **Package `Modal`** (About, paste preview): cotton `--paper` sheet, straight,
+   no tape.
+
+Nothing else uses torn paper, tape, ruled paper, postmarks or watermarks. The stage
+desk behind the monitor is clean `--bg` (the old 32px ruled-line stage texture is
+retired).
 
 ## 5. Motion
 
-Everything reuses the family keyframes (fade-up entrance / fade-in / fade-out
-0.16s + 240ms fallback unmount / reduced-motion global flattening). The only new
-animation: the family `pulse-soft` keyframes at 1.2s (recording-dot breathing), which also respects
-reduced-motion. Theme switching reuses the stand-down window.
+All motion voices come from package tokens and hooks:
+
+- **Ink**: `PRESS` (`active:scale-[0.975]` on `--dur-press`, release on `--dur-base`
+  `--ease-spring`) baked into package `Button` / `IconButton` / `Switch` / `ActionDock`.
+- **Glass**: `glass-in` / `glass-out` (`--dur-base` enter / `--dur-fast` exit)
+  inside package `Popover`, `MobileSheet`, `VirtualKeyboard` and `FloatingTouchpad`;
+  App pairs open state with package `useExitPresence` (default `DUR.fast` window)
+  for keyboard/touchpad floats.
+- **Paper**: `paper-in` / `paper-out` inside package `Modal`.
+- **Activity-conditional loop (the ONLY one in ZJKVM)**: `.kvm-rec-dot` in
+  `src/styles/kvm.css` runs package keyframes `zj-pulse` at `2.4s ease-in-out
+  infinite`, and it mounts **only while recording** (`RecBadge`) — a settled page
+  has zero running animations. The recording stop `Square` icon stays steady (no
+  double blinking).
+- Reduced motion and theme transition stand-down (`.zjs-palette-anim`) ship from
+  package `tokens/behaviors.css` and `theme.ts`; KVM never re-implements them.
 
 ## 6. Accessibility
 
-- Toolbar `role="toolbar"`; every icon button must carry `aria-label` + `title`;
-  panel/overlay trigger buttons carry `aria-expanded` (IconButton `expanded`
-  prop); segmented controls `role="radiogroup"`; toggles `role="switch"` +
-  `aria-checked`
-- LED/HID chips `role="img"` + `aria-label` of the form `CAPS 开/关` ("CAPS
-  On/Off"; the state words come from the `common.on/off` dictionary keys); REC
-  timer digits are `aria-hidden`, and recording **start/stop** events are
-  announced by a persistent sr-only `role="status"` (not every second)
-- Overlay focus contract (since 2026-11): Modal focuses the panel on open, traps
-  Tab, returns focus to the trigger on close; Popover returns focus to the trigger
-  on close (except outside-pointerdown close — focus stays where the user
-  clicked); Dropdown lists ArrowUp/Down/Home/End + focus the selected item on open
-  (APG listbox)
-- Focus ring 2px accent (family base.css verbatim); touch targets per the §2
-  guidelines (baseline 36–40px, chip layer at the registered 24px floor); input
-  controls 16px under `pointer:coarse` to prevent iOS zoom
-- Skip link goes straight to `#stage` (`AppShell` `mainId="stage"`, copy from the dictionary); overlays dismiss
-  on Esc and close on outside pointerdown; the virtual keyboard closes on Esc +
-  window blur releases held keys (same guard as physical forwarding)
-- Capability banner: on startup in non-Chromium / non-secure contexts, a
-  `role="status"` notice appears below the navigation (the three browser.* keys);
-  on Chromium desktop it never renders — no Lighthouse CLS impact
+- Package primitives carry their roles: switches `role="switch"` + `aria-checked`,
+  `Segmented` `role="radiogroup"` + `role="radio"` options, `ActionDock` disclosure
+  items `aria-expanded` (and `aria-pressed` only for non-disclosure items), record
+  button `aria-pressed`. Desktop panel trigger buttons carry explicit `aria-label`
+  so their accessible name survives below `sm` when the visible text span hides.
+- LED chips keep `role="img"` + `aria-label` `"NUM/CAPS/SCRL 开/关"` (`On/Off` in EN);
+  REC timer digits and pulsing dot are `aria-hidden` inside a `Badge` carrying an
+  `sr-only` label, plus a persistent `sr-only` `role="status"` announcing recording
+  start/stop events — never every-second ticks.
+- Overlay focus contract:
+  - `Modal` and `MobileSheet` use package `useDialogFocus` + reference-counted
+    `useScrollLock`: on open focus lands on `[data-dialog-close]` (PanelHeader
+    close button), Tab/Shift+Tab trap inside, closing `inert` + `pointer-events-none`,
+    and focus returns to the previously focused trigger on close start.
+  - `Popover` returns focus to its trigger on Esc / non-pointer close; outside
+    pointerdown leaves focus where the user clicked (disclosure pattern).
+  - **Stacked Modal guard**: `closePanel` (`Popover` `onClose` and `MobileSheet`
+    `onClose`) checks `anyModalOpen()` — `[role="dialog"][aria-modal="true"]:not(.kvm-sheet)`
+    — so pointerdown or Escape targeting the paste-preview `Modal` closes ONLY the
+    `Modal`, never the underlying `Popover` / `MobileSheet` (`.kvm-sheet` excludes the
+    sheet itself from the check). `MobileSheet` owns its own scrim, so there is no
+    custom document pointerdown dismiss listener to fight it.
+- Focus ring `2px` `--accent` from package base; skip link goes to `#stage`
+  (`AppShell mainId="stage"`, `skipLabel` from i18n).
+- `PaperSheet` tape is decorative/`pointer-events-none` inside package `Tape`;
+  `WiringDiagram` is one `role="img"` with `aria-label={t("stage.wiring.title")}`.
 
 ## 7. Responsive contract
 
-| Breakpoint | Layout |
+| Condition | Layout |
 | --- | --- |
-| coarse pointer | Toolbar: floating pill + panel sheet (both widths keep the pill) |
-| `650px` | Touch-gesture enable/disable threshold (inherited from the original) |
-| Virtual-keyboard control cluster | Hidden below `md` (mobile keeps only the main key area + arrow keys) |
+| Package `useIsMobile()` (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`)) | Monitor top status strip (`LinkStatusChip` + compact stats `min-[380px]:inline` + REC + Record/Fullscreen square `IconButton`s), no middle control bar, bottom `ActionDock` + `MobileSheet` sheets; `ConsolePanel` `"tools"` holds screenshot / PiP / demo actions |
+| Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+) | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s |
+| Viewport height / aspect | Media well flexes (`min-h-0 flex-1`) and `<video>` letterboxes via `object-contain` (geometry in `stage/videoRect.ts` is unchanged); `WiringDiagram` scales to its container width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
+| Narrow floor `320px` | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed |
 
-Font sizes are constant across all form factors (UI text-sm, meta text-xs 12px
-floor — family rule).
+## 8. Performance, bundle & audit contract
 
-## 8. Performance and SEO contract (the KVM version of family §15)
+- **1 Hz isolation**: `useVideoStats` runs inside `VideoStatsBridge` (returns null)
+  which publishes `videoStatsAtom`; `StatsReadout` and `RecBadge` are small leaf
+  components subscribing to stats/duration themselves, so `Stage` and `Toolbar`
+  never re-render on telemetry ticks and Popover document listeners stay pinned
+  (`closePanel` `useCallback`). All native listeners/intervals clean up on unmount.
+- **Demo canvas token colors**: `demoVideo.ts` reads dark token rules via package
+  `tokenValue(name, true)` cached once per second (never per-frame stylesheet
+  scans, never mid-crossfade computed values), with fallbacks only for the
+  pre-stylesheet edge. Fixed test-bar colors are signal constants, not UI chrome.
+  Demo `requestAnimationFrame` pausing while the tab is hidden remains by design.
+- **Assets & fonts**: zero webfonts, zero raster illustrations in UI (icons inline
+  lucide SVG; `WiringDiagram` inline SVG; `PaperSheet` pure CSS). `public/robots.txt`,
+  `llms.txt`, `.well-known/ard.json` stay shipped.
+- **Bundle snapshot** (published ZJDesign `0.10.0-7e0cbc6` with MonitorFrame/ActionDock/PanelHeader):
+  JS `≈486 kB` (`≈157 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
+- **Lighthouse gate** (`pnpm run audit`, plus `LH_FORM_FACTOR=mobile`):
+  measured desktop `96 / 100 / 100 / 100`, mobile `92 / 100 / 100 / 100`
+  (two-run mobile performance band `91–92`, all above the ≥90 floor)
+  (Performance ≥ 90, A11y / BP / SEO = 100). Fifth category `agentic-browsing`
+  scores `98` from the honest `text/html` ARD entry type — accepted insight
+  (AUDIT.md §2), not chased.
 
-- `pnpm audit` gate: Performance ≥ 90 (measured 100) / A11y / BP / SEO = 100, both
-  form factors (desktop + `LH_FORM_FACTOR=mobile`) must pass; the fifth category
-  `agentic-browsing` scores 98 because of the ard-schema `text/html` non-standard
-  discovery type — the console entry **really is** an HTML page; registered as an
-  accepted insight (§AUDIT.md), not chased
-- Zero webfont, zero image assets (icons = inline lucide SVG; logo =
-  code-generated PNG)
-- Single JS bundle ≈456KB (≈148KB gzip), React 19 + jotai; no render-blocking JS
-  on first paint (CSS is the only render blocker)
-- 1Hz telemetry does not re-render the stage tree: `useVideoStats` is isolated in
-  the `VideoStatsBridge` child component (2026-11); Popover `onClose` is pinned
-  with `useCallback` to avoid reinstalling document listeners every second
-- Agentic-friendly: `robots.txt` / `llms.txt` / `.well-known/ard.json` (continuing
-  the family's agentic-browsing stance)
+## 9. Two-way sync checklist with ZJDesign
 
-## 9. Two-way sync checklist
+Component shells and fragments belong in `@hezhijie0327/zjdesign` FIRST, then
+ZJKVM consumes them — never fork a generic brick into ZJKVM:
 
-Change here, change there too (and vice versa). The sync target is the package
-repo (ZJDesign) — no local token/fragment/theme copies remain in this app:
-
-- Token values ←→ ZJDesign `src/tokens/tokens.css` (package-owned; the app has zero local color tokens)
-- Fragments (`PANEL_ROW` / `PANEL_STATE_CHIP` / `TOOLBAR` / `STATUS_CHIP`…) ←→ ZJDesign `src/styles/fragments.ts`
-- Theme mechanism (`THEME_BOOTSTRAP` / `applyThemeStyle` / `watchSystemTheme`) ←→ ZJDesign `src/hooks/`
-- KVM-only skin stays app-side in `src/styles/kvm.css` (`.kvm-stage`, `.kvm-rec-dot`, `.kvm-input`)
+- **Fragments**: `src/styles/fragments.ts` (package) ↔ package `DESIGN.md` §3
+  mechanical table (contract test `tokens-contract.test.tsx`) ↔ ZJBlog `DESIGN.md`
+  §5 semantics table. The monitor/console fragments (`ICON_BTN_SQUARE`,
+  `PANEL_HEADER`, `MONITOR_FRAME`, `MONITOR_BAR`, `MONITOR_WELL`, `ACTION_DOCK`,
+  `ACTION_DOCK_ITEM`) live there.
+- **Components**: `src/media/MonitorFrame.tsx` (`./media` + `.`), `src/elements/ActionDock`,
+  `src/elements/PanelHeader`, `IconButton shape`, `Popover title`, `MobileSheet title`
+  (package, with unit tests in `tests/monitor-console.test.tsx` and playground demo
+  `MonitorFrame` in `#/media/monitor-frame`).
+- **Tokens & theme**: package `src/tokens/*` and `hooks/theme.ts` only; KVM adds none.
+- **KVM-only CSS**: `src/styles/kvm.css` holds only `.kvm-rec-dot` (activity pulse)
+  and `.kvm-input` (native number spinner suppression). No stage background or
+  keycap/scrollbar chrome copies in app CSS.

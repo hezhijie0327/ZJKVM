@@ -72,10 +72,10 @@ export function MousePanel() {
       </div>
 
       {/* The virtual touchpad: floating window from the family package. */}
-      <div className={cn(PANEL_ROW, "flex-wrap")}>
+      <div className={PANEL_ROW}>
         <div className="min-w-0">
           <p className={ROW_LABEL}>{t("mouse.virtual")}</p>
-          <p className={cn(META, "mt-0.5 max-w-56")}>{t("mouse.virtualHint")}</p>
+          <p className={cn(META, "mt-1 leading-relaxed")}>{t("mouse.virtualHint")}</p>
         </div>
         <Switch checked={touchpadOpen} onChange={toggleTouchpad} label={t("mouse.virtual")} />
       </div>
@@ -106,10 +106,10 @@ export function MousePanel() {
         />
       </div>
 
-      <div className={cn(PANEL_ROW, "flex-wrap")}>
+      <div className={PANEL_ROW}>
         <div className="min-w-0">
           <p className={ROW_LABEL}>{t("mouse.jiggler")}</p>
-          <p className={cn(META, "mt-0.5 max-w-56")}>{t("mouse.jigglerHint")}</p>
+          <p className={cn(META, "mt-1 leading-relaxed")}>{t("mouse.jigglerHint")}</p>
         </div>
         <Switch checked={jiggler === "enable"} onChange={handleJiggler} label={t("mouse.jiggler")} />
       </div>

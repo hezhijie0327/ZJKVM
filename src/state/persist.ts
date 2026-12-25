@@ -10,8 +10,6 @@ import {
   resolutionAtom,
   rotationAtom,
   scaleModeAtom,
-  toolbarCollapsedAtom,
-  toolbarPosAtom,
   videoDeviceIdAtom,
   wheelDirectionAtom,
   wheelIntervalAtom,
@@ -38,8 +36,6 @@ export function usePersistedSettings() {
   const mouseMode = useAtomValue(mouseModeAtom);
   const wheelDirection = useAtomValue(wheelDirectionAtom);
   const wheelInterval = useAtomValue(wheelIntervalAtom);
-  const toolbarCollapsed = useAtomValue(toolbarCollapsedAtom);
-  const toolbarPos = useAtomValue(toolbarPosAtom);
 
   useEffect(() => storage.setVideoDeviceId(videoDeviceId), [videoDeviceId]);
   useEffect(() => storage.setVideoResolution(resolution), [resolution]);
@@ -50,6 +46,4 @@ export function usePersistedSettings() {
   useEffect(() => storage.setMouseMode(mouseMode), [mouseMode]);
   useEffect(() => storage.setWheelDirection(wheelDirection), [wheelDirection]);
   useEffect(() => storage.setWheelInterval(wheelInterval), [wheelInterval]);
-  useEffect(() => storage.setToolbarCollapsed(toolbarCollapsed), [toolbarCollapsed]);
-  useEffect(() => storage.setToolbarPos(toolbarPos), [toolbarPos]);
 }

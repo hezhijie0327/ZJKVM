@@ -2,6 +2,6 @@
 
 > ZJKVM is a browser-based USB KVM console: it renders the HDMI capture card stream via getUserMedia and injects keyboard/mouse HID reports over Web Serial (CH9329 frames, 57600 8N1), restyled in the ZJ design language (warm paper, ink text, amber gold).
 
-- [ZJKVM console](/): The single-page KVM console — video stage, toolbar panels (devices, keyboard paste, mouse settings), virtual keyboard, floating touchpad, snapshots, stream recording, picture-in-picture and fullscreen. Requires a Chromium desktop browser for serial access; a hardware-free demo mode is built in.
-- [About the demo mode](/): Open the About dialog from the navigation bar's "About" (info icon) button and click "Try demo mode" to explore the full console against a virtual capture card with visual HID echo.
+- [ZJKVM console](/): The single-page KVM console — one flat monitor frame with status/control seams, device/keyboard/mouse panels (mobile bottom dock + bottom sheets), virtual keyboard, floating touchpad, snapshots, stream recording, picture-in-picture and fullscreen. Requires a Chromium desktop browser for serial access; a hardware-free demo mode is built in.
+- [About the demo mode](/): Open the Device panel (Connect tab) or the About dialog from the navigation bar's info icon and click "Try demo mode" to explore the full console against a virtual capture card with visual HID echo.
 - [ARD manifest](/.well-known/ard.json): Agentic Resource Discovery manifest describing this resource.

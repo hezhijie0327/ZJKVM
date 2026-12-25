@@ -32,6 +32,10 @@ export const ZH: Record<TKey, string> = {
   "device.connected": "已连接",
   "device.disconnected": "未连接",
   "device.resRange": "有效范围 160×120 – 7680×4320",
+  "device.tabLinks": "连接",
+  "device.tabDisplay": "画面与声音",
+  "device.permissions": "权限",
+  "tools.title": "工具",
 
   // 导航与关于
   "nav.help": "关于",
@@ -57,7 +61,6 @@ export const ZH: Record<TKey, string> = {
   "status.hid": "HID",
   "status.disconnectVideo": "断开视频",
   "status.disconnectSerial": "断开串口",
-  "status.demoStop": "停止演示",
   "status.info": "状态信息",
   "status.hidHint": "被控机的 USB 枚举状态,熄灭表示键鼠注入没有接收端",
   "status.serial": "串口",
@@ -75,8 +78,8 @@ export const ZH: Record<TKey, string> = {
   "stage.wiring.host": "本机 · 浏览器",
   "stage.wiring.monitor": "显示器(可选)",
   "stage.wiring.hid": "USB 键鼠",
-  "stage.wiring.usb": "USB · 画面 / 键鼠",
-  "stage.wiring.usbSwitch": "USB-A 口 · 开关切换到被控机 / 本机",
+  "stage.wiring.usb": "USB 画面/HID",
+  "stage.wiring.usbSwitch": "开关拨至 T",
   "stage.wiring.loop": "HDMI 环出",
 
   // 工具栏
@@ -86,8 +89,6 @@ export const ZH: Record<TKey, string> = {
   "tb.pip": "画中画",
   "tb.exitFullscreen": "退出全屏",
   "tb.fullscreen": "全屏",
-  "tb.collapse": "收起工具栏",
-  "tb.expand": "展开工具栏",
 
   // 视频面板
   "video.resolution": "分辨率",

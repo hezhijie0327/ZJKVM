@@ -2,17 +2,6 @@
    reach. Family tokens, paper language, the range skin (.zj-range) and the
    shared ui ship from @hezhijie0327/zjdesign. */
 
-/* ── KVM stage ── */
-
-/* The video stage: full-bleed dark paper behind the capture stream. The stage
-   stays a physical surface (surface-2) rather than pure black so the warm
-   palette cross-fade still reads around letterboxed video. */
-.kvm-stage {
-  background:
-    repeating-linear-gradient(transparent 0 31px, color-mix(in oklab, var(--line) 35%, transparent) 31px 32px),
-    var(--surface-2);
-}
-
 /* ── Recording pulse: the family zj-pulse keyframes (tokens.css) ── */
 
 .kvm-rec-dot {

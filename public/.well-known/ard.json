@@ -5,7 +5,7 @@
       "displayName": "ZJKVM — USB KVM 控制台",
       "type": "text/html",
       "url": "https://zjkvm.local/",
-      "description": "Browser-based USB KVM console: UVC capture via getUserMedia, CH9329 HID injection over Web Serial, virtual keyboard and touchpad, snapshots and stream recording, hardware-free demo mode in the About dialog. ZJ design language.",
+      "description": "Browser-based USB KVM console: UVC capture via getUserMedia, CH9329 HID injection over Web Serial, virtual keyboard and touchpad, snapshots and stream recording, hardware-free demo mode in the Device panel, mobile Tools sheet or About dialog. ZJ design language.",
       "representativeQueries": [
         "ZJKVM USB KVM console",
         "browser KVM over Web Serial CH9329",

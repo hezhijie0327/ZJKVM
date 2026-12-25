@@ -1,10 +1,18 @@
-import { Button, Meter, Modal, toast as pushToast, ROW_LABEL, Segmented, Switch } from "@hezhijie0327/zjdesign";
+import {
+  Button,
+  Meter,
+  Modal,
+  toast as pushToast,
+  ROW_LABEL,
+  Segmented,
+  Switch,
+  Textarea,
+} from "@hezhijie0327/zjdesign";
 import {
   CARD_FLAT,
   cn,
   DIVIDE_LIST,
   EYEBROW,
-  INPUT,
   META,
   PANEL_COL,
   PANEL_ROW,
@@ -105,20 +113,20 @@ export function KeyboardPanel() {
 
   return (
     <div className={DIVIDE_LIST}>
-      <div className={cn(PANEL_ROW, "flex-wrap")}>
+      <div className={PANEL_ROW}>
         <div className="min-w-0">
           <p className={ROW_LABEL}>{t("kb.enable")}</p>
-          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.physicalHint")}</p>
+          <p className={cn(META, "mt-1 leading-relaxed")}>{t("kb.physicalHint")}</p>
         </div>
         <Switch checked={enabled} onChange={setEnabled} label={t("kb.enable")} />
       </div>
 
       {/* The serial link itself is managed in the unified DevicePanel. */}
 
-      <div className={cn(PANEL_ROW, "flex-wrap")}>
+      <div className={PANEL_ROW}>
         <div className="min-w-0">
           <p className={ROW_LABEL}>{t("kb.targetMac")}</p>
-          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.targetMacHint")}</p>
+          <p className={cn(META, "mt-1 leading-relaxed")}>{t("kb.targetMacHint")}</p>
         </div>
         <Switch
           checked={targetMac}
@@ -130,10 +138,10 @@ export function KeyboardPanel() {
         />
       </div>
 
-      <div className={cn(PANEL_ROW, "flex-wrap")}>
+      <div className={PANEL_ROW}>
         <div className="min-w-0">
           <p className={ROW_LABEL}>{t("kb.virtual")}</p>
-          <p className={cn(META, "mt-0.5 max-w-56")}>{t("kb.virtualHint")}</p>
+          <p className={cn(META, "mt-1 leading-relaxed")}>{t("kb.virtualHint")}</p>
         </div>
         <Switch checked={virtualOpen} onChange={toggleVirtual} label={t("kb.virtual")} />
       </div>
@@ -151,21 +159,24 @@ export function KeyboardPanel() {
             value={speed}
             onChange={(value) => setSpeed(value as (typeof SPEEDS)[number]["value"])}
             options={SPEEDS.map((s) => ({ value: s.value, label: t(s.label) }))}
+            size="sm"
           />
         </div>
-        <textarea
+        <Textarea
           id="kvm-paste-text"
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={t("paste.placeholder")}
           rows={3}
-          className={cn(INPUT, "kvm-input w-full resize-none py-2 text-ink placeholder:text-ink-3")}
+          className="resize-none"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className={META}>{lastSkip !== null ? t("paste.nonAscii", { n: lastSkip }) : ""}</span>
+          <span className={cn(META, "leading-relaxed")}>
+            {lastSkip !== null ? t("paste.nonAscii", { n: lastSkip }) : ""}
+          </span>
           <Button
             variant="primary"
-            className="h-9 px-4"
+            className="h-9 shrink-0 px-3 text-control"
             onClick={openPreview}
             disabled={!linked || typing || !text.trim()}
           >
@@ -181,10 +192,12 @@ export function KeyboardPanel() {
       <Modal open={previewOpen} onClose={cancelSend} label={t("paste.previewTitle")} className="max-w-md">
         <div className="relative border-b border-line/70 px-5 pt-5 pb-3">
           <p className={EYEBROW}>PASTE</p>
-          <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-ink">{t("paste.previewTitle")}</h2>
+          <h2 className="mt-1 font-serif text-lg font-semibold tracking-editorial text-ink">
+            {t("paste.previewTitle")}
+          </h2>
         </div>
         <div className="px-5 py-4">
-          <div className={cn(CARD_FLAT, "max-h-32 overflow-y-auto rounded-xl px-3 py-2 text-sm text-ink")}>
+          <div className={cn(CARD_FLAT, "max-h-32 overflow-y-auto rounded-field px-3 py-2 text-sm text-ink")}>
             {text || "—"}
           </div>
           <div className="mt-2 flex items-center justify-between">
@@ -199,21 +212,15 @@ export function KeyboardPanel() {
             <Meter
               fillClassName="bg-accent-strong"
               max={text.length}
-              trackClassName="mt-2 h-1.5 rounded-full bg-surface-2"
+              trackClassName="mt-2 h-1.5 w-full rounded-full bg-surface-2"
+              ariaLabel={t("paste.previewTitle")}
               value={typed}
             />
           )}
         </div>
         <div className="flex items-center justify-end gap-2 px-5 pb-5">
-          <Button className="h-9 px-4" onClick={cancelSend}>
-            {t("paste.cancel")}
-          </Button>
-          <Button
-            variant="primary"
-            className="h-9 px-4"
-            onClick={confirmSend}
-            disabled={typing || !linked || !text.trim()}
-          >
+          <Button onClick={cancelSend}>{t("paste.cancel")}</Button>
+          <Button variant="primary" onClick={confirmSend} disabled={typing || !linked || !text.trim()}>
             {t("paste.confirm")}
           </Button>
         </div>
