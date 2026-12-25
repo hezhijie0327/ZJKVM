@@ -1,7 +1,6 @@
 // Domain wordbook module: connection. Composed in en.ts — add keys here and in the matching zh module.
 export const enConnection = {
   // 连接与设备面板
-  "connect.title": "Connect device",
   "connect.videoAuto": "Auto detect",
   "connect.openVideo": "Open video",
   "connect.cameraDenied": "Camera permission was denied. Enable it in the browser site settings, then retry.",

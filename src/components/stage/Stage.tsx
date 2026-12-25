@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Toolbar } from "@/components/toolbar";
 import { useI18n } from "@/lib/i18n";
 import {
-  activePanelAtom,
   mouseStyleAtom,
   mutedAtom,
   rotationAtom,
@@ -32,7 +31,6 @@ export function Stage({ fullscreen, compactLandscape }: { fullscreen: boolean; c
   const mouseStyle = useAtomValue(mouseStyleAtom);
   const volume = useAtomValue(volumeAtom);
   const muted = useAtomValue(mutedAtom);
-  const setActivePanel = useSetAtom(activePanelAtom);
   const isMobile = useIsMobile();
 
   /* The video element registers itself in the global atom so input and
@@ -175,7 +173,7 @@ export function Stage({ fullscreen, compactLandscape }: { fullscreen: boolean; c
         </div>
       )}
       {stream && signal === "silent" && <StageNotice inert title={t("stage.noHdmi")} />}
-      {!stream && <NoSignal onConnect={() => setActivePanel("devices")} />}
+      {!stream && <NoSignal />}
     </>
   );
 

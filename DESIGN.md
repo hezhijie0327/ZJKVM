@@ -86,14 +86,14 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   resolution/custom size/rotation/zoom/volume in DevicePanel `画面与声音`;
   keyboard settings & paste in KeyboardPanel; mouse mode/cursor/touchpad/wheel/
   jiggler in MousePanel; one-shot Screenshot/PiP/Demo rows in the phone `工具` sheet
-  (desktop has them directly on the control bar). Demo also starts from the
-  no-signal paper's `试用演示模式` outline button (without a duplicate toast) and
+  (desktop has them directly on the control bar). Demo also starts from
   DevicePanel's `演示` row.
-- **Cold start is an honest invitation**: the no-stream `PaperSheet` shows the
-  wiring guide, one gold `连接设备` CTA that opens DevicePanel's `连接` tab (both
-  `打开视频` and `打开串口` are visible above the fold) and an outline
-  `试用演示模式` secondary with a one-line note — the hardware-free first look.
-  Nothing calls `getUserMedia` or `requestPort` without a user click.
+- **Cold start is a pure guide**: the no-stream `PaperSheet` shows only the
+  wiring diagram under an icon disc and serif title — no action buttons on the
+  paper. Connect and demo live one click away in DevicePanel's `连接` tab,
+  opened from the control bar's `设备` trigger (both `打开视频` and `打开串口`
+  are visible above the fold). Nothing calls `getUserMedia` or `requestPort`
+  without a user click.
 
 ### Space, material and z-index rules
 
@@ -243,7 +243,7 @@ package fragments or shell strings).
 | `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`) | Phone bottom dock (`设备` / `键盘` / `鼠标` / `工具`), `aria-expanded` disclosure items |
 | `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title` | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`) |
 | `IconButton` `shape="square"` (`ICON_BTN_SQUARE`) | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`) |
-| `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`) | Primary gold CTA (`打开视频`, `连接设备`, demo start), outline secondary, ghost panel triggers |
+| `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`) | Primary gold CTA (`打开视频`, demo start), outline secondary, ghost panel triggers |
 | `StatusChip` (`STATUS_CHIP`), `Badge` | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` |
 | `Alert` | `CapabilityBanner` (`tone="warning"` solid `bg-warning-soft` band, never `bg-warning/10`) |
 | `PaperSheet` (`Tape` sibling physics) | Two-tape straight no-signal / HDMI-silent guide sheet |

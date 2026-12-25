@@ -19,7 +19,7 @@
 - **剪贴板与快捷键**:剪贴板逐键输入(可调速度、预览与中途取消)、组合键直通转发(适配 BIOS 按键场景)
 - **LED 与遥测回读**:NUM / CAPS / SCRL 锁定状态、固件版本、实时分辨率与实测帧率
 - **效率工具**:PNG 截图(下载 + 复制)、WebM 录制(边录边写盘)、画中画监视小窗
-- **演示模式**:无硬件体验完整控制台(虚拟采集卡 + 指令可视化回显,可从无信号纸面、设备面板「连接」页或「工具」动作坞一键开启)
+- **演示模式**:无硬件体验完整控制台(虚拟采集卡 + 指令可视化回显,可从设备面板「连接」页或「工具」动作坞一键开启)
 - **简体中文 / English** 界面,亮 / 暗 / OLED 黑 / 跟随系统四档主题(`@property` 整页交叉淡化,首帧防闪烁)
 - **Lighthouse 双端门禁**:桌面 + 移动端四项 100 分(Performance ≥ 90),零 webfont、零图片资源
 
@@ -27,7 +27,7 @@
 
 ```bash
 pnpm install        # 安装依赖(包管理器:pnpm)
-pnpm dev            # 开发服务器 http://localhost:3010(无硬件?点纸面「试用演示模式」即可体验)
+pnpm dev            # 开发服务器 http://localhost:3010(无硬件?控制条「设备」的「连接」页开启演示模式)
 pnpm build          # tsc --noEmit + vite build(两者都必须通过)
 pnpm lint           # Biome(格式化 + Lint)
 pnpm audit          # Lighthouse 门禁(先 build;LH_FORM_FACTOR=mobile 跑移动端)

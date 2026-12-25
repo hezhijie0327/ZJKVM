@@ -3,7 +3,6 @@ import type { TKey } from "@/lib/i18n/en";
 // Domain wordbook module: connection. Composed in zh.ts; mirrors en/connection.ts.
 export const zhConnection = {
   // 连接门
-  "connect.title": "连接设备",
   "connect.videoAuto": "自动检测",
   "connect.openVideo": "打开视频",
   "connect.cameraDenied": "摄像头权限被拒绝,请在浏览器站点设置中开启后重试。",
