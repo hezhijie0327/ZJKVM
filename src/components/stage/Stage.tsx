@@ -108,18 +108,34 @@ export function Stage({ fullscreen }: { fullscreen: boolean }) {
      the verdict first — otherwise the previous source's "silent" sticks and
      the guide flashes over a live picture. */
   const [signal, setSignal] = useState<"pending" | "live" | "silent">("pending");
+  const [sourceSize, setSourceSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   useEffect(() => {
     setSignal("pending");
+    setSourceSize({ w: 0, h: 0 });
     if (!stream) return;
     const judge = () => {
       const live = videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0;
       setSignal(live ? "live" : "silent");
+      if (live && videoEl)
+        setSourceSize((prev) =>
+          prev.w === videoEl.videoWidth && prev.h === videoEl.videoHeight
+            ? prev
+            : { w: videoEl.videoWidth, h: videoEl.videoHeight },
+        );
     };
     // Early live verdict only: metadata with real dimensions means frames
     // are coming — an input-less dongle never resolves dimensions, so we
     // never call "silent" off an event; the grace timeout owns that call.
+    // Dimensions change only on loadedmetadata/resize, never per 1 Hz tick.
     const onMeta = () => {
-      if (videoEl && videoEl.videoWidth > 0) setSignal("live");
+      if (videoEl && videoEl.videoWidth > 0) {
+        setSignal("live");
+        setSourceSize((prev) =>
+          prev.w === videoEl.videoWidth && prev.h === videoEl.videoHeight
+            ? prev
+            : { w: videoEl.videoWidth, h: videoEl.videoHeight },
+        );
+      }
     };
     videoEl?.addEventListener("loadedmetadata", onMeta);
     videoEl?.addEventListener("resize", onMeta);
@@ -142,6 +158,9 @@ export function Stage({ fullscreen }: { fullscreen: boolean }) {
 
   const transform = rotation === 0 ? undefined : `rotate(${rotation}deg)`;
   const zoom = scale === "auto" ? undefined : `scale(${scale})`;
+  // Window-mode display well: native source aspect once known, 16:9 on the
+  // desk (no signal / pending). Fullscreen goes immersive (MonitorFrame bars hidden).
+  const aspectRatio = stream && sourceSize.w > 0 && sourceSize.h > 0 ? sourceSize.w / sourceSize.h : 16 / 9;
 
   const overlay = (
     <>
@@ -164,7 +183,7 @@ export function Stage({ fullscreen }: { fullscreen: boolean }) {
         fullscreen ? "absolute inset-0 flex flex-col" : cn(MEASURE, "absolute inset-0 flex flex-col py-2 sm:py-3")
       }
     >
-      <Toolbar fullscreen={fullscreen} overlay={overlay}>
+      <Toolbar fullscreen={fullscreen} overlay={overlay} aspectRatio={aspectRatio}>
         {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
         <video
           id="video"

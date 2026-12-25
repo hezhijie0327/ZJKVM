@@ -11,7 +11,7 @@ import {
   StatusChip,
 } from "@hezhijie0327/zjdesign";
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
-import { cn, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
+import { cn, STATUS_CHIP, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   Cable,
@@ -26,7 +26,7 @@ import {
   Video,
   Wrench,
 } from "lucide-react";
-import { type ReactNode, type RefObject, useCallback, useRef } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
 import { useI18n } from "@/lib/i18n";
 import { downloadBlob } from "@/lib/recorder";
@@ -67,10 +67,12 @@ function anyModalOpen(): boolean {
 export function Toolbar({
   children,
   overlay,
+  aspectRatio,
   fullscreen,
 }: {
   children: ReactNode;
   overlay?: ReactNode;
+  aspectRatio: number;
   fullscreen: boolean;
 }) {
   const { t } = useI18n();
@@ -182,6 +184,132 @@ export function Toolbar({
     { key: "mouse", ref: mouseButtonRef, Icon: MousePointer2 },
   ];
 
+  // Immersive fullscreen floating chrome: auto-hide after idle unless a panel
+  // is open (touch always keeps it reachable). Passive window listeners only
+  // wake chrome — never preventDefault on keys meant for the remote machine.
+  const [chromeAwake, setChromeAwake] = useState(true);
+  const idleTimerRef = useRef<number | null>(null);
+  const activePanelRef = useRef(activePanel);
+  activePanelRef.current = activePanel;
+
+  const wakeChrome = useCallback(() => {
+    setChromeAwake(true);
+    if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = window.setTimeout(() => {
+      if (activePanelRef.current === null) setChromeAwake(false);
+    }, 2500);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreen) {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+      setChromeAwake(true);
+      return;
+    }
+    wakeChrome();
+    window.addEventListener("pointermove", wakeChrome, { passive: true });
+    window.addEventListener("pointerdown", wakeChrome, { passive: true });
+    window.addEventListener("keydown", wakeChrome);
+    return () => {
+      window.removeEventListener("pointermove", wakeChrome);
+      window.removeEventListener("pointerdown", wakeChrome);
+      window.removeEventListener("keydown", wakeChrome);
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    };
+  }, [fullscreen, wakeChrome]);
+
+  const chromeHidden = !isMobile && !chromeAwake && activePanel === null;
+
+  const panelTriggers = (round: boolean) =>
+    PANEL_BUTTONS.map(({ key, ref, Icon }) => {
+      const label = PANEL_LABELS[key];
+      return (
+        <span className="relative shrink-0" key={key}>
+          <Button
+            ref={ref}
+            variant="ghost"
+            aria-label={label}
+            title={label}
+            aria-expanded={activePanel === key}
+            onClick={() => togglePanel(key)}
+            className={cn(
+              "h-9 w-9 px-0 text-control sm:w-auto sm:px-3",
+              round ? "rounded-full" : "rounded-field",
+              activePanel === key && "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            <span className="hidden sm:inline">{label}</span>
+          </Button>
+          {!isMobile && (
+            <Popover
+              open={activePanel === key}
+              onClose={closePanel}
+              anchorRef={ref}
+              side="bottom"
+              align="start"
+              variant="strong"
+              title={label}
+              className={cn("max-w-[calc(100vw-1.5rem)]", key === "keyboard" ? "w-96" : "w-88")}
+            >
+              {PANELS[key]}
+            </Popover>
+          )}
+        </span>
+      );
+    });
+
+  const fullscreenChrome = fullscreen ? (
+    <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-3">
+      <div
+        role="toolbar"
+        aria-label="KVM"
+        aria-orientation="horizontal"
+        inert={chromeHidden || undefined}
+        className={cn(
+          TOOLBAR,
+          "pointer-events-auto max-w-full select-none transition-opacity dur-base",
+          chromeHidden && "pointer-events-none opacity-0",
+        )}
+      >
+        <span className="hidden shrink-0 sm:inline-flex">
+          <LinkStatusChip />
+        </span>
+        {panelTriggers(true)}
+        <span aria-hidden="true" className={TOOLBAR_DIVIDER} />
+        <IconButton
+          label={recording ? t("rec.stop") : t("rec.start")}
+          aria-pressed={recording}
+          onClick={() => void toggleRecording()}
+          className={cn("shrink-0", recording && "bg-danger-soft text-danger hover:bg-danger-soft hover:text-danger")}
+        >
+          {recording ? (
+            <Square aria-hidden="true" className="size-3.5 fill-current" />
+          ) : (
+            <Video aria-hidden="true" className="size-4" />
+          )}
+        </IconButton>
+        <IconButton label={t("tb.screenshot")} onClick={() => void snapshot()} className="shrink-0">
+          <Camera aria-hidden="true" className="size-4" />
+        </IconButton>
+        {supportsPictureInPicture() && (
+          <IconButton label={t("tb.pip")} onClick={() => void togglePip()} className="hidden shrink-0 sm:grid">
+            <PictureInPicture2 aria-hidden="true" className="size-4" />
+          </IconButton>
+        )}
+        <IconButton label={t("tb.exitFullscreen")} onClick={() => void toggleFullscreen()} className="shrink-0">
+          <Minimize2 aria-hidden="true" className="size-4" />
+        </IconButton>
+      </div>
+    </div>
+  ) : null;
+
   const fullscreenButton = (mobileTop = false) => (
     <IconButton
       label={t(fullscreen ? "tb.exitFullscreen" : "tb.fullscreen")}
@@ -217,6 +345,8 @@ export function Toolbar({
     <>
       <MonitorFrame
         fullscreen={fullscreen}
+        immersive={fullscreen}
+        aspectRatio={aspectRatio}
         status={
           <div className="flex min-w-0 items-center gap-2" role="group" aria-label={t("status.info")}>
             <LinkStatusChip />
@@ -235,44 +365,7 @@ export function Toolbar({
             )}
           </>
         }
-        controls={
-          isMobile
-            ? undefined
-            : PANEL_BUTTONS.map(({ key, ref, Icon }) => {
-                const label = PANEL_LABELS[key];
-                return (
-                  <span className="relative shrink-0" key={key}>
-                    <Button
-                      ref={ref}
-                      variant="ghost"
-                      aria-label={label}
-                      title={label}
-                      aria-expanded={activePanel === key}
-                      onClick={() => togglePanel(key)}
-                      className={cn(
-                        "h-9 w-9 rounded-field px-0 text-control sm:w-auto sm:px-3",
-                        activePanel === key && "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent",
-                      )}
-                    >
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      <span className="hidden sm:inline">{label}</span>
-                    </Button>
-                    <Popover
-                      open={activePanel === key}
-                      onClose={closePanel}
-                      anchorRef={ref}
-                      side="bottom"
-                      align="start"
-                      variant="strong"
-                      title={label}
-                      className={cn("max-w-[calc(100vw-1.5rem)]", key === "keyboard" ? "w-96" : "w-88")}
-                    >
-                      {PANELS[key]}
-                    </Popover>
-                  </span>
-                );
-              })
-        }
+        controls={isMobile ? undefined : panelTriggers(false)}
         controlActions={
           isMobile ? undefined : (
             <>
@@ -317,7 +410,16 @@ export function Toolbar({
             />
           ) : undefined
         }
-        overlay={overlay}
+        overlay={
+          fullscreen ? (
+            <>
+              {overlay}
+              {fullscreenChrome}
+            </>
+          ) : (
+            overlay
+          )
+        }
       >
         {children}
       </MonitorFrame>

@@ -89,8 +89,8 @@ export const EN = {
   "tb.mouse": "Mouse",
   "tb.screenshot": "Screenshot",
   "tb.pip": "Picture in picture",
-  "tb.exitFullscreen": "Exit fullscreen",
-  "tb.fullscreen": "Fullscreen",
+  "tb.exitFullscreen": "Exit picture fullscreen",
+  "tb.fullscreen": "Picture fullscreen",
 
   // 视频面板
   "video.resolution": "Resolution",

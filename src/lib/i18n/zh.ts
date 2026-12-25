@@ -87,8 +87,8 @@ export const ZH: Record<TKey, string> = {
   "tb.mouse": "鼠标",
   "tb.screenshot": "截图",
   "tb.pip": "画中画",
-  "tb.exitFullscreen": "退出全屏",
-  "tb.fullscreen": "全屏",
+  "tb.exitFullscreen": "退出画面全屏",
+  "tb.fullscreen": "画面全屏",
 
   // 视频面板
   "video.resolution": "分辨率",
