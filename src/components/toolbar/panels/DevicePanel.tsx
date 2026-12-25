@@ -241,10 +241,10 @@ export function DevicePanel() {
           <div className={cn(PANEL_ROW, "py-3")}>
             <div className="min-w-0">
               <p className={ROW_LABEL}>{t("status.demo")}</p>
-              <p className={cn(META, "mt-1 leading-relaxed")}>{t("about.demoNote")}</p>
+              <p className={cn(META, "mt-1 leading-relaxed")}>{t("demo.note")}</p>
             </div>
             <Button variant="outline" className={cn(ACTION_BTN, "shrink-0")} onClick={toggleDemo}>
-              {demo ? t("about.demoStop") : t("about.demoButton")}
+              {demo ? t("demo.stop") : t("demo.start")}
             </Button>
           </div>
 

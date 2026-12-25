@@ -54,7 +54,7 @@ export function ToolsPanel({ onSnapshot, onTogglePip }: ToolsPanelProps) {
         }}
       >
         <MonitorPlay aria-hidden="true" className="size-4 text-ink-3" />
-        {demo ? t("about.demoStop") : t("about.demoButton")}
+        {demo ? t("demo.stop") : t("demo.start")}
       </button>
     </div>
   );

@@ -2,6 +2,10 @@ import type { TKey } from "@/lib/i18n/en";
 
 // Domain wordbook module: demo. Composed in zh.ts; mirrors en/demo.ts.
 export const zhDemo = {
+  /* demo mode entry (no-signal paper, device panel, mobile tools sheet) */
+  "demo.start": "试用演示模式",
+  "demo.stop": "停止演示",
+  "demo.note": "模拟采集卡与键鼠注入,无需真实硬件。",
   /* demo test card: pressed-key names */
   "demo.hidLabel": "键鼠报文（8B）",
   "demo.hidHeld": "按住中",

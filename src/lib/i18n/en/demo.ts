@@ -1,5 +1,9 @@
 // Domain wordbook module: demo. Composed in en.ts — add keys here and in the matching zh module.
 export const enDemo = {
+  /* demo mode entry (no-signal paper, device panel, mobile tools sheet) */
+  "demo.start": "Try demo mode",
+  "demo.stop": "Stop demo mode",
+  "demo.note": "Simulates the capture card and key/mouse injection — no hardware needed.",
   /* demo test card: pressed-key names */
   "demo.hidLabel": "HID report (8B)",
   "demo.hidHeld": "held",

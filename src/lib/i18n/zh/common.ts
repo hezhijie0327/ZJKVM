@@ -15,19 +15,8 @@ export const zhCommon = {
   // 设备面板(统一管理采集卡 / 串口 / 音频)
   "tb.devices": "设备",
   "tools.title": "工具",
-  // 导航与关于
-  "nav.help": "关于",
+  // 导航
   "nav.skipVideo": "跳到视频",
-  "about.demoButton": "试用演示模式",
-  "about.demoStop": "停止演示",
-  "about.demoNote": "模拟采集卡与键鼠注入,无需真实硬件。",
-  "about.title": "关于 ZJKVM",
-  "about.feature1": "HDMI 采集预览,最高 4K60,支持旋转与缩放",
-  "about.feature2": "完整键鼠注入,物理键盘转发安全适配省电策略",
-  "about.feature3": "视频录制与一键截图,全部保存在本机",
-  "about.feature4": "任意 Chromium 浏览器即可运行,支持 Windows / macOS / Linux 目标机",
-  "about.blurb":
-    "ZJKVM 把一张 USB 采集卡和一颗 CH9329 HID 芯片,变成跑在浏览器里的完整 KVM 控制台——键入的内容与画面不出本机。",
   // 工具栏
   "tb.keyboard": "键盘",
   "tb.mouse": "鼠标",

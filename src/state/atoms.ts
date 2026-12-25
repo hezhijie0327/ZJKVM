@@ -73,5 +73,4 @@ export const activePanelAtom = atom<ConsolePanel | null>(null);
 /** The stage <video> element, registered by Stage so input/recording code
  *  never has to reach for `getElementById("video")`. */
 export const videoRefAtom = atom<HTMLVideoElement | null>(null);
-export const aboutOpenAtom = atom(false);
 export const targetMacAtom = atom(storage.getTargetMac());

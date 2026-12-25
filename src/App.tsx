@@ -13,7 +13,7 @@ import { FloatingTouchpad, type TouchpadEvent } from "@hezhijie0327/zjdesign/tou
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
 import { MouseInput, PhysicalKeyboard } from "@/components/input";
-import { AboutModal, CapabilityBanner, Navigation } from "@/components/shell";
+import { CapabilityBanner, Navigation } from "@/components/shell";
 import { Stage } from "@/components/stage";
 import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
@@ -21,7 +21,6 @@ import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
 import { useLandscapeCompact } from "@/lib/useLandscapeCompact";
 import {
-  aboutOpenAtom,
   targetMacAtom,
   virtualKeyboardOpenAtom,
   virtualTouchpadOpenAtom,
@@ -63,8 +62,6 @@ function persistSoon(key: string, write: () => void): void {
 
 export function App() {
   const { t } = useI18n();
-  const aboutOpen = useAtomValue(aboutOpenAtom);
-  const setAboutOpen = useSetAtom(aboutOpenAtom);
 
   const virtualKeyboardOpen = useAtomValue(virtualKeyboardOpenAtom);
   const setVirtualKeyboardOpen = useSetAtom(virtualKeyboardOpenAtom);
@@ -176,7 +173,6 @@ export function App() {
         />
       )}
 
-      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       {/* Family keyboard layer: T cycles the theme (the nav ThemeToggle's
           storage contract), ? opens the built-in shortcut help sheet. */}
       <ShortcutLayer
