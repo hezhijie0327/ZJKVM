@@ -203,6 +203,9 @@ export function Toolbar({
   }, []);
 
   const immersive = fullscreen || compactLandscape;
+  // Bottom dock sheets belong to the dock: in immersive modes (pill at top of
+  // viewport) menus anchor under the pill trigger instead of sliding up detached.
+  const dockSheets = isMobile && !immersive;
 
   useEffect(() => {
     if (!immersive) {
@@ -245,6 +248,7 @@ export function Toolbar({
             variant="ghost"
             aria-label={label}
             title={label}
+            aria-haspopup="dialog"
             aria-expanded={activePanel === key}
             onClick={() => togglePanel(key)}
             className={cn(
@@ -256,13 +260,14 @@ export function Toolbar({
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             <span className="hidden sm:inline">{label}</span>
           </Button>
-          {!isMobile && (
+          {!dockSheets && (
             <Popover
               open={activePanel === key}
               onClose={closePanel}
               anchorRef={ref}
-              side="bottom"
-              align="start"
+              role="dialog"
+              side={immersive ? "auto" : "bottom"}
+              align={immersive ? "center" : "start"}
               variant="strong"
               title={label}
               className={cn("max-w-[calc(100vw-1.5rem)]", key === "keyboard" ? "w-96" : "w-88")}
@@ -279,6 +284,7 @@ export function Toolbar({
       <div
         role="toolbar"
         aria-label="KVM"
+        data-zj-bar
         aria-orientation="horizontal"
         inert={chromeHidden || undefined}
         className={cn(
@@ -407,7 +413,7 @@ export function Toolbar({
           )
         }
         dock={
-          isMobile ? (
+          dockSheets ? (
             <ActionDock
               label="KVM"
               activeKey={activePanel}
@@ -443,7 +449,7 @@ export function Toolbar({
         {children}
       </MonitorFrame>
 
-      {isMobile && (
+      {dockSheets && (
         <MobileSheet
           open={activePanel !== null}
           onClose={closePanel}

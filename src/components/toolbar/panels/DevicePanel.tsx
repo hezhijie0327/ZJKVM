@@ -372,14 +372,14 @@ export function DevicePanel() {
           </div>
 
           <div>
-            <SectionLabel label={t("audio.sound")} />
+            <div className={PANEL_ROW}>
+              <span className={ROW_LABEL}>{t("audio.sound")}</span>
+              {/* switch = sound audible (NOT mute) — the inverted semantics read
+                  like the toggle kept switching itself off */}
+              <Switch checked={!muted} onChange={(next) => setMuted(!next)} label={t("audio.sound")} />
+            </div>
             <div className={cn(PANEL_COL, "gap-2 py-3")}>
-              <div className="flex items-center justify-between">
-                <span className={ROW_LABEL}>{t("audio.volume")}</span>
-                {/* switch = sound audible (NOT mute) — the inverted semantics read
-                    like the toggle kept switching itself off */}
-                <Switch checked={!muted} onChange={(next) => setMuted(!next)} label={t("audio.sound")} />
-              </div>
+              <span className={ROW_LABEL}>{t("audio.volume")}</span>
               <Slider
                 value={Math.round(volume * 100)}
                 min={0}
