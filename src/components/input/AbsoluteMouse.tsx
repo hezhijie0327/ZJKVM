@@ -10,7 +10,7 @@ import { rotationAtom, scaleModeAtom, videoRefAtom, wheelDirectionAtom, wheelInt
 import { sendMouseReport } from "@/state/connection";
 import { createInitialTouchState, createTouchHandlers, type MouseButton, type MouseTouchEvent } from "./touchpad";
 
-const TOUCH_MIN_WIDTH = 650;
+const TOUCH_POINTER_QUERY = "(any-pointer: coarse)";
 
 export function AbsoluteMouse() {
   const rotation = useAtomValue(rotationAtom);
@@ -36,18 +36,19 @@ export function AbsoluteMouse() {
     screen.addEventListener("click", disableEvent);
     screen.addEventListener("contextmenu", disableEvent);
 
-    // Touch gestures must survive viewport changes (rotation, split view) —
-    // a one-shot matchMedia read would strand the handlers on the wrong side
-    // of the threshold forever.
-    const touchMq = window.matchMedia(`(min-width: ${TOUCH_MIN_WIDTH}px)`);
+    // Touch injection works at EVERY width — a 650px width floor used to leave
+    // portrait phones without touch handlers so finger drags panned the page
+    // instead of the remote cursor. Keep the gate matchMedia-reactive so hybrid
+    // devices and rotation/split-view changes re-evaluate cleanly.
+    const touchMq = window.matchMedia(TOUCH_POINTER_QUERY);
     let touchHandlers: ReturnType<typeof createTouchHandlers> | null = null;
     const evalTouchHandlers = () => {
-      const wanted = touchMq.matches && "ontouchstart" in window;
+      const wanted = touchMq.matches || navigator.maxTouchPoints > 0 || "ontouchstart" in window;
       if (wanted && !touchHandlers) {
         touchHandlers = createTouchHandlers(touchStateRef.current, {
           wheelDirection,
           wheelInterval,
-          getCoordinate: (event) => coordinateOf(event.clientX, event.clientY) ?? { x: 0.5, y: 0.5 },
+          getCoordinate: (event) => coordinateOf(event.clientX, event.clientY),
           handleMouseEvent: (event) => void handleMouseEvent(event),
           disableEvent,
         });

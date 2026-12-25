@@ -69,11 +69,13 @@ export function Toolbar({
   overlay,
   aspectRatio,
   fullscreen,
+  compactLandscape,
 }: {
   children: ReactNode;
   overlay?: ReactNode;
   aspectRatio: number;
   fullscreen: boolean;
+  compactLandscape: boolean;
 }) {
   const { t } = useI18n();
   const activePanel = useAtomValue(activePanelAtom);
@@ -200,8 +202,10 @@ export function Toolbar({
     }, 2500);
   }, []);
 
+  const immersive = fullscreen || compactLandscape;
+
   useEffect(() => {
-    if (!fullscreen) {
+    if (!immersive) {
       if (idleTimerRef.current !== null) {
         window.clearTimeout(idleTimerRef.current);
         idleTimerRef.current = null;
@@ -209,12 +213,17 @@ export function Toolbar({
       setChromeAwake(true);
       return;
     }
+    // Touch drags on the picture must not pop chrome over it on every move:
+    // mouse/pen movement wakes chrome, touch wakes on tap (pointerdown) only.
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") wakeChrome();
+    };
     wakeChrome();
-    window.addEventListener("pointermove", wakeChrome, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", wakeChrome, { passive: true });
     window.addEventListener("keydown", wakeChrome);
     return () => {
-      window.removeEventListener("pointermove", wakeChrome);
+      window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", wakeChrome);
       window.removeEventListener("keydown", wakeChrome);
       if (idleTimerRef.current !== null) {
@@ -222,9 +231,9 @@ export function Toolbar({
         idleTimerRef.current = null;
       }
     };
-  }, [fullscreen, wakeChrome]);
+  }, [immersive, wakeChrome]);
 
-  const chromeHidden = !isMobile && !chromeAwake && activePanel === null;
+  const chromeHidden = immersive && (!isMobile || compactLandscape) && !chromeAwake && activePanel === null;
 
   const panelTriggers = (round: boolean) =>
     PANEL_BUTTONS.map(({ key, ref, Icon }) => {
@@ -265,7 +274,7 @@ export function Toolbar({
       );
     });
 
-  const fullscreenChrome = fullscreen ? (
+  const fullscreenChrome = immersive ? (
     <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-3">
       <div
         role="toolbar"
@@ -303,8 +312,16 @@ export function Toolbar({
             <PictureInPicture2 aria-hidden="true" className="size-4" />
           </IconButton>
         )}
-        <IconButton label={t("tb.exitFullscreen")} onClick={() => void toggleFullscreen()} className="shrink-0">
-          <Minimize2 aria-hidden="true" className="size-4" />
+        <IconButton
+          label={fullscreen ? t("tb.exitFullscreen") : t("tb.fullscreen")}
+          onClick={() => void toggleFullscreen()}
+          className="shrink-0"
+        >
+          {fullscreen ? (
+            <Minimize2 aria-hidden="true" className="size-4" />
+          ) : (
+            <Maximize2 aria-hidden="true" className="size-4" />
+          )}
         </IconButton>
       </div>
     </div>
@@ -344,9 +361,11 @@ export function Toolbar({
   return (
     <>
       <MonitorFrame
-        fullscreen={fullscreen}
-        immersive={fullscreen}
-        aspectRatio={aspectRatio}
+        fullscreen={immersive}
+        immersive={immersive}
+        aspectRatio={immersive || isMobile ? undefined : aspectRatio}
+        className={!immersive && isMobile ? "rounded-none border-0" : undefined}
+        mediaClassName="select-none"
         status={
           <div className="flex min-w-0 items-center gap-2" role="group" aria-label={t("status.info")}>
             <LinkStatusChip />
@@ -411,7 +430,7 @@ export function Toolbar({
           ) : undefined
         }
         overlay={
-          fullscreen ? (
+          immersive ? (
             <>
               {overlay}
               {fullscreenChrome}

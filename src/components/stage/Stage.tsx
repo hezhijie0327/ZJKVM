@@ -1,4 +1,5 @@
 import { toast as pushToast, Spinner } from "@hezhijie0327/zjdesign";
+import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
 import { CANVAS_PILL, cn, MEASURE } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ import { useVideoStats } from "./useVideoStats";
  *  same MEASURE track as NavBar; chrome rides the frame seams, the capture
  *  stream letterboxes inside the fixed-dark media well, and chrome never
  *  floats over the picture. Fullscreen expands the frame flush to viewport. */
-export function Stage({ fullscreen }: { fullscreen: boolean }) {
+export function Stage({ fullscreen, compactLandscape }: { fullscreen: boolean; compactLandscape: boolean }) {
   const { t } = useI18n();
   const stream = useAtomValue(videoStreamAtom);
   const rotation = useAtomValue(rotationAtom);
@@ -32,6 +33,7 @@ export function Stage({ fullscreen }: { fullscreen: boolean }) {
   const volume = useAtomValue(volumeAtom);
   const muted = useAtomValue(mutedAtom);
   const setActivePanel = useSetAtom(activePanelAtom);
+  const isMobile = useIsMobile();
 
   /* The video element registers itself in the global atom so input and
      recording code can reach it without an id lookup. */
@@ -180,10 +182,12 @@ export function Stage({ fullscreen }: { fullscreen: boolean }) {
   return (
     <div
       className={
-        fullscreen ? "absolute inset-0 flex flex-col" : cn(MEASURE, "absolute inset-0 flex flex-col py-2 sm:py-3")
+        fullscreen || isMobile
+          ? "absolute inset-0 flex flex-col"
+          : cn(MEASURE, "absolute inset-0 flex flex-col py-2 sm:py-3")
       }
     >
-      <Toolbar fullscreen={fullscreen} overlay={overlay} aspectRatio={aspectRatio}>
+      <Toolbar fullscreen={fullscreen} compactLandscape={compactLandscape} overlay={overlay} aspectRatio={aspectRatio}>
         {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
         <video
           id="video"

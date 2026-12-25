@@ -18,7 +18,7 @@ export const TOUCH_THRESHOLDS = TOUCHPAD_THRESHOLDS;
 interface TouchHandlerOptions {
   wheelDirection: number;
   wheelInterval: number;
-  getCoordinate: (event: { clientX: number; clientY: number }) => { x: number; y: number };
+  getCoordinate: (event: { clientX: number; clientY: number }) => { x: number; y: number } | null;
   handleMouseEvent: (event: MouseTouchEvent) => void;
   disableEvent: (event: Event) => void;
 }
@@ -33,6 +33,9 @@ interface TouchState {
   pressedButton: MouseButton | null;
   touchStartPos: { x: number; y: number };
   lastScrollTime: number;
+  /** Gesture started outside the rendered (letterbox-corrected) picture: swallow
+   *  browser defaults only, never click or jump the remote cursor to centre. */
+  outsideTarget: boolean;
 }
 
 export function createInitialTouchState(): TouchState {
@@ -46,6 +49,7 @@ export function createInitialTouchState(): TouchState {
     pressedButton: null,
     touchStartPos: { x: 0, y: 0 },
     lastScrollTime: 0,
+    outsideTarget: false,
   };
 }
 
@@ -68,9 +72,14 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
 
     if (state.longPressTimer) {
       clearTimeout(state.longPressTimer);
+      state.longPressTimer = null;
     }
 
-    const { x, y } = getCoordinate(touch);
+    const point = getCoordinate(touch);
+    state.outsideTarget = !point;
+    if (!point) return;
+
+    const { x, y } = point;
     handleMouseEvent({ type: "move", x, y });
 
     if (e.touches.length > 1) return;
@@ -86,6 +95,7 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
   function handleTouchMove(e: TouchEvent): void {
     disableEvent(e);
 
+    if (state.outsideTarget) return;
     if (e.touches.length === 0) return;
     const touch = e.touches[0]!;
 
@@ -130,8 +140,8 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
     }
 
     if (state.isDragging || state.isLongPress) {
-      const { x, y } = getCoordinate(touch);
-      handleMouseEvent({ type: "move", x, y });
+      const point = getCoordinate(touch);
+      if (point) handleMouseEvent({ type: "move", x: point.x, y: point.y });
     }
   }
 
@@ -141,6 +151,10 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
     if (state.longPressTimer) {
       clearTimeout(state.longPressTimer);
       state.longPressTimer = null;
+    }
+    if (state.outsideTarget) {
+      resetTouchState();
+      return;
     }
 
     if (!state.hasMove && !state.isLongPress) {
@@ -175,6 +189,7 @@ export function createTouchHandlers(state: TouchState, options: TouchHandlerOpti
     state.hasMove = false;
     state.isDragging = false;
     state.pressedButton = null;
+    state.outsideTarget = false;
   }
 
   function cleanup(): void {

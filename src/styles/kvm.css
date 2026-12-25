@@ -2,6 +2,13 @@
    reach. Family tokens, paper language, the range skin (.zj-range) and the
    shared ui ship from @hezhijie0327/zjdesign. */
 
+/* Single-screen console: never chain touch overscroll into page rubber-banding
+   (the monitor surface itself carries touch-action: none). */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 /* ── Recording pulse: the family zj-pulse keyframes (tokens.css) ── */
 
 .kvm-rec-dot {

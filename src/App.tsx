@@ -19,6 +19,7 @@ import { requireLink } from "@/lib/device/device";
 import { MOUSE_MARKER, MouseReportRelative } from "@/lib/device/mouse";
 import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
+import { useLandscapeCompact } from "@/lib/useLandscapeCompact";
 import {
   aboutOpenAtom,
   targetMacAtom,
@@ -74,6 +75,8 @@ export function App() {
   const keyboardPresence = useExitPresence(virtualKeyboardOpen);
   const touchpadPresence = useExitPresence(virtualTouchpadOpen);
   const [fullscreen, setFullscreen] = useState(false);
+  const compactLandscape = useLandscapeCompact();
+  const bleedShell = fullscreen || compactLandscape;
 
   /* Floating-window positions: storage-backed, handed to the package
      components as controlled props (persistence stays app-side). */
@@ -110,10 +113,10 @@ export function App() {
   return (
     <>
       <AppShell
-        fullBleed={fullscreen}
+        fullBleed={bleedShell}
         className="relative min-h-0 flex-1 overflow-hidden bg-bg"
         header={
-          fullscreen ? (
+          bleedShell ? (
             false
           ) : (
             <>
@@ -125,7 +128,7 @@ export function App() {
         mainId="stage"
         skipLabel={t("nav.skipVideo")}
       >
-        <Stage fullscreen={fullscreen} />
+        <Stage fullscreen={fullscreen} compactLandscape={compactLandscape} />
       </AppShell>
 
       <PhysicalKeyboard />
