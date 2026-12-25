@@ -40,17 +40,17 @@ by package `ThemeToggle` (`variant="tri"`) and `ShortcutLayer` (`T` shortcut usi
 
 ## 2. Layout: ONE flat MonitorFrame, chrome on seams, never over pixels
 
-KVM composes package `AppShell` (`./layout`) with **`fullBleed`** and package
-`MonitorFrame` (`.`, `./media`):
+KVM composes package `AppShell` (`./layout`) with **`fullBleed={fullscreen}`**
+and package `MonitorFrame` (`.`, `./media`):
 
 ```text
-AppShell fullBleed (outer flex col min-h-dvh bg-bg; footer & BackToTop omitted)
+AppShell fullBleed={fullscreen} (outer flex col min-h-dvh bg-bg; family Footer stays isomorphic in window mode, hidden only in fullscreen; BackToTop omitted)
 ├── Navigation (package NavBar, optical glass, h-14, inner MEASURE track)
 │   ├── Left: Wordmark "ZJKVM" + brand period (verbatim family signature, no separate logo)
 │   └── Right: About IconButton · InstallAppButton · ThemeToggle (tri) · LanguageToggle
 │   (Navigation + CapabilityBanner unmount while document.fullscreenElement is set)
 ├── CapabilityBanner (package Alert tone="warning" rounded-none hairline band, only when APIs missing)
-└── <main id="stage"> (AppShell mainId="stage", flex-1 min-h-0 relative overflow-hidden bg-bg)
+├── <main id="stage"> (AppShell mainId="stage", flex-1 min-h-0 relative overflow-hidden bg-bg)
     └── Track wrapper: MEASURE + absolute inset-0 flex col py-2 sm:py-3 (fullscreen: absolute inset-0, no MEASURE)
         └── MonitorFrame (package: MONITOR_FRAME rounded-card border-line bg-surface shadow-card flex col)
             ├── Status strip (MONITOR_BAR min-h-9)
@@ -68,6 +68,7 @@ AppShell fullBleed (outer flex col min-h-dvh bg-bg; footer & BackToTop omitted)
             │       └── no stream: NoSignal interactive PaperSheet guide + ONE primary Button -> opens DevicePanel
             └── Bottom dock (phone-class branch only): dock seam -> ActionDock (设备 · 键盘 · 鼠标 · 工具)
                 └── Native MobileSheet (title -> sticky PanelHeader, strong-glass SHEET, bg-scrim-modal scrim)
+└── Footer (package family Footer verbatim via AppShell footer slot: hairline top border, `py-8`, `© {year} Zhijie Online`, safe-area padding — omitted when `fullBleed={true}` in fullscreen)
 
 App-owned package floats & globals (no positioned z-* wrapper divs around them):
 ├── VirtualKeyboard (@hezhijie0327/zjdesign/keyboard) — optical glass, own z-90, controlled position (zjkvm-keyboard-pos)
@@ -150,7 +151,13 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   remain clickable under OS-key lock. App listens to `fullscreenchange` to unmount
   `Navigation`/`CapabilityBanner` and pass `fullscreen` to `MonitorFrame` (which
   flattens radius/border/shadow via `data-[fullscreen]` variants). Exit via Esc or
-  the same button (`Minimize2` ↔ `Maximize2` family icon rule).
+  the same button (`Minimize2` ↔ `Maximize2` family icon rule). Window mode keeps
+  the family `Footer` band below `<main>` (family §9 isomorphic footer, package's
+  single `py-8` density — no footer density override); because `<main>` is
+  `flex-1 min-h-0` with an absolutely positioned track inside, header + main +
+  footer total exactly `100dvh` with zero page scroll and `<video>` letterboxes
+  cleanly inside the smaller media well. `fullBleed={fullscreen}` drops both
+  Footer and nav in fullscreen for maximum remote pixels.
 
 - **Touch targets**: `IconButton` default `size-9` (36px), panel triggers `h-9`
   (36px), `Button` default `h-10` (40px; compact panel row action buttons `h-9`
@@ -287,8 +294,9 @@ All motion voices come from package tokens and hooks:
 - **Bundle snapshot** (published ZJDesign `0.10.0-7e0cbc6` with MonitorFrame/ActionDock/PanelHeader):
   JS `≈486 kB` (`≈157 kB` gzip), CSS `≈162 kB` (`≈28 kB` gzip).
 - **Lighthouse gate** (`pnpm run audit`, plus `LH_FORM_FACTOR=mobile`):
-  measured desktop `96 / 100 / 100 / 100`, mobile `92 / 100 / 100 / 100`
-  (two-run mobile performance band `91–92`, all above the ≥90 floor)
+  measured desktop `100 / 100 / 100 / 100`, mobile `99 / 100 / 100 / 100`
+  (clean traces; transient host non-script stalls on a shared Windows machine
+  are handled by the AUDIT.md §2 / §7 re-run rule, never threshold changes)
   (Performance ≥ 90, A11y / BP / SEO = 100). Fifth category `agentic-browsing`
   scores `98` from the honest `text/html` ARD entry type — accepted insight
   (AUDIT.md §2), not chased.

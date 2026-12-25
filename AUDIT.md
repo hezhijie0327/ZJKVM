@@ -77,7 +77,7 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 
 | Surface | Action | Expected |
 |---|---|---|
-| Cold start | Load `/` (no hardware) | Inside MonitorFrame: straight two-tape PaperSheet (icon disc + serif h1 + WiringDiagram + ONE gold connect Button, no watermark overlap, no ruled stage texture, no footer); no console errors |
+| Cold start | Load `/` (no hardware) | Inside MonitorFrame: straight two-tape PaperSheet (icon disc + serif h1 + WiringDiagram + ONE gold connect Button, no watermark overlap, no ruled stage texture); verbatim family Footer band at viewport bottom with `docScrollH === innerHeight`; no console errors |
 | Demo mode | About page "试用演示模式" (Try demo mode) | Test pattern on screen, a single demo toast, status chips lit; `window.__zjkvmDemo` ready |
 | Device panel | Monitor frame device button (or paper CTA) | Titled Popover (desktop) / MobileSheet (mobile); two tabs 连接 (serial, capture device/open/disconnect, demo row, permissions; open-video and open-serial both visible without scrolling) and 画面与声音 (resolution, custom size with INPUT_IDLE hairline borders, rotation, scale, volume); button states honest when no hardware |
 | Virtual keyboard | Toolbar keyboard button | Float/drawer rises; after clicking a key, `__zjkvmDemo.state` echoes the corresponding HID report; modifier keys sticky; both Esc and the close button dismiss it |
@@ -96,10 +96,10 @@ pnpm update             # in-range only; to pin use pnpm add pkg@<pin>
 | Monitor chrome layout | Resize desktop ↔ mobile / landscape phone | Desktop controls sit on MonitorFrame seams (zero overlay on remote pixels); no floating draggable pill (retired); package `useIsMobile()` switches to bottom ActionDock + MobileSheet only for coarse pointers with phone-sized width or height |
 | Monitor status strip | Read the MonitorFrame top strip | LinkStatusChip (HID on/off, demo, connecting), mono resolution/fps readout (`md+` on desktop), NUM/CAPS/SCRL LED chips (`lg+`), REC badge while recording; firmware in DevicePanel `连接` and About; demo stoppable from DevicePanel / Tools / About |
 | Overlay focus | Open/close each overlay | Every item of the §4.0 contract holds |
-| Fullscreen | Click Fullscreen (trusted click on headed desktop for OS transition) | Native fullscreen on `document.documentElement`: Navigation unmounted, `main` and MonitorFrame fill viewport with `data-fullscreen` (radius/border/shadow zero), body-portaled Popover/Modal/MobileSheet/keyboard open and receive pointer hits; exit restores header and MEASURE |
+| Fullscreen | Click Fullscreen (trusted click on headed desktop for OS transition) | Native fullscreen on `document.documentElement`: Navigation and Footer hidden (`fullBleed=true`), `main` and MonitorFrame fill viewport with `data-fullscreen` (radius/border/shadow zero), body-portaled Popover/Modal/MobileSheet/keyboard open and receive pointer hits; exit restores header, Footer and MEASURE with no page scroll |
 | Nested Modal | Keyboard panel → type ASCII → `预览并输入` → press Escape | Paste preview Modal opens with focus inside; first Escape closes ONLY the Modal (panel stays open via `anyModalOpen()` guard); second Escape closes the panel |
 | No-signal retry | Connect a capture card with no HDMI | After a 3s grace period it escalates to the inert wiring guide (clicks pass through); on stream loss it auto-reconnects twice (400ms/2500ms), then gives up with a toast |
-| Mobile | 375×812 and 320×720 | `docScrollH === innerHeight`, no horizontal overflow, zero buttons outside viewport; bottom ActionDock + MobileSheet (scrim blur, focus on close button on open, Tab trap, Esc closes and returns focus to the dock trigger via real click); virtual keyboard full-width glass sheet; touch gestures usable; no footer |
+| Mobile | 375×812 and 320×720 | `docScrollH === innerHeight`, no horizontal overflow, zero buttons outside viewport; bottom ActionDock + MobileSheet (scrim blur, focus on close button on open, Tab trap, Esc closes and returns focus to the dock trigger via real click); family Footer band sits below the monitor card flush at viewport bottom (`footer.bottom === innerHeight`, dock never overlaps it); virtual keyboard full-width glass sheet; touch gestures usable |
 
 ### 4.0 Overlay and focus contract (every item is an assertion)
 
@@ -339,6 +339,28 @@ Dispatch parallel read-only Explore agents + self-review, covering:
   `set -o pipefail` or read the output directly.
 - CSS parsers are sensitive to Tailwind directives: biome excluding `src/styles/**`
   is a registered contract — do not "fix" it.
+- **Headless native Fullscreen rejection**: on some Windows headless Edge setups
+  `requestFullscreen()` rejects `TypeError: not granted` even from a native
+  `isTrusted` click with `navigator.userActivation.isActive === true` and focus
+  (verified with a plain non-React probe button) — a compositor limitation, not
+  lost activation. Assert React/`fullscreenchange`/`MonitorFrame` chrome and
+  portal hit-testing via a stubbed `fullscreenElement` getter + event, and run
+  real OS window fullscreen + `keyboard.lock` on headed Chrome/Edge. Native
+  fullscreen also exits on browser-handled Escape.
+- **Local package link / junction prebundle trap**: swapping
+  `node_modules/@hezhijie0327/zjdesign` to a local checkout junction without
+  changing `package.json`/`pnpm-lock.yaml` keeps `node_modules/.vite/deps` on the
+  old prebundle (`does not provide an export named ...` white-screen crash).
+  Remove `node_modules/.vite` and start `vite --force`.
+- **Simulated TBT spikes from non-script host stalls**: under
+  `throttlingMethod: simulate`, a host scheduling / scanner stall during trace
+  (`long-tasks` `Unattributable` with `bootup-time` `script` ≈ 0 ms and
+  `mainthread-work-breakdown` `Other` dominating while `Script Evaluation` stays
+  ~110 ms) multiplies into 400–1500 ms simulated TBT (Perf 74–89) even when LCP
+  is ~1.1 s. Never lower thresholds or edit the audit config — check host CPU
+  load / concurrent headless sessions, re-run per §2 until a clean trace lands
+  (clean traces on the same bundle score desktop 100 / mobile 99 with
+  `max-potential-fid` ~120 ms).
 
 ## 8. Closing the loop
 
