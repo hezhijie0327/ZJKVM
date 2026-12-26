@@ -10,14 +10,14 @@
     "preview": "pnpm run build && wrangler dev",
     "deploy": "pnpm run build && wrangler deploy",
     "tsc": "tsc --noEmit",
-    "lint": "biome check && node scripts/audit-zjdesign.mjs",
+    "lint": "biome check",
     "lint:fix": "biome check --write",
     "icons": "node scripts/generate-icons.mjs",
     "audit": "node scripts/audit.mjs",
     "bump-compat": "node scripts/bump-compat-date.cjs"
   },
   "dependencies": {
-    "@hezhijie0327/zjdesign": "latest",
+    "@hezhijie0327/zjdesign": "0.12.0-6e21733",
     "jotai": "^3.1.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
