@@ -2,22 +2,14 @@ import {
   Button,
   Meter,
   Modal,
+  PanelHeader,
   toast as pushToast,
   ROW_LABEL,
   Segmented,
   Switch,
   Textarea,
 } from "@hezhijie0327/zjdesign";
-import {
-  CARD_FLAT,
-  cn,
-  DIVIDE_LIST,
-  EYEBROW,
-  META,
-  PANEL_COL,
-  PANEL_ROW,
-  STATUS_CHIP,
-} from "@hezhijie0327/zjdesign/styles";
+import { CARD_FLAT, cn, DIVIDE_LIST, META, PANEL_COL, PANEL_ROW, STATUS_CHIP } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useRef, useState } from "react";
 import { getActiveLink } from "@/lib/device/device";
@@ -176,7 +168,8 @@ export function KeyboardPanel() {
           </span>
           <Button
             variant="primary"
-            className="h-9 shrink-0 px-3 text-control"
+            size="sm"
+            className="shrink-0 px-3"
             onClick={openPreview}
             disabled={!linked || typing || !text.trim()}
           >
@@ -190,12 +183,12 @@ export function KeyboardPanel() {
       {/* Paste preview: review the text, then type it out with progress and a
           live cancel — long pastes should never fire blindly. */}
       <Modal open={previewOpen} onClose={cancelSend} label={t("paste.previewTitle")} className="max-w-md">
-        <div className="relative border-b border-line/70 px-5 pt-5 pb-3">
-          <p className={EYEBROW}>PASTE</p>
-          <h2 className="mt-1 font-serif text-lg font-semibold tracking-editorial text-ink">
-            {t("paste.previewTitle")}
-          </h2>
-        </div>
+        <PanelHeader
+          eyebrow="PASTE"
+          title={t("paste.previewTitle")}
+          onClose={cancelSend}
+          closeLabel={t("common.close")}
+        />
         <div className="px-5 py-4">
           <div className={cn(CARD_FLAT, "max-h-32 overflow-y-auto rounded-field px-3 py-2 text-sm text-ink")}>
             {text || "—"}
@@ -210,9 +203,8 @@ export function KeyboardPanel() {
           </div>
           {typing && (
             <Meter
-              fillClassName="bg-accent-strong"
               max={text.length}
-              trackClassName="mt-2 h-1.5 w-full rounded-full bg-surface-2"
+              trackClassName="mt-2 h-1.5 w-full"
               ariaLabel={t("paste.previewTitle")}
               value={typed}
             />
