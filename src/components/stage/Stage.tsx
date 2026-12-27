@@ -5,6 +5,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useState } from "react";
 import { Toolbar } from "@/components/toolbar";
 import { useI18n } from "@/lib/i18n";
+import { usePortraitViewport } from "@/lib/usePortraitViewport";
 import {
   mouseStyleAtom,
   mutedAtom,
@@ -32,6 +33,7 @@ export function Stage({ fullscreen, compactLandscape }: { fullscreen: boolean; c
   const volume = useAtomValue(volumeAtom);
   const muted = useAtomValue(mutedAtom);
   const isMobile = useIsMobile();
+  const portrait = usePortraitViewport();
 
   /* The video element registers itself in the global atom so input and
      recording code can reach it without an id lookup. */
@@ -185,7 +187,12 @@ export function Stage({ fullscreen, compactLandscape }: { fullscreen: boolean; c
           : cn(MEASURE, "absolute inset-0 flex flex-col py-2 sm:py-3")
       }
     >
-      <Toolbar fullscreen={fullscreen} compactLandscape={compactLandscape} overlay={overlay} aspectRatio={aspectRatio}>
+      <Toolbar
+        fullscreen={fullscreen}
+        compactLandscape={compactLandscape}
+        overlay={overlay}
+        aspectRatio={portrait ? undefined : aspectRatio}
+      >
         {/* biome-ignore lint/a11y/useMediaCaption: live capture stream — there is no caption track */}
         <video
           id="video"

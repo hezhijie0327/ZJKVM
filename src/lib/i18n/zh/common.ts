@@ -14,7 +14,6 @@ export const zhCommon = {
   "browser.mediaMissing": "当前浏览器不支持媒体设备枚举。",
   // 设备面板(统一管理采集卡 / 串口 / 音频)
   "tb.devices": "设备",
-  "tools.title": "工具",
   // 导航
   "nav.skipVideo": "跳到视频",
   // 工具栏

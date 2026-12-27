@@ -55,7 +55,7 @@ AppShell fullBleed={fullscreen} (outer flex col min-h-dvh bg-bg; family Footer s
         └── MonitorFrame (package: MONITOR_FRAME rounded-card border-line bg-surface shadow-card flex col; window aspectRatio fits media well to source/16:9; fullscreen immersive hides all bars)
             ├── Status strip (MONITOR_BAR min-h-9)
             │   ├── status: LinkStatusChip (StatusChip size="compact") + StatsReadout (mono tabular-nums)
-            │   └── statusActions: RecBadge (when recording) · LedReadout (NUM/CAPS/SCRL, lg+) [mobile: + Record & Fullscreen square IconButtons]
+            │   └── statusActions: RecBadge (when recording) · LedReadout (NUM/CAPS/SCRL, lg+) [mobile: + Record · Snapshot · PiP · Fullscreen square IconButtons]
             ├── Control bar (MONITOR_BAR min-h-12 — desktop / non-coarse branch only)
             │   ├── controls: 3 Button ghost triggers (Cable 设备 / Keyboard 键盘 / Mouse 鼠标, h-9 rounded-field, label sm:inline)
             │   │   └── each anchored to strong-glass Popover variant="strong" title={label} (sticky PanelHeader) w-88 (keyboard w-96)
@@ -66,14 +66,14 @@ AppShell fullBleed={fullscreen} (outer flex col min-h-dvh bg-bg; family Footer s
             │       ├── pending: CANVAS_PILL waiting chip + Spinner
             │       ├── silent HDMI (>3s live track without dimensions): inert StageNotice (pointer-events pass-through)
             │       └── no stream: NoSignal interactive PaperSheet guide + ONE primary Button -> opens DevicePanel
-            └── Bottom dock (phone-class branch only): dock seam -> ActionDock (设备 · 键盘 · 鼠标 · 工具)
+            └── Bottom dock (phone-class branch only): dock seam -> ActionDock (设备 · 键盘 · 鼠标)
                 └── Native MobileSheet (title -> sticky PanelHeader, strong-glass SHEET, bg-scrim-modal scrim)
 └── Footer (package family Footer verbatim via AppShell footer slot: hairline top border, `py-8`, `© {year} Zhijie Online`, safe-area padding — omitted when `fullBleed={true}` in fullscreen)
 
 App-owned package floats & globals (no positioned z-* wrapper divs around them):
 ├── VirtualKeyboard (@hezhijie0327/zjdesign/keyboard) — optical glass, own z-90, controlled position (zjkvm-keyboard-pos)
 ├── FloatingTouchpad (@hezhijie0327/zjdesign/touchpad) — optical glass, own z-90, controlled position (zjkvm-touchpad-pos)
-├── MobileSheet from Toolbar when phone-class (one active ConsolePanel at a time; "tools" panel is phone-dock only)
+├── MobileSheet from Toolbar when phone-class (one active ConsolePanel at a time)
 └── ShortcutLayer + Toaster (package)
 ```
 
@@ -85,9 +85,9 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   open/disconnect, demo switch, camera/mic permissions) in DevicePanel `连接`;
   resolution/custom size/rotation/zoom/volume in DevicePanel `画面与声音`;
   keyboard settings & paste in KeyboardPanel; mouse mode/cursor/touchpad/wheel/
-  jiggler in MousePanel; one-shot Screenshot/PiP/Demo rows in the phone `工具` sheet
-  (desktop has them directly on the control bar). Demo also starts from
-  DevicePanel's `演示` row.
+  jiggler in MousePanel; one-shot Screenshot/PiP live beside Record/Fullscreen on
+  the desktop control bar and the phone status strip (never in a dock sheet).
+  Demo starts from DevicePanel's `演示` row.
 - **Cold start is a pure guide**: the no-stream `PaperSheet` shows only the
   wiring diagram under an icon disc and serif title — no action buttons on the
   paper. Connect and demo live one click away in DevicePanel's `连接` tab,
@@ -226,8 +226,7 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
 
 - **Touch targets**: `IconButton` default `size-9` (36px), panel triggers `h-9`
   (36px), `Button` default `h-10` (40px; compact panel row action buttons `h-9`
-  36px), `ActionDock` cells `min-h-12` (48px), `ToolsPanel` `MENU_ROW` actions
-  `min-h-10` (40px), nav `h-14` (56px). Baseline floor follows the family 36–40px
+  36px), `ActionDock` cells `min-h-12` (48px), nav `h-14` (56px). Baseline floor follows the family 36–40px
   rules; `STATUS_CHIP` is read-only (`h-6`, 11px mono registered exception).
 
 ## 3. Package bricks and fragments (`@hezhijie0327/zjdesign`)
@@ -240,18 +239,17 @@ package fragments or shell strings).
 | Brick / fragment (package) | KVM use |
 | --- | --- |
 | `MonitorFrame` (`MONITOR_FRAME` / `MONITOR_BAR` / `MONITOR_WELL`) | Flat monitor card: status strip, desktop control bar, fixed-black media well, overlay slot, bottom dock seam, `fullscreen` visual flag |
-| `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`) | Phone bottom dock (`设备` / `键盘` / `鼠标` / `工具`), `aria-expanded` disclosure items |
+| `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`) | Phone bottom dock (`设备` / `键盘` / `鼠标`), `aria-expanded` disclosure items |
 | `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title` | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`) |
 | `IconButton` `shape="square"` (`ICON_BTN_SQUARE`) | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`) |
 | `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`) | Primary gold CTA (`打开视频`, demo start), outline secondary, ghost panel triggers |
-| `StatusChip` (`STATUS_CHIP`), `Badge` | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` |
+| `StatusChip` (`STATUS_CHIP`), `Badge` | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` (desktop/non-touch, `min-[360px]:flex`) |
 | `Alert` | `CapabilityBanner` (`tone="warning"` solid `bg-warning-soft` band, never `bg-warning/10`) |
 | `PaperSheet` (`Tape` sibling physics) | Two-tape straight no-signal / HDMI-silent guide sheet |
 | `SectionLabel`, `StatusRow`, `ROW_LABEL`, `PANEL_ROW`, `PANEL_COL`, `DIVIDE_LIST`, `CARD_FLAT` | Group bands and row rhythm inside Device / Keyboard / Mouse panels |
 | `Segmented`, `Switch`, `Slider`, `Dropdown`, `Button`, `IconButton` | Settings controls (package `Segmented` gold selected pill) |
 | `INPUT` + `INPUT_IDLE` (`kvm-input` spinner-off), `Textarea`, `Meter` | Custom resolution fields and paste textarea — **`INPUT_IDLE` is mandatory with `INPUT`** on native `<input>` (supplies `border-line` and the focus ring; bare `INPUT` falls back to currentColor border). Paste uses package `Textarea`. |
 | `Modal` | About, paste preview (cotton paper `bg-paper`, `useDialogFocus`, `paper-in/out`) |
-| `MENU_ROW` | Full-width action rows inside the phone `ToolsPanel` sheet |
 | `CANVAS_PILL`, `Spinner` | Pending-stream floating glass waiting chip |
 | `MEASURE` | Shared chrome/content horizontal track |
 | `ICON_TILE_SOFT`, `EYEBROW`, `CARD_TITLE` | No-signal guide icon disc, `ZJKVM` eyebrow and serif heading recipe on `PaperSheet` |
@@ -260,9 +258,8 @@ package fragments or shell strings).
 the package): `WiringDiagram` (NanoKVM-USB T/H switch topology SVG on family
 tokens, labels with `paint-order: stroke` paper halo so strokes never cross
 glyphs), `LinkStatusChip` / `LedReadout` / `StatsReadout` / `RecBadge` (small
-atom-subscribing readout leaves in `Toolbar.tsx`), and `ToolsPanel` (wires
-Screenshot / PiP / Demo actions to KVM state). Everything inside them is built
-from package bricks/fragments.
+atom-subscribing readout leaves in `Toolbar.tsx`). Everything inside them is
+built from package bricks/fragments.
 
 ## 4. Where paper physics lands
 
@@ -336,10 +333,10 @@ All motion voices come from package tokens and hooks:
 
 | Condition | Layout |
 | --- | --- |
-| Package `useIsMobile()` portrait / non-compact (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`), not `useLandscapeCompact()`) | Flush full-width monitor (`rounded-none border-0`): status strip on top, black cinema media well `flex-1` filling all middle height (`touch-none` on `<video>`, full-width `object-contain` picture), bottom `ActionDock` + `MobileSheet` sheets; family `Footer` below with `docScrollH === innerHeight`; `ConsolePanel` `"tools"` holds screenshot / PiP / demo actions |
+| Package `useIsMobile()` portrait / non-compact (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`), not `useLandscapeCompact()`) | Flush full-width monitor (`rounded-none border-0`): status strip on top, black cinema media well `flex-1` filling all middle height (`touch-none` on `<video>`, full-width `object-contain` picture), bottom `ActionDock` + `MobileSheet` sheets; family `Footer` below with `docScrollH === innerHeight`; status strip carries Record / Snapshot / PiP / Fullscreen square `IconButton`s matching the control bar |
 | Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`) | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); `MobileSheet` opens panels |
 | Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+) | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s + measured `aspectRatio` well on `MEASURE` desk |
-| Viewport height / aspect | Desktop well exact-fits source/16:9 (`aspectRatio`); phone portrait well `flex-1` fills cinema stage; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
+| Viewport height / aspect | Landscape desktop well exact-fits source/16:9 (`aspectRatio`); portrait viewports (including fine-pointer narrow windows / preview panes, via `(orientation: portrait)`) and phone portrait omit `aspectRatio` so the frame fills the stage height; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
 | Narrow floor `320px` | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed |
 
 ## 8. Performance, bundle & audit contract

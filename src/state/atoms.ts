@@ -67,8 +67,8 @@ export const recordingAtom = atom(false);
 export const recordingDurationAtom = atom(0);
 
 /* ── UI ── */
-/** The console panel currently open (one at a time; "tools" is mobile-only). */
-export type ConsolePanel = "devices" | "keyboard" | "mouse" | "tools";
+/** The console panel currently open (one at a time). */
+export type ConsolePanel = "devices" | "keyboard" | "mouse";
 export const activePanelAtom = atom<ConsolePanel | null>(null);
 /** The stage <video> element, registered by Stage so input/recording code
  *  never has to reach for `getElementById("video")`. */

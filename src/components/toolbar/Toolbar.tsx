@@ -24,7 +24,6 @@ import {
   PictureInPicture2,
   Square,
   Video,
-  Wrench,
 } from "lucide-react";
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { supportsKeyboardLock, supportsPictureInPicture } from "@/lib/browser";
@@ -44,10 +43,8 @@ import {
   videoStatsAtom,
   videoStreamAtom,
 } from "@/state/atoms";
-import { DevicePanel, KeyboardPanel, MousePanel, ToolsPanel } from "./panels";
+import { DevicePanel, KeyboardPanel, MousePanel } from "./panels";
 import { useRecording } from "./useRecording";
-
-type MainPanel = Exclude<ConsolePanel, "tools">;
 
 /** True while a real Modal dialog (paste preview) is open above a Popover or
  *  MobileSheet — their close handlers stand down so modal clicks/Escape only
@@ -73,7 +70,7 @@ export function Toolbar({
 }: {
   children: ReactNode;
   overlay?: ReactNode;
-  aspectRatio: number;
+  aspectRatio?: number;
   fullscreen: boolean;
   compactLandscape: boolean;
 }) {
@@ -166,18 +163,16 @@ export function Toolbar({
     devices: <DevicePanel />,
     keyboard: <KeyboardPanel />,
     mouse: <MousePanel />,
-    tools: <ToolsPanel onSnapshot={snapshot} onTogglePip={togglePip} />,
   };
 
   const PANEL_LABELS: Record<ConsolePanel, string> = {
     devices: t("tb.devices"),
     keyboard: t("tb.keyboard"),
     mouse: t("tb.mouse"),
-    tools: t("tools.title"),
   };
 
   const PANEL_BUTTONS: {
-    key: MainPanel;
+    key: ConsolePanel;
     ref: RefObject<HTMLButtonElement | null>;
     Icon: LucideIcon;
   }[] = [
@@ -385,6 +380,24 @@ export function Toolbar({
             {isMobile && (
               <>
                 {recordButton()}
+                <IconButton
+                  label={t("tb.screenshot")}
+                  shape="square"
+                  onClick={() => void snapshot()}
+                  className="shrink-0"
+                >
+                  <Camera aria-hidden="true" className="size-4" />
+                </IconButton>
+                {supportsPictureInPicture() && (
+                  <IconButton
+                    label={t("tb.pip")}
+                    shape="square"
+                    onClick={() => void togglePip()}
+                    className="hidden shrink-0 min-[360px]:grid"
+                  >
+                    <PictureInPicture2 aria-hidden="true" className="size-4" />
+                  </IconButton>
+                )}
                 {fullscreenButton(true)}
               </>
             )}
@@ -418,20 +431,12 @@ export function Toolbar({
               label="KVM"
               activeKey={activePanel}
               onSelect={(key) => togglePanel(key as ConsolePanel)}
-              items={[
-                ...PANEL_BUTTONS.map(({ key, Icon }) => ({
-                  key,
-                  label: PANEL_LABELS[key],
-                  icon: <Icon />,
-                  expanded: activePanel === key,
-                })),
-                {
-                  key: "tools" as const,
-                  label: PANEL_LABELS.tools,
-                  icon: <Wrench />,
-                  expanded: activePanel === "tools",
-                },
-              ]}
+              items={PANEL_BUTTONS.map(({ key, Icon }) => ({
+                key,
+                label: PANEL_LABELS[key],
+                icon: <Icon />,
+                expanded: activePanel === key,
+              }))}
             />
           ) : undefined
         }
@@ -532,7 +537,7 @@ function LedReadout() {
     { label: t("led.scroll"), on: leds.scroll },
   ];
   return (
-    <span className="hidden items-center gap-1 lg:flex">
+    <span className="hidden items-center gap-1 min-[360px]:flex">
       {items.map(({ label, on }) => (
         <span
           key={label}

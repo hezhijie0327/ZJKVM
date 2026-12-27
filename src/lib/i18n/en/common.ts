@@ -13,7 +13,6 @@ export const enCommon = {
   "browser.mediaMissing": "This browser does not support media device enumeration.",
   // 设备面板(统一管理采集卡 / 串口 / 音频)
   "tb.devices": "Devices",
-  "tools.title": "Tools",
   // 导航
   "nav.skipVideo": "Skip to video",
   // 工具栏
