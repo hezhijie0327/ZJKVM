@@ -17,19 +17,19 @@ registers `@source` on the package `dist` (so fragment classes inside shipped JS
 are generated) plus `src/`. KVM defines **no** color tokens — semantics land on
 existing tokens and package fragments:
 
-| Semantics | Token / brick |
-| --- | --- |
-| Desk ground (stage behind the monitor) | `--bg` (`bg-bg`) — clean warm rag paper, **no ruled-line texture** |
-| Monitor frame shell & seam strips | `--surface` (`bg-surface`) + `border-line` + `shadow-card` (`MONITOR_FRAME` / `MONITOR_BAR`) |
-| Recessed tracks / hover / section bands | `--surface-2` (`Segmented` track, `SectionLabel` band, icon hover) |
-| Media well & letterbox | Fixed `bg-black` inside `MONITOR_WELL` (family §3 fixed-dark letterbox exemption — stays black in light / dark / OLED) |
-| No-signal guide surface | `--paper` cotton sheet via package `PaperSheet` (`bg-paper`, contour drop-shadow, sibling `Tape`) |
+| Semantics                                                                 | Token / brick                                                                                                                                                  |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desk ground (stage behind the monitor)                                    | `--bg` (`bg-bg`) — clean warm rag paper, **no ruled-line texture**                                                                                             |
+| Monitor frame shell & seam strips                                         | `--surface` (`bg-surface`) + `border-line` + `shadow-card` (`MONITOR_FRAME` / `MONITOR_BAR`)                                                                   |
+| Recessed tracks / hover / section bands                                   | `--surface-2` (`Segmented` track, `SectionLabel` band, icon hover)                                                                                             |
+| Media well & letterbox                                                    | Fixed `bg-black` inside `MONITOR_WELL` (family §3 fixed-dark letterbox exemption — stays black in light / dark / OLED)                                         |
+| No-signal guide surface                                                   | `--paper` cotton sheet via package `PaperSheet` (`bg-paper`, contour drop-shadow, sibling `Tape`)                                                              |
 | Floating chrome (NavBar, Popover, MobileSheet, keyboard, touchpad, toast) | Optical glass `--glass` / `--glass-strong` (`border-glass-line`, `shadow-glass`, `backdrop-blur-glass backdrop-saturate-125`), never on reading content sheets |
-| Connected / HID on | `StatusChip` tone `ok` (celadon `--ok` dot); LED on chip `STATUS_CHIP` + `border-accent bg-accent-soft text-accent` |
-| Connecting / HID pending | `StatusChip` tone `pending` (`--warning` dot) |
-| Demo mode | `StatusChip` tone `demo` (`--accent-strong` dot + accent border) |
-| Recording | `Badge` `tone="danger" variant="soft"` (`bg-danger-soft text-danger`) + `.kvm-rec-dot` pulse dot + `aria-hidden` mono timer |
-| Lit / primary action | `Button` `variant="primary"` (`bg-accent-strong text-accent-contrast`) — ONE gold primary per surface |
+| Connected / HID on                                                        | `StatusChip` tone `ok` (celadon `--ok` dot); LED on chip `STATUS_CHIP` + `border-accent bg-accent-soft text-accent`                                            |
+| Connecting / HID pending                                                  | `StatusChip` tone `pending` (`--warning` dot)                                                                                                                  |
+| Demo mode                                                                 | `StatusChip` tone `demo` (`--accent-strong` dot + accent border)                                                                                               |
+| Recording                                                                 | `Badge` `tone="danger" variant="soft"` (`bg-danger-soft text-danger`) + `.kvm-rec-dot` pulse dot + `aria-hidden` mono timer                                    |
+| Lit / primary action                                                      | `Button` `variant="primary"` (`bg-accent-strong text-accent-contrast`) — ONE gold primary per surface                                                          |
 
 Theme mechanism ships verbatim from the package: `.dark` + `.black` OLED tier,
 `@property` whole-page color cross-fade, `THEME_BOOTSTRAP` injected by
@@ -78,6 +78,7 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
 ```
 
 **Feedback and actions (registered)**:
+
 - **Readback is direct on the monitor status strip** — HID/demo link state, live
   resolution/fps, NUM/CAPS/SCRL lock LEDs, and REC timer need zero clicks. The old
   navigation `Activity` status popover and bottom/statusbar chip pills are retired.
@@ -131,14 +132,14 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   or arbitrary `shadow-[...]` strings.
 - **z-index ladder (named numeric classes only)**:
 
-  | Tier | Layer | Contents |
-  | --- | --- | --- |
-  | `z-20` | Monitor overlay | `MonitorFrame` overlay slot (`pointer-events-none` shell; interactive `NoSignal` opts into `pointer-events-auto`), overlay cursor marks |
-  | `z-50` | Shell chrome | Package `NavBar` (unmounted in fullscreen) |
-  | `z-60` | Sheet scrim | Package `MobileSheet` modal scrim (`bg-scrim-modal`) |
-  | `z-90` | Floating chrome | Package `Popover` (`MENU`), `MobileSheet` (`SHEET`), `VirtualKeyboard`, `FloatingTouchpad` |
-  | `z-100` | Modal scrim | Package `Modal` (paste preview, About, shortcut help) |
-  | `z-110` | Notifications | Package `Toaster` |
+  | Tier    | Layer           | Contents                                                                                                                                |
+  | ------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+  | `z-20`  | Monitor overlay | `MonitorFrame` overlay slot (`pointer-events-none` shell; interactive `NoSignal` opts into `pointer-events-auto`), overlay cursor marks |
+  | `z-50`  | Shell chrome    | Package `NavBar` (unmounted in fullscreen)                                                                                              |
+  | `z-60`  | Sheet scrim     | Package `MobileSheet` modal scrim (`bg-scrim-modal`)                                                                                    |
+  | `z-90`  | Floating chrome | Package `Popover` (`MENU`), `MobileSheet` (`SHEET`), `VirtualKeyboard`, `FloatingTouchpad`                                              |
+  | `z-100` | Modal scrim     | Package `Modal` (paste preview, About, shortcut help)                                                                                   |
+  | `z-110` | Notifications   | Package `Toaster`                                                                                                                       |
 
   Never wrap package `z-90` floats in a positioned `z-30` / `z-40` wrapper — the
   wrapper's stacking context traps the float below chrome (retired bug).
@@ -236,23 +237,23 @@ ZJKVM assembles them with `cn(FRAGMENT, override)` (never template-string
 fragment concatenation, never `!` important overrides, never local copies of
 package fragments or shell strings).
 
-| Brick / fragment (package) | KVM use |
-| --- | --- |
-| `MonitorFrame` (`MONITOR_FRAME` / `MONITOR_BAR` / `MONITOR_WELL`) | Flat monitor card: status strip, desktop control bar, fixed-black media well, overlay slot, bottom dock seam, `fullscreen` visual flag |
-| `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`) | Phone bottom dock (`设备` / `键盘` / `鼠标`), `aria-expanded` disclosure items |
-| `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title` | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`) |
-| `IconButton` `shape="square"` (`ICON_BTN_SQUARE`) | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`) |
-| `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`) | Primary gold CTA (`打开视频`, demo start), outline secondary, ghost panel triggers |
-| `StatusChip` (`STATUS_CHIP`), `Badge` | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` (desktop/non-touch, `min-[360px]:flex`) |
-| `Alert` | `CapabilityBanner` (`tone="warning"` solid `bg-warning-soft` band, never `bg-warning/10`) |
-| `PaperSheet` (`Tape` sibling physics) | Two-tape straight no-signal / HDMI-silent guide sheet |
-| `SectionLabel`, `StatusRow`, `ROW_LABEL`, `PANEL_ROW`, `PANEL_COL`, `DIVIDE_LIST`, `CARD_FLAT` | Group bands and row rhythm inside Device / Keyboard / Mouse panels |
-| `Segmented`, `Switch`, `Slider`, `Dropdown`, `Button`, `IconButton` | Settings controls (package `Segmented` gold selected pill) |
-| `INPUT` + `INPUT_IDLE` (`kvm-input` spinner-off), `Textarea`, `Meter` | Custom resolution fields and paste textarea — **`INPUT_IDLE` is mandatory with `INPUT`** on native `<input>` (supplies `border-line` and the focus ring; bare `INPUT` falls back to currentColor border). Paste uses package `Textarea`. |
-| `Modal` | About, paste preview (cotton paper `bg-paper`, `useDialogFocus`, `paper-in/out`) |
-| `CANVAS_PILL`, `Spinner` | Pending-stream floating glass waiting chip |
-| `MEASURE` | Shared chrome/content horizontal track |
-| `ICON_TILE_SOFT`, `EYEBROW`, `CARD_TITLE` | No-signal guide icon disc, `ZJKVM` eyebrow and serif heading recipe on `PaperSheet` |
+| Brick / fragment (package)                                                                     | KVM use                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MonitorFrame` (`MONITOR_FRAME` / `MONITOR_BAR` / `MONITOR_WELL`)                              | Flat monitor card: status strip, desktop control bar, fixed-black media well, overlay slot, bottom dock seam, `fullscreen` visual flag                                                                          |
+| `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`)                                              | Phone bottom dock (`设备` / `键盘` / `鼠标`), `aria-expanded` disclosure items                                                                                                                                  |
+| `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title`                       | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`)                                                               |
+| `IconButton` `shape="square"` (`ICON_BTN_SQUARE`)                                              | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`)                                                                                                                      |
+| `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`)                                         | Primary gold CTA (`打开视频`, demo start), outline secondary, ghost panel triggers                                                                                                                              |
+| `StatusChip` (`STATUS_CHIP`), `Badge`                                                          | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` (desktop/non-touch, `min-[360px]:flex`)      |
+| `Alert`                                                                                        | `CapabilityBanner` (`tone="warning"` solid `bg-warning-soft` band, never `bg-warning/10`)                                                                                                                       |
+| `PaperSheet` (`Tape` sibling physics)                                                          | Two-tape straight no-signal / HDMI-silent guide sheet                                                                                                                                                           |
+| `SectionLabel`, `StatusRow`, `ROW_LABEL`, `PANEL_ROW`, `PANEL_COL`, `DIVIDE_LIST`, `CARD_FLAT` | Group bands and row rhythm inside Device / Keyboard / Mouse panels                                                                                                                                              |
+| `Segmented`, `Switch`, `Slider`, `Dropdown`, `Button`, `IconButton`                            | Settings controls (package `Segmented` gold selected pill)                                                                                                                                                      |
+| `Input` (`inputClassName="kvm-input"` spinner-off), `Textarea`, `Meter`                        | Custom resolution fields use package `Input` (canonical `field-optics` + `focus-within` ring shell, `inputClassName` for center alignment and `.kvm-input` spinner suppression); paste uses package `Textarea`. |
+| `Modal`                                                                                        | About, paste preview (cotton paper `bg-paper`, `useDialogFocus`, `paper-in/out`)                                                                                                                                |
+| `CANVAS_PILL`, `Spinner`                                                                       | Pending-stream floating glass waiting chip                                                                                                                                                                      |
+| `MEASURE`                                                                                      | Shared chrome/content horizontal track                                                                                                                                                                          |
+| `ICON_TILE_SOFT`, `EYEBROW`, `CARD_TITLE`                                                      | No-signal guide icon disc, `ZJKVM` eyebrow and serif heading recipe on `PaperSheet`                                                                                                                             |
 
 **Domain-only compositions kept in ZJKVM** (not family-generic, never pushed into
 the package): `WiringDiagram` (NanoKVM-USB T/H switch topology SVG on family
@@ -331,13 +332,13 @@ All motion voices come from package tokens and hooks:
 
 ## 7. Responsive contract
 
-| Condition | Layout |
-| --- | --- |
+| Condition                                                                                                                                         | Layout                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Package `useIsMobile()` portrait / non-compact (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`), not `useLandscapeCompact()`) | Flush full-width monitor (`rounded-none border-0`): status strip on top, black cinema media well `flex-1` filling all middle height (`touch-none` on `<video>`, full-width `object-contain` picture), bottom `ActionDock` + `MobileSheet` sheets; family `Footer` below with `docScrollH === innerHeight`; status strip carries Record / Snapshot / PiP / Fullscreen square `IconButton`s matching the control bar |
-| Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`) | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); `MobileSheet` opens panels |
-| Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+) | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s + measured `aspectRatio` well on `MEASURE` desk |
-| Viewport height / aspect | Landscape desktop well exact-fits source/16:9 (`aspectRatio`); portrait viewports (including fine-pointer narrow windows / preview panes, via `(orientation: portrait)`) and phone portrait omit `aspectRatio` so the frame fills the stage height; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto` |
-| Narrow floor `320px` | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed |
+| Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`)                                          | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); `MobileSheet` opens panels                                                                                                                   |
+| Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+)                                                                        | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s + measured `aspectRatio` well on `MEASURE` desk                                                                                                                                                                       |
+| Viewport height / aspect                                                                                                                          | Landscape desktop well exact-fits source/16:9 (`aspectRatio`); portrait viewports (including fine-pointer narrow windows / preview panes, via `(orientation: portrait)`) and phone portrait omit `aspectRatio` so the frame fills the stage height; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto`       |
+| Narrow floor `320px`                                                                                                                              | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed                                                                                                                                                                                                                                                                |
 
 ## 8. Performance, bundle & audit contract
 

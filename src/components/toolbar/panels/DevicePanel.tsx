@@ -2,6 +2,7 @@ import {
   Button,
   Dropdown,
   IconButton,
+  Input,
   ROW_LABEL,
   SectionLabel,
   Segmented,
@@ -9,7 +10,7 @@ import {
   StatusRow,
   Switch,
 } from "@hezhijie0327/zjdesign";
-import { cn, DIVIDE_LIST, INPUT, INPUT_IDLE, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
+import { cn, DIVIDE_LIST, META, PANEL_COL, PANEL_ROW } from "@hezhijie0327/zjdesign/styles";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -58,7 +59,7 @@ const PRESETS: Resolution[] = [
 
 const RES_KEY = (r: Resolution) => `${r.width}x${r.height}`;
 
-const ACTION_BTN = "h-9 px-3 text-control";
+const ACTION_BTN = "px-3";
 
 /** Unified device panel split into two short tabs so neither desktop Popover
  *  nor mobile MobileSheet becomes an 800px laundry list:
@@ -178,11 +179,11 @@ export function DevicePanel() {
               }
             >
               {!demo && serialState === "connected" ? (
-                <Button variant="outline" className={ACTION_BTN} onClick={() => void disconnectSerial()}>
+                <Button variant="outline" size="sm" className={ACTION_BTN} onClick={() => void disconnectSerial()}>
                   {t("status.disconnectSerial")}
                 </Button>
               ) : !demo && serialState !== "connecting" ? (
-                <Button variant="outline" className={ACTION_BTN} onClick={() => void openSerial()}>
+                <Button variant="outline" size="sm" className={ACTION_BTN} onClick={() => void openSerial()}>
                   {t("connect.serialButton")}
                 </Button>
               ) : null}
@@ -224,11 +225,11 @@ export function DevicePanel() {
               }
             >
               {!demo && videoState === "connected" ? (
-                <Button variant="outline" className={ACTION_BTN} onClick={() => disconnectVideo()}>
+                <Button variant="outline" size="sm" className={ACTION_BTN} onClick={() => disconnectVideo()}>
                   {t("status.disconnectVideo")}
                 </Button>
               ) : !demo && videoState === "disconnected" ? (
-                <Button variant="primary" className={ACTION_BTN} onClick={() => void connectVideo()}>
+                <Button variant="primary" size="sm" className={ACTION_BTN} onClick={() => void connectVideo()}>
                   {t("connect.openVideo")}
                 </Button>
               ) : null}
@@ -243,7 +244,7 @@ export function DevicePanel() {
               <p className={ROW_LABEL}>{t("status.demo")}</p>
               <p className={cn(META, "mt-1 leading-relaxed")}>{t("demo.note")}</p>
             </div>
-            <Button variant="outline" className={cn(ACTION_BTN, "shrink-0")} onClick={toggleDemo}>
+            <Button variant="outline" size="sm" className={cn(ACTION_BTN, "shrink-0")} onClick={toggleDemo}>
               {demo ? t("demo.stop") : t("demo.start")}
             </Button>
           </div>
@@ -257,7 +258,7 @@ export function DevicePanel() {
                 text={cameraGranted ? t("video.cameraGranted") : t("device.disconnected")}
               >
                 {!cameraGranted && (
-                  <Button variant="outline" className={ACTION_BTN} onClick={() => void grantCamera()}>
+                  <Button variant="outline" size="sm" className={ACTION_BTN} onClick={() => void grantCamera()}>
                     {t("video.cameraRequest")}
                   </Button>
                 )}
@@ -270,7 +271,7 @@ export function DevicePanel() {
                 text={micGranted ? t("audio.micGranted") : t("device.disconnected")}
               >
                 {!micGranted && (
-                  <Button variant="outline" className={ACTION_BTN} onClick={() => void grantMic()}>
+                  <Button variant="outline" size="sm" className={ACTION_BTN} onClick={() => void grantMic()}>
                     {t("audio.micRequest")}
                   </Button>
                 )}
@@ -302,7 +303,7 @@ export function DevicePanel() {
                 addCustom();
               }}
             >
-              <input
+              <Input
                 type="number"
                 inputMode="numeric"
                 aria-label={t("video.width")}
@@ -312,14 +313,15 @@ export function DevicePanel() {
                   setCustomWidth(event.target.value);
                   setCustomNote(null);
                 }}
-                className={cn(INPUT, INPUT_IDLE, "kvm-input h-9 min-w-0 flex-1 text-center text-control")}
+                className="h-9 min-w-0 flex-1 text-center text-control"
+                inputClassName="kvm-input text-center"
                 min={160}
                 max={7680}
               />
               <span aria-hidden="true" className={META}>
                 ×
               </span>
-              <input
+              <Input
                 type="number"
                 inputMode="numeric"
                 aria-label={t("video.height")}
@@ -329,7 +331,8 @@ export function DevicePanel() {
                   setCustomHeight(event.target.value);
                   setCustomNote(null);
                 }}
-                className={cn(INPUT, INPUT_IDLE, "kvm-input h-9 min-w-0 flex-1 text-center text-control")}
+                className="h-9 min-w-0 flex-1 text-center text-control"
+                inputClassName="kvm-input text-center"
                 min={120}
                 max={4320}
               />
