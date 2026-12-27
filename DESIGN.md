@@ -24,7 +24,8 @@ existing tokens and package fragments:
 | Recessed tracks / hover / section bands                                   | `--surface-2` (`Segmented` track, `SectionLabel` band, icon hover)                                                                                             |
 | Media well & letterbox                                                    | Fixed `bg-black` inside `MONITOR_WELL` (family §3 fixed-dark letterbox exemption — stays black in light / dark / OLED)                                         |
 | No-signal guide surface                                                   | `--paper` cotton sheet via package `PaperSheet` (`bg-paper`, contour drop-shadow, sibling `Tape`)                                                              |
-| Floating chrome (NavBar, Popover, MobileSheet, keyboard, touchpad, toast) | Optical glass `--glass` / `--glass-strong` (`border-glass-line`, `shadow-glass`, `backdrop-blur-glass backdrop-saturate-125`), never on reading content sheets |
+| Floating chrome (NavBar, headerless Popover menus, MobileSheet menu sheet, keyboard, touchpad, toast) | Optical glass `--glass` / `--glass-strong` (`border-glass-line`, `shadow-glass`, `backdrop-blur-glass backdrop-saturate-125`), never on reading content sheets |
+| Titled settings `Popover` (`title` set) | Opaque `--surface` + `paper-optics` (package titled-Popover shell) with sticky opaque `PanelHeader` — settings/forms never sit on glass |
 | Connected / HID on                                                        | `StatusChip` tone `ok` (celadon `--ok` dot); LED on chip `STATUS_CHIP` + `border-accent bg-accent-soft text-accent`                                            |
 | Connecting / HID pending                                                  | `StatusChip` tone `pending` (`--warning` dot)                                                                                                                  |
 | Demo mode                                                                 | `StatusChip` tone `demo` (`--accent-strong` dot + accent border)                                                                                               |
@@ -58,7 +59,7 @@ AppShell fullBleed={fullscreen} (outer flex col min-h-dvh bg-bg; family Footer s
             │   └── statusActions: RecBadge (when recording) · LedReadout (NUM/CAPS/SCRL, lg+) [mobile: + Record · Snapshot · PiP · Fullscreen square IconButtons]
             ├── Control bar (MONITOR_BAR min-h-12 — desktop / non-coarse branch only)
             │   ├── controls: 3 Button ghost triggers (Cable 设备 / Keyboard 键盘 / Mouse 鼠标, h-9 rounded-field, label sm:inline)
-            │   │   └── each anchored to strong-glass Popover variant="strong" title={label} (sticky PanelHeader) w-88 (keyboard w-96)
+            │   │   └── each anchored to titled opaque-surface Popover title={label} (paper-optics shell + sticky PanelHeader) w-88 (keyboard w-96)
             │   └── controlActions: Record · Snapshot · PiP (capability-gated) · Fullscreen (IconButton shape="square")
             ├── Media well (MONITOR_WELL relative min-h-0 flex-1 bg-black)
             │   ├── <video id="video"> absolute inset-0 size-full object-contain (invisible when no stream, never unmounted)
@@ -112,10 +113,12 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   - `Paper` (`--paper`) is only for static content sheets: the `PaperSheet` wiring
     guide and package `Modal`. Torn edges and `Tape` never touch a button, menu,
     Popover, MobileSheet, monitor strip, keyboard shell, or touchpad.
-  - `Glass` is only for floating chrome above content (`NavBar`, `Popover` strong
-    glass menus, `MobileSheet` menu `SHEET`, `CANVAS_PILL` status hint,
+  - `Glass` is only for floating chrome above content (`NavBar`, headerless
+    `Popover` menus, `MobileSheet` menu `SHEET`, `CANVAS_PILL` status hint,
     `VirtualKeyboard`, `FloatingTouchpad`, `Toaster`). The monitor frame itself is
-    opaque `--surface` card stock, not glass; content never sits on translucent glass.
+    opaque `--surface` card stock and a titled `Popover` is opaque `bg-surface` +
+    `paper-optics` (package shell whenever `title` is set), not glass; content
+    never sits on translucent glass.
   - `Ink` is package `Button` / `IconButton` / `Chip` / `Switch` controls with
     shared `PRESS` physics; torn-strip `PAPER_STRIP` buttons are retired.
 - **Surface hierarchy**: `--bg` desk → `--surface` monitor card / frame strips →
@@ -137,12 +140,24 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   | `z-20`  | Monitor overlay | `MonitorFrame` overlay slot (`pointer-events-none` shell; interactive `NoSignal` opts into `pointer-events-auto`), overlay cursor marks |
   | `z-50`  | Shell chrome    | Package `NavBar` (unmounted in fullscreen)                                                                                              |
   | `z-60`  | Sheet scrim     | Package `MobileSheet` modal scrim (`bg-scrim-modal`)                                                                                    |
-  | `z-90`  | Floating chrome | Package `Popover` (`MENU`), `MobileSheet` (`SHEET`), `VirtualKeyboard`, `FloatingTouchpad`                                              |
+  | `z-90` | Floating chrome / menus | Headerless `Popover` (`MENU`), `MobileSheet` (`SHEET`), `VirtualKeyboard`, `FloatingTouchpad` (floats never open alongside a `Popover`/`MobileSheet` panel) |
   | `z-100` | Modal scrim     | Package `Modal` (paste preview, About, shortcut help)                                                                                   |
   | `z-110` | Notifications   | Package `Toaster`                                                                                                                       |
 
   Never wrap package `z-90` floats in a positioned `z-30` / `z-40` wrapper — the
   wrapper's stacking context traps the float below chrome (retired bug).
+
+- **Panel ↔ float mutual exclusion**: opening a settings panel
+  (`activePanel !== null` — desktop `Popover` or phone `MobileSheet`) closes
+  `VirtualKeyboard` and `FloatingTouchpad` via an `App` effect on their open
+  atoms; `KeyboardPanel` / `MousePanel` switches likewise close `activePanel`
+  when turning a float on. `MobileSheet`'s scrim is `z-60` (below `z-90` floats)
+  while its sheet is `z-90` (DOM-later over in-root floats), so leaving a float
+  open would otherwise let it poke undimmed through the modal scrim or hide
+  behind the sheet with its switch still ON. Closing flips only the open atoms:
+  saved positions, drag inertia and HID semantics are unchanged, floats play
+  `glass-out` inert immediately, and `VirtualKeyboard` unmount releases any
+  latched modifiers.
 
 - **Window-mode display sizing (desktop vs phone)**:
   - **Desktop / non-`useIsMobile()`**: `Stage` passes `aspectRatio` through
@@ -210,8 +225,8 @@ App-owned package floats & globals (no positioned z-* wrapper divs around them):
   is removed — the `bg-black` media well alone fills the viewport (letterbox on
   black is invisible). Controls come from ONE floating **`TOOLBAR`** optical-glass
   pill inside the `z-20` overlay slot (round `IconButton`s, `LinkStatusChip` on
-  `sm+`, shared panel triggers with strong-glass titled `Popover`s on desktop or
-  `MobileSheet` on touch, REC, screenshot, capability-gated PiP and exit button):
+  `sm+`, shared panel triggers with titled opaque-surface `Popover`s in immersive
+  mode, `MobileSheet` on phone portrait, REC, screenshot, capability-gated PiP and exit button):
   - Wakes on `pointermove` (mouse/pen only — finger `pointermove` drags on touch
     do not pop chrome over the picture while dragging) and on `pointerdown` /
     `keydown` (all pointers) via passive window listeners (never `preventDefault`
@@ -241,7 +256,7 @@ package fragments or shell strings).
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MonitorFrame` (`MONITOR_FRAME` / `MONITOR_BAR` / `MONITOR_WELL`)                              | Flat monitor card: status strip, desktop control bar, fixed-black media well, overlay slot, bottom dock seam, `fullscreen` visual flag                                                                          |
 | `ActionDock` (`ACTION_DOCK` / `ACTION_DOCK_ITEM`)                                              | Phone bottom dock (`设备` / `键盘` / `鼠标`), `aria-expanded` disclosure items                                                                                                                                  |
-| `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title`                       | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside desktop strong-glass `Popover` and phone `MobileSheet`)                                                               |
+| `PanelHeader` (`PANEL_HEADER`), `Popover` `title`, `MobileSheet` `title` | Titled sticky opaque-surface panel headers with `data-dialog-close` close buttons (inside opaque `paper-optics` titled `Popover`, phone `MobileSheet`, and `eyebrow` header of the paste-preview `Modal`) |
 | `IconButton` `shape="square"` (`ICON_BTN_SQUARE`)                                              | Square-ghost icon buttons on fixed monitor status/control bars (`rounded-field` + `PRESS`)                                                                                                                      |
 | `Button` (`BTN_PRIMARY` / `BTN_OUTLINE` / `BTN_GHOST`)                                         | Primary gold CTA (`打开视频`, demo start), outline secondary, ghost panel triggers                                                                                                                              |
 | `StatusChip` (`STATUS_CHIP`), `Badge`                                                          | Link/demo `StatusChip size="compact"`; `Badge` soft tones in About capabilities & REC timer; `STATUS_CHIP` fragment for LED chips with `role="img"` + `aria-label` (desktop/non-touch, `min-[360px]:flex`)      |
@@ -335,7 +350,7 @@ All motion voices come from package tokens and hooks:
 | Condition                                                                                                                                         | Layout                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Package `useIsMobile()` portrait / non-compact (`(pointer: coarse)` AND (`max-width: 767px` or `max-height: 767px`), not `useLandscapeCompact()`) | Flush full-width monitor (`rounded-none border-0`): status strip on top, black cinema media well `flex-1` filling all middle height (`touch-none` on `<video>`, full-width `object-contain` picture), bottom `ActionDock` + `MobileSheet` sheets; family `Footer` below with `docScrollH === innerHeight`; status strip carries Record / Snapshot / PiP / Fullscreen square `IconButton`s matching the control bar |
-| Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`)                                          | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); `MobileSheet` opens panels                                                                                                                   |
+| Compact landscape phone (`useLandscapeCompact()`: coarse, `max-height: 500px`, `orientation: landscape`)                                          | Edge-to-edge immersive picture stage (`bleedShell` hides header & `Footer`), full-viewport media well (16:9 picture ≈ `667×375` at `812×375`), floating auto-hiding `TOOLBAR` pill (tap/`pointerdown` wakes, 2.5s idle hides; right button enters native `画面全屏`); titled opaque-surface `Popover`s under the pill open panels                                                                                                                   |
 | Non-`useIsMobile()` (desktop & fine-pointer narrow windows, iPad `768px`+)                                                                        | Status strip + middle control bar (`h-9` triggers with `sm:inline` labels, right `IconButton shape="square"` actions, PiP `hidden sm:grid` below `sm`, LEDs `lg:flex`) + anchored `Popover`s + measured `aspectRatio` well on `MEASURE` desk                                                                                                                                                                       |
 | Viewport height / aspect                                                                                                                          | Landscape desktop well exact-fits source/16:9 (`aspectRatio`); portrait viewports (including fine-pointer narrow windows / preview panes, via `(orientation: portrait)`) and phone portrait omit `aspectRatio` so the frame fills the stage height; `<video>` `object-contain` (geometry in `stage/videoRect.ts` unchanged); `WiringDiagram` scales to width; `PaperSheet` uses `m-auto` + `overflow-y-auto`       |
 | Narrow floor `320px`                                                                                                                              | Verified `documentElement.scrollWidth === innerWidth` and **zero** buttons outside the viewport — no horizontal-scrolling dock row exception needed                                                                                                                                                                                                                                                                |

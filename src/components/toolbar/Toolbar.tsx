@@ -55,8 +55,8 @@ function anyModalOpen(): boolean {
 
 /** The monitor frame's chrome assembly (KVM domain wiring over ZJDesign
  *  MonitorFrame / ActionDock / Popover / MobileSheet bricks):
- *  - desktop: status strip + control bar on the frame seams, anchored strong-
- *    glass titled Popovers below each trigger;
+ *  - desktop: status strip + control bar on the frame seams, anchored titled
+ *    opaque-surface (paper-optics) Popovers below each trigger;
  *  - mobile: status strip (status + REC + record/fullscreen icons) + bottom
  *    ActionDock opening native MobileSheets;
  *  - fullscreen: native fullscreen on document.documentElement keeps every
@@ -263,9 +263,8 @@ export function Toolbar({
               role="dialog"
               side={immersive ? "auto" : "bottom"}
               align={immersive ? "center" : "start"}
-              variant="strong"
               title={label}
-              className={cn("max-w-[calc(100vw-1.5rem)]", key === "keyboard" ? "w-96" : "w-88")}
+              className={key === "keyboard" ? "w-96" : "w-88"}
             >
               {PANELS[key]}
             </Popover>

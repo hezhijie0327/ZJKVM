@@ -21,6 +21,7 @@ import { useI18n } from "@/lib/i18n";
 import * as storage from "@/lib/storage";
 import { useLandscapeCompact } from "@/lib/useLandscapeCompact";
 import {
+  activePanelAtom,
   targetMacAtom,
   virtualKeyboardOpenAtom,
   virtualTouchpadOpenAtom,
@@ -63,6 +64,7 @@ function persistSoon(key: string, write: () => void): void {
 export function App() {
   const { t } = useI18n();
 
+  const activePanel = useAtomValue(activePanelAtom);
   const virtualKeyboardOpen = useAtomValue(virtualKeyboardOpenAtom);
   const setVirtualKeyboardOpen = useSetAtom(virtualKeyboardOpenAtom);
   const virtualTouchpadOpen = useAtomValue(virtualTouchpadOpenAtom);
@@ -101,6 +103,20 @@ export function App() {
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
+
+  /* Panels/sheets and the z-90 keyboard/touchpad floats are mutually exclusive.
+     MobileSheet's scrim sits at z-60 BELOW the z-90 floats while its z-90 sheet
+     paints over them, so an open float otherwise pokes undimmed through the
+     modal scrim or hides behind the sheet with its switch still ON. Closing
+     only flips the open atoms: saved positions stay untouched, useExitPresence
+     makes them inert immediately and animates glass-out, and VirtualKeyboard
+     unmount releases any latched modifiers. */
+  useEffect(() => {
+    if (activePanel !== null) {
+      setVirtualKeyboardOpen(false);
+      setVirtualTouchpadOpen(false);
+    }
+  }, [activePanel, setVirtualKeyboardOpen, setVirtualTouchpadOpen]);
 
   /* Video never connects on its own — every getUserMedia is behind a click.
      Fullscreen is requested on document.documentElement (see Toolbar) so
