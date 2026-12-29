@@ -1,10 +1,16 @@
+import { Switch } from "@hezhijie0327/zjdesign";
+import { Laptop, Monitor, PcCase } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 /** Wiring map for the NanoKVM-USB topology (KVM-domain content, drawn on family
  *  tokens): target HDMI feeds the dongle, USB HID returns to the target, and the
  *  HOST port carries video/audio/HID to this browser (optional HDMI loop-out to
- *  a monitor). Labels carry a paper-colored paint-order halo so no line or
- *  neighbor label ever cuts through glyphs, on desktop or phone scale. */
+ *  a monitor). Devices render as lucide icons and the T/H toggle as the package
+ *  `Switch` brick, embedded via `foreignObject` so everything scales with the
+ *  SVG canvas; the illustration is inert (`pointer-events-none`, parent
+ *  `role="img"` hides it from AT). Labels carry a paper-colored paint-order
+ *  halo so no line or neighbor label ever cuts through glyphs, on desktop or
+ *  phone scale. */
 export function WiringDiagram() {
   const { t } = useI18n();
   const labelHalo = {
@@ -13,6 +19,7 @@ export function WiringDiagram() {
     strokeWidth: 5,
     strokeLinejoin: "round",
   } as const;
+  const iconInk = { color: "var(--ink-3)", opacity: 0.75 } as const;
 
   return (
     <div className="mx-auto mt-5 w-full max-w-xl min-w-0">
@@ -38,91 +45,59 @@ export function WiringDiagram() {
         </defs>
 
         {/* target tower */}
-        <rect
-          x="20"
-          y="50"
-          width="74"
-          height="112"
-          rx="10"
-          fill="var(--surface-2)"
-          stroke="var(--ink-3)"
-          strokeWidth="1.5"
-        />
-        <circle cx="57" cy="67" r="5" fill="none" stroke="var(--ink-3)" strokeWidth="1.5" />
-        <circle cx="57" cy="67" r="2" fill="var(--ink-3)" />
-        <rect x="30" y="82" width="54" height="5" rx="2" fill="var(--ink-3)" />
-        <rect x="30" y="92" width="54" height="3" rx="1.5" fill="var(--ink-3)" />
-        <rect x="31" y="126" width="52" height="3" rx="1.5" fill="var(--ink-3)" />
-        <rect x="31" y="134" width="52" height="3" rx="1.5" fill="var(--ink-3)" />
-        <rect x="31" y="142" width="52" height="3" rx="1.5" fill="var(--ink-3)" />
+        <foreignObject x="15" y="52" width="80" height="108">
+          <div className="flex h-full w-full items-center justify-center">
+            <PcCase aria-hidden="true" className="size-[80px]" strokeWidth={0.75} style={iconInk} />
+          </div>
+        </foreignObject>
         <text x="57" y="188" textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">
           {t("stage.wiring.target")}
         </text>
 
-        {/* NanoKVM USB dongle */}
-        <rect
-          x="232"
-          y="68"
-          width="136"
-          height="68"
-          rx="14"
-          fill="var(--surface)"
-          stroke="var(--accent)"
-          strokeWidth="2"
-        />
-        <text x="300" y="94" textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">
-          NanoKVM USB
-        </text>
-        <text x="274" y="121" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--ink-3)">
-          T
-        </text>
-        <rect
-          x="286"
-          y="110"
-          width="28"
-          height="14"
-          rx="7"
-          fill="var(--surface-2)"
-          stroke="var(--ink-3)"
-          strokeWidth="1.4"
-        />
-        <circle cx="293.5" cy="117" r="4.5" fill="var(--ink-3)" />
-        <text x="326" y="121" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--ink-3)">
-          H
-        </text>
+        {/* NanoKVM USB dongle — package Switch brick as the physical T/H toggle (inert) */}
+        <foreignObject x="232" y="68" width="136" height="68">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-accent bg-surface">
+            <span className="text-[13px] leading-none font-semibold" style={{ color: "var(--ink)" }}>
+              NanoKVM USB
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="text-[11px] leading-none font-semibold" style={{ color: "var(--ink-3)" }}>
+                T
+              </span>
+              <Switch
+                checked={false}
+                onChange={() => {}}
+                label={t("stage.wiring.usbSwitch")}
+                tabIndex={-1}
+                className="pointer-events-none"
+                style={{ cursor: "default" }}
+              />
+              <span className="text-[11px] leading-none font-semibold" style={{ color: "var(--ink-3)" }}>
+                H
+              </span>
+            </span>
+          </div>
+        </foreignObject>
         <text x="300" y="164" textAnchor="middle" fontSize="13" fill="var(--ink-2)" style={labelHalo}>
           {t("stage.wiring.usbSwitch")}
         </text>
 
         {/* monitor (optional loop-out) */}
-        <rect
-          x="502"
-          y="20"
-          width="92"
-          height="52"
-          rx="8"
-          fill="var(--surface-2)"
-          stroke="var(--ink-3)"
-          strokeWidth="1.5"
-        />
-        <rect x="540" y="72" width="16" height="6" fill="var(--ink-3)" />
-        <rect x="526" y="78" width="44" height="5" rx="2.5" fill="var(--ink-3)" />
+        <foreignObject x="506" y="12" width="84" height="84">
+          <div className="flex h-full w-full items-center justify-center">
+            <Monitor aria-hidden="true" className="size-[84px]" strokeWidth={0.75} style={iconInk} />
+          </div>
+        </foreignObject>
         <text x="548" y="104" textAnchor="middle" fontSize="13" fill="var(--ink)">
           {t("stage.wiring.monitor")}
         </text>
 
         {/* host laptop */}
-        <rect
-          x="508"
-          y="134"
-          width="80"
-          height="44"
-          rx="6"
-          fill="var(--surface-2)"
-          stroke="var(--ink-3)"
-          strokeWidth="1.5"
-        />
-        <rect x="498" y="178" width="100" height="7" rx="3.5" fill="var(--ink-3)" />
+        <foreignObject x="510" y="118" width="76" height="80">
+          <div className="flex h-full w-full items-center justify-center">
+            <Laptop aria-hidden="true" className="size-[76px]" strokeWidth={0.75} style={iconInk} />
+          </div>
+        </foreignObject>
         <text x="548" y="210" textAnchor="middle" fontSize="13" fill="var(--ink)">
           {t("stage.wiring.host")}
         </text>
