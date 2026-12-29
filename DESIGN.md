@@ -156,7 +156,7 @@ All generic UI bricks, shells, rows, chips and fragments ship from the package; 
 | `Modal` | About, paste preview (cotton paper `bg-paper`, `useDialogFocus`, `paper-in/out`) |
 | `CANVAS_PILL`, `Spinner` | Pending-stream floating glass waiting chip |
 | `MEASURE` | Shared chrome/content horizontal track |
-| `ICON_TILE_SOFT`, `EYEBROW`, `CARD_TITLE` | No-signal guide icon disc, `ZJKVM` eyebrow and serif heading recipe on `PaperSheet` |
+| `ICON_TILE_SOFT`, `CARD_TITLE` | No-signal guide icon disc and serif heading recipe on `PaperSheet` |
 
 **Domain-only compositions kept in ZJKVM** (not family-generic, never pushed into the package): `WiringDiagram` (NanoKVM-USB T/H switch topology SVG on family tokens, labels with `paint-order: stroke` paper halo so strokes never cross glyphs), `LinkStatusChip` / `LedReadout` / `StatsReadout` / `RecBadge` (small atom-subscribing readout leaves in `Toolbar.tsx`). Everything inside them built from package bricks/fragments.
 

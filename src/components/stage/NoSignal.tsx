@@ -1,5 +1,5 @@
 import { PaperSheet } from "@hezhijie0327/zjdesign";
-import { CARD_TITLE, cn, EYEBROW, ICON_TILE_SOFT } from "@hezhijie0327/zjdesign/styles";
+import { CARD_TITLE, cn, ICON_TILE_SOFT } from "@hezhijie0327/zjdesign/styles";
 import { Cable } from "lucide-react";
 import { WiringDiagram } from "@/components/stage/WiringDiagram";
 import { useI18n } from "@/lib/i18n";
@@ -36,13 +36,12 @@ export function StageNotice({ title, inert = false }: StageNoticeProps) {
           <span aria-hidden="true" className={cn(ICON_TILE_SOFT, "mx-auto size-14")}>
             <Cable aria-hidden="true" className="size-7" />
           </span>
-          <p className={cn(EYEBROW, "mt-3")}>ZJKVM</p>
           {/* The no-signal notice is the page's main heading; the silent-HDMI
               overlay rides a live stream, so it ranks second. */}
           {inert ? (
-            <h2 className={cn(CARD_TITLE, "mt-2 text-2xl sm:text-3xl")}>{title}</h2>
+            <h2 className={cn(CARD_TITLE, "mt-3 text-2xl sm:text-3xl")}>{title}</h2>
           ) : (
-            <h1 className={cn(CARD_TITLE, "mt-2 text-2xl sm:text-3xl")}>{title}</h1>
+            <h1 className={cn(CARD_TITLE, "mt-3 text-2xl sm:text-3xl")}>{title}</h1>
           )}
           <WiringDiagram />
         </PaperSheet>
