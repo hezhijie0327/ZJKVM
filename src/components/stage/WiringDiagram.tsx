@@ -44,7 +44,7 @@ export function WiringDiagram() {
 
         {/* target tower */}
         <PcCase aria-hidden="true" x={15} y={66} width={80} height={80} strokeWidth={0.75} style={iconInk} />
-        <text x="57" y="188" textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">
+        <text x="57" y="160" textAnchor="middle" fontSize="13" fill="var(--ink)">
           {t("stage.wiring.target")}
         </text>
 
@@ -88,13 +88,13 @@ export function WiringDiagram() {
         <text x="330" y="119" textAnchor="start" fontSize="11" fontWeight="600" fill="var(--ink-3)">
           H
         </text>
-        <text x="300" y="164" textAnchor="middle" fontSize="13" fill="var(--ink-2)" style={labelHalo}>
+        <text x="300" y="150" textAnchor="middle" fontSize="13" fill="var(--ink-2)" style={labelHalo}>
           {t("stage.wiring.usbSwitch")}
         </text>
 
         {/* monitor (optional loop-out) */}
         <Monitor aria-hidden="true" x={506} y={12} width={84} height={84} strokeWidth={0.75} style={iconInk} />
-        <text x="548" y="104" textAnchor="middle" fontSize="13" fill="var(--ink)">
+        <text x="548" y="110" textAnchor="middle" fontSize="13" fill="var(--ink)">
           {t("stage.wiring.monitor")}
         </text>
 
@@ -113,16 +113,32 @@ export function WiringDiagram() {
         </g>
 
         {/* link labels (paper halo keeps them legible over every stroke) */}
-        <text x="163" y="79" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--ink-2)" style={labelHalo}>
+        <text x="163" y="81.5" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--ink-2)" style={labelHalo}>
           HDMI
         </text>
-        <text x="163" y="137" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--ink-2)" style={labelHalo}>
+        <text x="163" y="136" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--ink-2)" style={labelHalo}>
           {t("stage.wiring.hid")}
         </text>
-        <text x="428" y="46" textAnchor="middle" fontSize="13" fill="var(--ink-2)" style={labelHalo}>
+        <text
+          x="430.3"
+          y="58.2"
+          textAnchor="middle"
+          fontSize="13"
+          fill="var(--ink-2)"
+          style={labelHalo}
+          transform="rotate(-18.7 430.3 58.2)"
+        >
           {t("stage.wiring.loop")}
         </text>
-        <text x="430" y="104" textAnchor="middle" fontSize="13" fill="var(--ink-2)" style={labelHalo}>
+        <text
+          x="429"
+          y="153.3"
+          textAnchor="middle"
+          fontSize="13"
+          fill="var(--ink-2)"
+          style={labelHalo}
+          transform="rotate(16.2 429 153.3)"
+        >
           {t("stage.wiring.usb")}
         </text>
       </svg>
