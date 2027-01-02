@@ -11,7 +11,7 @@ import {
   StatusChip,
 } from "@hezhijie0327/zjdesign";
 import { useIsMobile } from "@hezhijie0327/zjdesign/hooks";
-import { cn, STATUS_CHIP, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
+import { cn, TOOLBAR, TOOLBAR_DIVIDER } from "@hezhijie0327/zjdesign/styles";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   Cable,
@@ -538,15 +538,8 @@ function LedReadout() {
   return (
     <span className="hidden items-center gap-1 min-[360px]:flex">
       {items.map(({ label, on }) => (
-        <span
-          key={label}
-          role="img"
-          className={cn(STATUS_CHIP, on && "border-accent bg-accent-soft text-accent")}
-          title={hint}
-          aria-label={`${label} ${on ? t("common.on") : t("common.off")}`}
-        >
-          <span aria-hidden="true" className={cn("size-1.5 rounded-full", on ? "bg-accent-strong" : "bg-line")} />
-          {label}
+        <span key={label} title={hint} className="inline-flex items-center">
+          <StatusChip tone={on ? "demo" : "idle"} size="compact" text={label} />
         </span>
       ))}
     </span>
