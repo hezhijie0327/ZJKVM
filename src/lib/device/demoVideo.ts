@@ -1,5 +1,6 @@
 import { tokenValue } from "@hezhijie0327/zjdesign/hooks";
 import { KeycodeMap } from "@hezhijie0327/zjdesign/keyboard";
+import { animate, type JSAnimation } from "animejs/animation";
 import type { TKey } from "@/lib/i18n/en";
 import { t } from "@/state/t";
 
@@ -143,7 +144,7 @@ export function createDemoStream(): DemoStream {
     reportCount: 0,
   };
 
-  let raf = 0;
+  let loopAnim: JSAnimation | null = null;
   let sweep = 0;
   let palette = readPalette();
   let paletteAt = -Infinity;
@@ -267,11 +268,11 @@ export function createDemoStream(): DemoStream {
     ctx.moveTo(cx, cy - 30);
     ctx.lineTo(cx, cy + 30);
     ctx.stroke();
-
-    raf = requestAnimationFrame(draw);
   }
 
-  raf = requestAnimationFrame(draw);
+  draw();
+  // anime.js clock drives the test-card frame cadence (replaces rAF self-loop)
+  loopAnim = animate({ tick: 0 }, { tick: 1, duration: 1000, ease: "linear", loop: true, onUpdate: () => draw() });
 
   const stream = canvas.captureStream(24);
 
@@ -279,7 +280,8 @@ export function createDemoStream(): DemoStream {
     stream,
     state,
     stop() {
-      cancelAnimationFrame(raf);
+      loopAnim?.cancel();
+      loopAnim = null;
       stream.getTracks().forEach((track) => {
         track.stop();
       });
